@@ -70,7 +70,11 @@ const tscBin = join(ROOT, "node_modules", "typescript", "bin", "tsc");
 if (existsSync(tscBin)) await run("type check (tsc --checkJs)", process.execPath, [tscBin, "-p", "tsconfig.json"]);
 else results.push({ label: "type check (tsc --checkJs): run npm install first", ok: false, seconds: 0 });
 await run("core tests", process.execPath, ["--test", "packages/core/test/*.test.mjs"]);
-await run("hazard desk feed tests (offline, recorded feeds)", process.execPath, ["--test", "sites/hazard-desk/test/*.test.mjs"]);
+await run("desk tests (offline: hazard feed, shelter and care desks, recorded feeds)", process.execPath, ["--test", "sites/*/test/*.test.mjs"]);
+await run("config/registry.json and each desk it lists", process.execPath, [join(ROOT, "tools", "validate-registry.mjs")]);
+await run("shelter data: schema, core rules, areas, DEMO label", process.execPath, [join(ROOT, "tools", "validate-shelters.mjs")]);
+await run("care data: schema, core rules, areas, DEMO label", process.execPath, [join(ROOT, "tools", "validate-care.mjs")]);
+await run("zero inbound sly_data for every desk (tools/check-desk-privacy.mjs)", process.execPath, [join(ROOT, "tools", "check-desk-privacy.mjs")]);
 await run("vendored copies match their source (tools/vendor.mjs --check)", process.execPath, [join(ROOT, "tools", "vendor.mjs"), "--check", "--agentic-web", AGENTIC]);
 await run("runtime: hazard_facts across the bridge, headless Chrome (tests/runtime)", process.execPath, [join(ROOT, "tests", "runtime", "hazard_facts_check.mjs"), "--agentic-web", AGENTIC]);
 await run("config/regions.json", process.execPath, ["--input-type=module", "-e",

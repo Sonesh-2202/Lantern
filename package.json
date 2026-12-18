@@ -8,7 +8,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test \"packages/core/test/*.test.mjs\" \"sites/hazard-desk/test/*.test.mjs\"",
+    "test": "node --test \"packages/core/test/*.test.mjs\" \"sites/*/test/*.test.mjs\"",
+    "validate:data": "node tools/validate-shelters.mjs && node tools/validate-care.mjs && node tools/validate-registry.mjs",
     "test:runtime": "node tests/runtime/hazard_facts_check.mjs",
     "vendor": "node tools/vendor.mjs",
     "snapshot:wmo": "node tools/snapshot-wmo.mjs",
@@ -16,6 +17,7 @@
     "gate": "node tools/gate.mjs"
   },
   "devDependencies": {
+    "ajv": "^8.20.0",
     "typescript": "5.9.3"
   }
 }

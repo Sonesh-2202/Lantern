@@ -15,6 +15,36 @@ Decisions taken with the project owner. Newest first. Each one says where it is 
   strings. The register proves an authority exists and was listed. It cannot prove a desk
   fetched from that feed. The desk's allowlist of feeds carries that part.
 - **Pushes:** each phase commit is pushed to `origin/main` after the gate passes.
+
+## Phase 3 (shelter and care desks, registry)
+
+- **Live OpenStreetMap is queried by the desks' servers, outside the curated areas.**
+  `docs/feeds-cors.md` said Overpass belongs in `tools/` snapshot scripts only. The owner
+  asked for a live global fallback, so the desks call Overpass on demand: a descriptive
+  User-Agent, a 12 s timeout per server, the primary then a public mirror
+  (`overpass.kumi.systems`), CDN caching, and every record labelled unverified. In the
+  Phase 3 live check the primary timed out and the mirror answered once, then both failed.
+  A failure is reported as `coverage: none`, never as "no shelters here". Oxygen
+  suppliers and power backup are not queried, because OpenStreetMap does not map them
+  reliably; they are listed as missing outside the curated areas.
+- **DEMO writes live in server memory.** `request_shelter_hold` and `report_field_update`
+  are recorded in `sites/shelter-desk/server/store.js`. They last until the instance
+  restarts and are not shared between instances. Persistence (Upstash, per DEPLOY.md) is
+  Phase 7. Nothing reaches a real shelter.
+- **Writes are page-only.** The two writes run on the shelter desk's own page after the
+  visitor confirms. The bridge shares reads only, so a hub can never make a hold or a
+  report.
+- **Zero inbound sly_data.** No desk network has `allow.from_downstream` or
+  `allow.to_downstream`. Its front agent takes only `request`. `tools/check-desk-privacy.mjs`
+  fails a desk that breaks either rule, and the gate runs it.
+- **Curated data is fictional.** Every record in `sites/*/data` is named `DEMO DATA:` and has
+  a fictional address and no phone number. `tools/validate-shelters.mjs` and
+  `tools/validate-care.mjs` enforce the label.
+- **Registry drives discovery.** `config/registry.json` lists desks by role and by bounding
+  box. `desksFor` (core) returns the global desks first, then the curated regions that
+  cover a point. A new desk needs an entry, not code.
+- **Coverage is part of every facts object** (`curated`, `osm`, `demo`, `none`), so the hub
+  can say where a record came from.
 - **Desk shared reads use `callerOrigins: ["*"]`.** Public alerts only. Writes never use it.
 - **`hazard_facts` crosses only through `allow.from_downstream`.** Proved in Chrome by
   `tests/runtime/hazard_facts_check.mjs`, with the rule removed in the second run.

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lantern.example/schemas/care.schema.json",
+  "title": "Lantern care desk data",
+  "description": "A desk's care file: the areas it covers and its care resources. tools/validate-care.mjs checks this schema, the core rules, the area boxes against config/registry.json, and the DEMO DATA label.",
+  "type": "object",
+  "required": ["version", "areas", "resources"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "note": { "type": "string", "maxLength": 1000 },
+    "areas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "bbox"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": { "type": "number" },
+            "description": "South, west, north, east, in degrees."
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/resource" }
+    }
+  },
+  "$defs": {
+    "resource": {
+      "type": "object",
+      "required": ["id", "name", "kind", "location", "status", "lastUpdated", "publisher", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,80}$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kind": { "enum": ["hospital", "clinic", "pharmacy", "oxygen_supplier", "power_backup", "cooling_centre"] },
+        "location": {
+          "type": "object",
+          "required": ["lat", "lon"],
+          "additionalProperties": false,
+          "properties": {
+            "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+            "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+          }
+        },
+        "status": { "enum": ["open", "closed", "limited", "unknown"] },
+        "hours": { "type": ["string", "null"], "maxLength": 120 },
+        "backupPower": { "type": ["boolean", "null"] },
+        "lastUpdated": { "type": ["string", "null"], "description": "ISO date-time. The core rules check the format." },
+        "publisher": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "url": { "type": ["string", "null"], "maxLength": 300 }
+          }
+        },
+        "source": { "enum": ["demo", "community"] },
+        "contact": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "phone": { "type": ["string", "null"], "maxLength": 30 },
+            "url": { "type": ["string", "null"], "maxLength": 300 }
+          }
+        }
+      }
+    }
+  }
+}

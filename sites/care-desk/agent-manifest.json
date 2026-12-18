@@ -1,0 +1,59 @@
+{
+  "brand": "Lantern Care Desk",
+  "networks": [
+    {
+      "name": "care_desk",
+      "front_man": "care_finder",
+      "hocon": "./care_desk.network.json",
+      "description": "Hospitals, pharmacies, oxygen suppliers, power backup and cooling centres near an area. Demo records and live OpenStreetMap places marked unverified.",
+      "tags": ["agentified-website", "lantern"],
+      "sample_queries": ["Where is the nearest oxygen supplier to gcpuv?"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This desk calls no partner and only serves public reads."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "care_desk",
+    "front_man": "care_finder",
+    "available": false,
+    "reason": "This is a static bundle with a serverless function; a public MCP facade needs an application host."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "care_desk",
+        "front_man": "care_finder",
+        "aliases": ["care_desk", "care_finder"],
+        "url": "care_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "theme": {
+    "primary": "#5a2a7a"
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["find_care", "get_care"]
+  }
+}

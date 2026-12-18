@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "care_desk",
+      "front_man": "care_finder",
+      "aliases": [
+        "care_desk",
+        "care_finder"
+      ],
+      "url": "care_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "shelter_desk",
+      "front_man": "shelter_matcher",
+      "aliases": [
+        "shelter_desk",
+        "shelter_matcher"
+      ],
+      "url": "shelter_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

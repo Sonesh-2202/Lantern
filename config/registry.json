@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "note": "The desks the hub may call. The hub reads this file at run time, so a new desk needs an entry here and no code change. Origins are where each desk is served; they are local addresses until the desks are deployed (Phase 7). A desk with global true covers any point; region bounding boxes are [south, west, north, east] and name the curated areas with real or demo records. Run node tools/validate-registry.mjs after any change.",
+  "desks": [
+    {
+      "id": "hazard-desk",
+      "role": "hazard",
+      "name": "Lantern Hazard Desk",
+      "network": "hazard_desk",
+      "folder": "sites/hazard-desk",
+      "origin": "http://localhost:8790",
+      "status": "live",
+      "global": true,
+      "regions": []
+    },
+    {
+      "id": "shelter-desk",
+      "role": "shelter",
+      "name": "Lantern Shelter Desk",
+      "network": "shelter_desk",
+      "folder": "sites/shelter-desk",
+      "origin": "http://localhost:8792",
+      "status": "demo",
+      "global": true,
+      "regions": [
+        { "id": "houston", "name": "Houston, Texas, United States", "bbox": [29.5, -95.7, 30.1, -95.0] },
+        { "id": "cologne", "name": "Cologne, Germany", "bbox": [50.8, 6.8, 51.05, 7.1] },
+        { "id": "chennai", "name": "Chennai, Tamil Nadu, India", "bbox": [12.9, 80.1, 13.25, 80.4] }
+      ]
+    },
+    {
+      "id": "care-desk",
+      "role": "care",
+      "name": "Lantern Care Desk",
+      "network": "care_desk",
+      "folder": "sites/care-desk",
+      "origin": "http://localhost:8793",
+      "status": "demo",
+      "global": true,
+      "regions": [
+        { "id": "houston", "name": "Houston, Texas, United States", "bbox": [29.5, -95.7, 30.1, -95.0] },
+        { "id": "cologne", "name": "Cologne, Germany", "bbox": [50.8, 6.8, 51.05, 7.1] },
+        { "id": "chennai", "name": "Chennai, Tamil Nadu, India", "bbox": [12.9, 80.1, 13.25, 80.4] }
+      ]
+    }
+  ]
+}

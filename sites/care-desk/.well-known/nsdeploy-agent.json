@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "care_desk",
+  "front_man": "care_finder",
+  "available": false,
+  "reason": "This is a static bundle with a serverless function; a public MCP facade needs an application host."
+}

@@ -1,0 +1,11 @@
+﻿{
+  "name": "lantern-care-desk",
+  "private": true,
+  "type": "module",
+  "description": "Lantern care desk: a static agent site with one serverless care feed. Reads only.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  }
+}
+

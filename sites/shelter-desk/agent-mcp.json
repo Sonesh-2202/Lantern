@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "shelter_desk",
+  "front_man": "shelter_matcher",
+  "available": false,
+  "reason": "This is a static bundle with serverless functions; a public MCP facade needs an application host."
+}

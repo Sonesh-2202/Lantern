@@ -1,4 +1,4 @@
-// facts.js: the structured facts desks send back upstream as sly_data (hazard_facts,
+﻿// facts.js: the structured facts desks send back upstream as sly_data (hazard_facts,
 // shelter_facts, care_facts). Desks build them with the to* functions; the hub reads
 // them with the read* functions, which treat every value as untrusted: unknown keys are
 // dropped, enums and numbers are checked, every string is cleaned, and text that looks
@@ -13,6 +13,17 @@ import { DEMO_LABEL } from "./demo.js";
 import { verifyAuthority } from "./hazard.js";
 
 export const FACTS_VERSION = 1;
+// Where a desk's data came from: curated records, live OpenStreetMap, demo data, or none.
+// Read as an enum, so a desk cannot claim more than one of them.
+const COVERAGE_STATUSES = ["curated", "osm", "demo", "none"];
+/**
+ * @param {any} v
+ * @returns {{status: string, note: string | null}}
+ */
+function coverageOf(v) {
+  return { status: oneOf(v && v.status, COVERAGE_STATUSES, "none"), note: v && v.note ? cleanText(v.note, { maxLength: 400, multiline: false }) : null };
+}
+
 const MAX_ALERTS = 50;
 const MAX_MATCHES = 20;
 const MAX_QUAKES = 20;
@@ -62,12 +73,13 @@ export function toHazardFacts(input) {
 }
 
 /**
- * @param {{fetchedAt: number | string, matches: import("./shelters.js").ShelterMatch[]}} input
+ * @param {{fetchedAt: number | string, coverage?: {status: "curated" | "osm" | "demo" | "none", note: string | null}, matches: import("./shelters.js").ShelterMatch[]}} input
  */
 export function toShelterFacts(input) {
   return {
     v: FACTS_VERSION,
     fetchedAt: toIso(input.fetchedAt),
+    coverage: coverageOf(input.coverage),
     matches: input.matches.slice(0, MAX_MATCHES).map((m) => ({
       id: m.shelter.id, name: m.shelter.name, location: m.shelter.location, distanceKm: m.distanceKm,
       status: m.shelter.status, availablePlaces: m.shelter.capacity.available,
@@ -81,7 +93,7 @@ export function toShelterFacts(input) {
 }
 
 /**
- * @param {{fetchedAt: number | string, byKind: Record<string, import("./care.js").CareMatch[]>, missingKinds: string[]}} input
+ * @param {{fetchedAt: number | string, coverage?: {status: "curated" | "osm" | "demo" | "none", note: string | null}, byKind: Record<string, import("./care.js").CareMatch[]>, missingKinds: string[]}} input
  */
 export function toCareFacts(input) {
   const matches = [];
@@ -93,7 +105,7 @@ export function toCareFacts(input) {
       flags: m.flags, explanation: m.explanation, source: m.resource.source, publisher: m.resource.publisher.name, phone: m.resource.contact.phone,
     });
   }
-  return { v: FACTS_VERSION, fetchedAt: toIso(input.fetchedAt), matches: matches.slice(0, MAX_MATCHES), missingKinds: input.missingKinds };
+  return { v: FACTS_VERSION, fetchedAt: toIso(input.fetchedAt), coverage: coverageOf(input.coverage), matches: matches.slice(0, MAX_MATCHES), missingKinds: input.missingKinds };
 }
 
 // ---------- readers (hub side, untrusted input) ----------
@@ -265,7 +277,7 @@ export function readShelterFacts(input) {
       phone: m.phone ? text(m.phone, 30) : null,
     });
   }
-  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), matches } };
+  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), coverage: coverageOf(raw.coverage), matches } };
 }
 
 /**
@@ -301,5 +313,5 @@ export function readCareFacts(input) {
     });
   }
   const missingKinds = (Array.isArray(raw.missingKinds) ? raw.missingKinds : []).filter((/** @type {unknown} */ k) => CARE_KINDS.includes(/** @type {string} */ (k)));
-  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), matches, missingKinds } };
+  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), coverage: coverageOf(raw.coverage), matches, missingKinds } };
 }
