@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Lantern: check a community desk file</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; color: #111; }
+textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 0.9rem; box-sizing: border-box; }
+button { margin-top: 0.5rem; padding: 0.4rem 1rem; font-size: 1rem; }
+#result { margin-top: 1rem; }
+#result .ok { border-left: 4px solid #1a7f37; padding: 0.4rem 0.75rem; background: #eef9f1; }
+#result .bad { border-left: 4px solid #b42318; padding: 0.4rem 0.75rem; background: #fdf1f0; }
+#result li { margin: 0.35rem 0; }
+.note { color: #444; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Check a community desk file</h1>
+  <p>Paste a <code>shelters.json</code> or <code>care.json</code> file, or choose one. The check runs in your browser. Nothing you paste is sent anywhere.</p>
+  <p class="note">The page reads the schemas from <code>sites/shelter-desk/data</code> and <code>sites/care-desk/data</code>, so serve the lantern folder over http (for example <code>python -m http.server 8080</code> in the lantern folder) and open <code>http://localhost:8080/tools/validator/</code>. It does not work from a file opened directly.</p>
+
+  <p><label for="file">Choose a file</label><br><input id="file" type="file" accept="application/json,.json"></p>
+  <p><label for="text">Or paste the JSON here</label></p>
+  <textarea id="text" rows="16" spellcheck="false"></textarea>
+  <p><button id="check" type="button">Check</button></p>
+
+  <section id="result" aria-live="polite"></section>
+  <p class="note">The rules are the same as the command-line checks: <code>tools/validate-shelters.mjs</code> and <code>tools/validate-care.mjs</code>. Demo records must be labelled DEMO DATA.</p>
+</main>
+<script type="module" src="./validator.mjs"></script>
+</body>
+</html>

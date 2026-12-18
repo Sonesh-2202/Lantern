@@ -4,20 +4,27 @@ A household crisis guide assembled in the visitor's browser from independent age
 "desks", for the Open Agentic Web Challenge. Official alerts are always the source of
 truth; Lantern supports official warnings and never replaces them.
 
-Status: Phase 2 (hazard desk) done: `sites/hazard-desk`, the hub-side WMO re-verification
-and the runtime check. See `docs/RECON.md`, `docs/DECISIONS.md`, `docs/feeds-cors.md` and
-`docs/DEPLOY.md`.
+Status: Phases 0 to 3 done (hazard, shelter and care desks, registry). The feature freeze is in
+force (`docs/DECISIONS.md`). Built since the freeze: drill mode, translated plan text (en, de, es,
+ta, hi), the printable plan and offline pack, posters with QR codes, and a browser validator for
+community desk files. Phase 4 (hub) is next. See `docs/ARCHITECTURE.md`, `docs/RECON.md`,
+`docs/AFTER-JAN-11.md`, `docs/feeds-cors.md` and `docs/DEPLOY.md`.
 
 The challenge repo is expected next to this folder at `../agentic-web`.
 
 ## Run
 
 ```shell
-npm install          # dev dependency only: typescript, for the type check
-npm test             # core tests (node:test)
+npm install          # dev dependencies: typescript, ajv, qrcode, jsqr
+npm test             # core, desk and tools tests (node:test)
 npm run typecheck    # tsc --checkJs on packages/core
 npm run gate         # the full validation gate (see below)
+npm run poster       # one printable poster per organisation in config/orgs.json (dist/posters/)
+npm run demo:dates   # refresh the DEMO record dates (build time, before judging)
 ```
+
+The browser validator for community desk files is `tools/validator/index.html`. Serve this folder
+over http to open it (see PUBLISHING.md).
 
 ## Layout
 

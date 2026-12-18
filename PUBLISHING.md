@@ -6,6 +6,17 @@ A desk is a static agent site with one small serverless API. Lantern's hub finds
 Use `sites/shelter-desk` as the template. It is the smallest complete example with data, reads,
 writes and a registry entry.
 
+**Check your data in the browser:** open `tools/validator/index.html` (serve the lantern folder over
+http first, for example `python -m http.server 8080` in the lantern folder, then open
+`http://localhost:8080/tools/validator/`). Paste a `shelters.json` or `care.json` file. Each problem is
+shown as a sentence that names the record and the field. Nothing you paste leaves the page. The
+command-line checks in steps 2 and 4 give the same answers.
+
+**Make a poster with a QR code:** list your organisation in `config/orgs.json` (see the `note` in that
+file), then run `npm run poster`. The poster is written to `dist/posters/<id>.html` and prints from any
+browser. The code points at the desk's address in `config/registry.json`. Set `deskUrl` to the deployed
+https address before you print real posters.
+
 ## 1. Copy the template (1 minute)
 
 ```shell

@@ -1,0 +1,170 @@
+# Architecture
+
+Lantern is a household crisis guide built from independent agent desks and one hub, all in
+the visitor's browser. Official alerts are the source of truth. This page records the design
+rules that the code enforces, and where each one is enforced. `docs/DECISIONS.md` records
+when and why each rule was chosen.
+
+## 1. Parts
+
+- `packages/core/`: pure domain logic (facts, triage, plan, pack, translation). No I/O and no
+  randomness. Runs unchanged in browsers and in Node. Each desk vendors a copy into `lib/`.
+- `sites/hazard-desk`, `sites/shelter-desk`, `sites/care-desk`: static agent sites, each with
+  one small serverless API. A desk reads public data and returns `*_facts` as private context.
+- The hub (Phase 4): one agent site that calls the desks directly, checks their facts, asks
+  the visitor before any partner call, and builds the plan with `core`.
+- `config/registry.json`: which desks exist and where they cover. `config/regions.json`: the
+  global sources and the official alert feeds by bounding box.
+
+## 2. Operating modes (the hub, Phase 4)
+
+The hub runs in exactly one of three modes. The active mode is written into the hub's state
+and shown to the visitor, so a demo never looks like a live model run when it is not.
+
+| Mode | Model | What it is for |
+|---|---|---|
+| `byok` | The visitor's own key, sent to the router the visitor chose | Real use with the visitor's account |
+| `demo_proxy` | Our proxy (`/api/llm`). Stub until Phase 5 | Judging and demos, on our account |
+| `deterministic` | None. The hub renders the plan with `core` (`templateText`) | Works with no model and no key |
+
+A `deterministic` plan is always complete. Model wording is used only when `verify.js` accepts
+it, and the deterministic text is the fallback.
+
+## 3. Turn budget (per visitor message)
+
+Limits from the runtime plus the hub's own targets:
+
+- 90 s of model time per visitor message.
+- 24 agent calls per message.
+- 4 desk calls per message: at most 3 desk calls for the first plan, and keep 1 in reserve for
+  one mid-crisis re-check of the hazard desk.
+- The runtime also allows one call per partner per message, and nests at most 5 deep.
+
+`packages/core/src/budget.js` holds these numbers (`TURN_BUDGET`). `chooseFirstPlanDesks`
+picks the first plan's desk calls in this order: hazard, shelter, care, sensor. A situation
+that needs four desks therefore defers the sensor call. `docs/AFTER-JAN-11.md` lists that as
+a known trade-off. `tests/governance.test.mjs` pins these numbers against this page.
+
+## 4. Action effects and the irreversible rule
+
+The runtime asks the visitor before an `irreversible` action and runs `read` and `write`
+actions without a dialog. So every action that sends data out of the device or contacts a
+person is `irreversible`. The table is in `packages/core/src/effects.js` (`ACTION_EFFECTS`),
+and a test checks that each desk registers exactly these effects.
+
+| Action | Where | Effect | Why |
+|---|---|---|---|
+| `get_active_alerts` | hazard desk | read | Public alerts, shared through the bridge |
+| `find_shelters`, `get_shelter` | shelter desk | read | Public places |
+| `find_care`, `get_care` | care desk | read | Public places |
+| `request_shelter_hold` | shelter desk, own page | irreversible | Contacts a shelter (DEMO: records a hold) |
+| `report_field_update` | shelter desk, own page | irreversible | Sends a ground report to the desk |
+| `get_disclosure_view` | hub | read | Shows what would leave the device |
+| `compose_plan`, `save_plan`, `record_consent_receipt` | hub | write | Stays in this browser |
+| `export_plan_pack` | hub | irreversible | Household details leave the vault as a file |
+| `prepare_checkin_dispatch` | hub | irreversible | Sends a message to a family member |
+
+Writes are never shared through the bridge. A hub cannot make a hold or a report.
+
+## 5. Drill mode
+
+A drill is practice data for rehearsing the flow with no live alert.
+
+- Two scenarios, `cyclone` and `flood` (`packages/core/src/drill.js`). Fixtures only: a drill
+  answer never reads a feed.
+- Desk: `GET /api/alerts?cell=<cell>&drill=1&scenario=<cyclone|flood>`. Without `drill=1` the
+  `scenario` parameter does nothing. The bridge read `get_active_alerts` takes the same
+  `scenario` argument and returns the same drill answer.
+- Every drill output carries the marker `"label": "DRILL"` on its facts and on each alert.
+  Each alert's wording starts with `DRILL:`, and the plan text says `DRILL DATA`.
+- `readHazardFacts` refuses drill facts unless `allowDrill` is set. A drill alert without the
+  facts-level marker is refused outright, so drill data cannot hide in live data.
+- `buildPlan` throws on drill facts unless `drillMode` is set.
+- The hub's own drill flow (consent, desks, plan on a drill scenario) lands with the hub in
+  Phase 4. The plan path already runs end to end in the tests.
+
+## 6. Plan text in five languages
+
+- Languages: `en`, `de`, `es`, `ta`, `hi`. The plan's text language comes from the household's
+  preferred language, and falls back to English for any other language.
+- Every fixed string is in `packages/core/src/strings/<lang>.js` under one key. The test suite
+  checks that every key exists in every language, that no value is empty, that no value is
+  copied from English unless listed in `INTENTIONALLY_SAME` (with a reason), and that every
+  language uses the same placeholders.
+- `DEMO DATA` and `DRILL DATA` stay in English in every language, because the data markers and
+  the validators check those labels.
+- Names, numbers and clock times come from the data, never from the translation.
+- Desk-written flags (for example "far on foot") and alert wording from the authority stay in
+  the language the source wrote them. `docs/AFTER-JAN-11.md` lists this limit.
+- `verify.js` blocks unsafe phrases in all five languages. Its list is checked by the tests.
+- Non-English strings need native-speaker review before any real use. See `docs/AFTER-JAN-11.md`.
+
+## 7. Plan pack (printable plan and offline pack)
+
+`packages/core/src/pack.js` builds both outputs from one contract. The hub's export action
+(Phase 4) calls it after the visitor confirms, because the pack contains household details.
+
+- `planPackFiles({plan, household})` returns `{contract, html, json}`.
+- The printable `html` is one self-contained page with no scripts and no outside files. All
+  text is escaped. The page says when it was prepared and that it may be out of date.
+- The `json` is the offline pack: the same contract, JSON.
+
+Contract, version 1 (`kind: "lantern-plan-pack"`):
+
+| Field | Meaning |
+|---|---|
+| `version`, `kind` | Contract version and kind |
+| `language`, `timeZone` | Language of the text; the zone for times |
+| `preparedAt`, `preparedAtText` | When the plan was made (ISO, and as text) |
+| `notice` | "Prepared at ... This may be out of date. ..." |
+| `drill` | `{label: "DRILL", scenario}` for drill plans, else `null` |
+| `includesDemoData`, `includesDrillData` | Whether any DEMO or DRILL record is in the plan |
+| `attribution` | Credits the plan must show, such as the OpenStreetMap notice |
+| `emergencyNumber` | The local emergency number |
+| `household` | `{people, worstMobility, powerDependent, pets}`; counts only, no names |
+| `contacts` | Household contacts chosen for check-in: name, channel, value |
+| `leaveBy` | `{status, at, atText, assumptions[], unknowns[]}`, or `null` |
+| `destination` | `{name, distanceKm, flags[]}`, or `null` |
+| `goBag` | Go-bag lines in the language |
+| `sources` | `{name, kind, checkedAt, checkedAtText, verified}` |
+| `text` | The full deterministic plan text |
+
+## 8. Attribution
+
+OpenStreetMap data is ODbL. Wherever OpenStreetMap-derived data is shown, the credit is
+shown with it: "© OpenStreetMap contributors (ODbL)" with a link to the copyright page.
+
+- Desk facts carry `attribution` whenever a record or the coverage is OpenStreetMap. The
+  readers derive it from the records, so a desk cannot drop it.
+- The desk results pass `attribution` to the model and to the page.
+- The desk pages show the credit under the intro text.
+- The plan lists the credit under Sources and in `plan.attribution`, when an OpenStreetMap
+  place is the chosen shelter or care point, or an alternative.
+- The printable page and the offline pack carry the credit.
+
+## 9. Demo records and their dates
+
+Every record in `sites/*/data` with `source: "demo"` is named `DEMO DATA: ...`, and its
+publisher says DEMO DATA. The build-time script `tools/refresh-demo-dates.mjs` sets those
+records' `lastUpdated` dates before judging, spread over 2, 6, 18, 30 and 80 hours before the
+run time, so freshness shows fresh, stale and very stale records. It never changes a community
+or OpenStreetMap record, and it refuses a demo record without the label. Run it with
+`npm run demo:dates -- --now <ISO time>`, then the gate.
+
+## 10. Tools for community desks
+
+- `tools/make-poster.mjs` (`npm run poster`): one printable poster per organisation in
+  `config/orgs.json`, with the name, muster points, key contacts and a QR code to the desk
+  URL. The QR code comes from the `qrcode` package (MIT, one dependency, SVG output). The
+  tests decode every generated code with `jsqr` to confirm it scans back to its URL.
+- `tools/validator/index.html`: a static page that checks a `shelters.json` or `care.json`
+  file in the browser. It reads the schemas from `sites/*/data/*.schema.json` and applies the
+  same record rules as the command-line checks. Nothing is sent anywhere. Problems are plain
+  sentences that name the record and the field.
+
+## 11. Gate
+
+`node tools/gate.mjs` must pass before each phase commit. It runs the type check, the core
+tests, the desk tests, the tools tests, the registry, shelter and care data checks, the desk
+privacy check, the vendored-copy check (`tools/vendor.mjs --check`), the runtime check, and the
+official conformance check for each site.

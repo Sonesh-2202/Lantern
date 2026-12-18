@@ -8,7 +8,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test \"packages/core/test/*.test.mjs\" \"sites/*/test/*.test.mjs\"",
+    "test": "node --test \"packages/core/test/*.test.mjs\" \"sites/*/test/*.test.mjs\" \"tools/test/*.test.mjs\"",
+    "poster": "node tools/make-poster.mjs",
+    "demo:dates": "node tools/refresh-demo-dates.mjs",
     "validate:data": "node tools/validate-shelters.mjs && node tools/validate-care.mjs && node tools/validate-registry.mjs",
     "test:runtime": "node tests/runtime/hazard_facts_check.mjs",
     "vendor": "node tools/vendor.mjs",
@@ -18,6 +20,8 @@
   },
   "devDependencies": {
     "ajv": "^8.20.0",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4",
     "typescript": "5.9.3"
   }
 }

@@ -112,6 +112,8 @@ function summarise(facts) {
     ok: true,
     coverage: facts.coverage ? facts.coverage.status : "none",
     coverageNote: facts.coverage ? facts.coverage.note : null,
+    // Required for OpenStreetMap places (ODbL). The hub shows it with the results.
+    attribution: facts.attribution || null,
     missingKinds: Array.isArray(facts.missingKinds) ? facts.missingKinds : [],
     count: byKind.length,
     resources: byKind.map((m) => ({

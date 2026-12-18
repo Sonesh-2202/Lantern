@@ -112,7 +112,12 @@ test("freshness: ages, stale levels and future timestamps", () => {
 
 test("portability: core source uses no Node-only APIs", () => {
   const dir = new URL("../src/", import.meta.url);
-  for (const file of readdirSync(dir)) {
+  // The language catalogues live in strings/; they are checked too.
+  const files = [
+    ...readdirSync(dir).filter((f) => f.endsWith(".js")),
+    ...readdirSync(new URL("strings/", dir)).filter((f) => f.endsWith(".js")).map((f) => `strings/${f}`),
+  ];
+  for (const file of files) {
     const src = readFileSync(new URL(file, dir), "utf8");
     assert.doesNotMatch(src, /from\s+["']node:|require\(|process\.|Buffer\.|__dirname|import\.meta\.url|globalThis\.fetch|\bfetch\(/, `${file} must stay pure and portable`);
     assert.doesNotMatch(src, /Math\.random\(|Date\.now\(\)(?![^\n]*default)/, `${file} must be deterministic (inject now)`);

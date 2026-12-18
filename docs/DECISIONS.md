@@ -2,6 +2,84 @@
 
 Decisions taken with the project owner. Newest first. Each one says where it is enforced.
 
+## FEATURE FREEZE: 18 Dec 2026, after Phase 3 and before Phase 4
+
+The core is frozen after the five features in the owner's pre-freeze prompt. No new emergency
+types, languages, regions, desk capabilities or modules. Until the freeze is lifted, only bug
+fixes and the planned phases (hub, proxy, template, sensor, hardening) are built. New ideas go to
+`docs/AFTER-JAN-11.md`.
+
+Status of the constraints and features:
+
+| Item | Status | Where it is enforced or recorded |
+|---|---|---|
+| A1 Freeze | In force | This entry; `docs/AFTER-JAN-11.md` |
+| A2 Turn budget (90 s, 24 agent calls, 4 desk calls, at most 3 for the first plan, 1 in reserve) | Documented and coded | `docs/ARCHITECTURE.md` section 3; `packages/core/src/budget.js`; `packages/core/test/governance.test.mjs` |
+| A3 Outbound actions are irreversible | Done for the desk actions; hub actions set in the effects table | `packages/core/src/effects.js`; `ARCHITECTURE.md` section 4; tests |
+| A4 Leak test screen-recordable | Phase 4 | Not yet built |
+| A5 Three modes from the start, active mode in state | Documented; built in Phase 4 | `ARCHITECTURE.md` section 2 |
+| A6 Demo dates refreshed at build time, DEMO labelled | Done | `tools/refresh-demo-dates.mjs`; `tools/test/refresh-demo-dates.test.mjs` |
+| A7 Nebius failover terms checked | Done; decision needed (see below) | This entry |
+| A8 OSM attribution wherever OSM data is shown | Done | `ARCHITECTURE.md` section 8; `packages/core/test/pack.test.mjs` |
+| A9 No edits to the vendored runtime | Kept. The desks were re-vendored from core only | `tools/vendor.mjs --check` in the gate |
+| B1 Drill mode (cyclone and flood, `?drill=1`) | Done at the desk and in core. The hub's drill flow comes with the hub | `packages/core/test/drill.test.mjs`; `sites/hazard-desk/test/drill.test.mjs` |
+| B2 Translated plan strings (en, de, es, ta, hi) | Done; non-English strings need native-speaker review | `packages/core/src/strings/`; `packages/core/test/i18n.test.mjs` |
+| B3 Printable plan and offline pack | Done in core. The hub's export action comes in Phase 4 | `packages/core/src/pack.js`; `packages/core/test/pack.test.mjs` |
+| B4 Posters and QR in the template | Done as a tool. See the note on `desk-template` below | `tools/make-poster.mjs`; `config/orgs.json`; `tools/test/posters.test.mjs` |
+| B5 Browser validator for community desks | Done; linked from PUBLISHING.md | `tools/validator/`; `tools/test/validator.test.mjs` |
+
+Notes on the features:
+
+- **Reversal of an earlier decision.** The Phase 2 decision "deterministic mode is English only"
+  is superseded by B2. The owner asked for translated deterministic text. The German and Tamil
+  text is no longer model-only. Each language has its own review flag, and verification blocks
+  unsafe phrases in all five.
+- **Drill is marked and refused, not just labelled.** Drill facts are refused unless drill mode is
+  on, and so is a drill alert without the facts-level marker. The reader and `buildPlan` both
+  enforce this (`facts.js`, `plan.js`).
+- **`export_plan_pack` did not exist.** The prompt asked to extend it. It is built in core as
+  `planPackFiles`. The hub action that calls it is Phase 4.
+- **`desk-template` did not exist.** The template is `sites/shelter-desk` (PUBLISHING.md). The
+  poster tool reads `config/orgs.json` and the registry instead.
+- **QR library.** `qrcode` 1.5.4 (MIT, one dependency, SVG output) generates the codes. `jsqr`
+  1.4.0 (Apache-2.0, dev only) decodes them in the tests.
+- **Validator.** The browser page reads the existing schema files. A small checker in
+  `tools/validator/schema-lite.mjs` supports only the keywords those schemas use, and it refuses
+  any other keyword. The tests check it against ajv.
+- **Sensor call deferred.** A flood triage wants four desk calls and the first plan may use three.
+  The sensor call waits. This is a trade-off, recorded in `ARCHITECTURE.md`.
+
+### Nebius failover: findings (A7). Decision needed before Phase 5
+
+Checked against Nebius's own pages on 18 Dec 2026. Nothing was built.
+
+- **Endpoint.** Token Factory, OpenAI-compatible: `https://api.tokenfactory.nebius.com/v1`
+  (chat completions at `/chat/completions`). The older `docs.nebius.com` studio address is not the
+  one to use. The model ID must be chosen from the live model list at build time; none was
+  verified in this check.
+- **Credits.** The Nebius Builder Program gives one account per verified email: USD 25 of Token
+  Factory credit and USD 25 of Tavily credit. The credits are nonrefundable, cannot be transferred,
+  and expire 90 days after issue. Registration needs a verified address and a description of the
+  project.
+- **Use limits that matter here.**
+  - Builder terms H.2(d): credits may not be used for "production workloads, large-scale
+    commercial deployment, or any revenue-generating activity beyond prototyping and
+    experimentation". A public crisis guide that judges and households use is close to production
+    use. The credits may not cover the public demo proxy.
+  - Builder terms H.4: the account is paused if monthly use exceeds the credit allocation by more
+    than 30%.
+  - Token Factory terms, Restrictions: the service may not be used "as or in a high-risk AI system
+    ... as defined in the EU AI Act". Lantern's triage could be read as that kind of system, since it
+    advises people in emergencies. This needs a legal reading, not a guess.
+  - The Nebius acceptable use policy (effective 10 Dec 2026) has no emergency-use clause.
+- **Otari.** Otari usage stays real. Nebius credits must never stand in for Otari calls, because the
+  submission matches usage to the Otari email.
+
+**Decision needed from you.** Options: (a) a Nebius account paid from your own card, with a
+spending cap, for the judging period; (b) the Builder credits, only if the proxy is shown as a
+prototype and the EU AI Act question is answered in your favour; (c) no failover, with a clear
+message when Otari is unavailable and the deterministic mode as the fallback.
+
 ## Phase 2 (hazard desk)
 
 - **Deterministic mode is English only.** No unreviewed safety templates in other languages.

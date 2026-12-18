@@ -13,8 +13,8 @@
 
 import { readFileSync } from "node:fs";
 import {
-  alertsForPoint, fillUrl, floodOutlook, fromNwsFeature, geohashDecode, isGeohash, makeDemoAlert,
-  nearbyQuakes, parseCap, parseCapIndex, routeSources, toHazardFacts,
+  alertsForPoint, DRILL_SCENARIOS, drillFacts, fillUrl, floodOutlook, fromNwsFeature, geohashDecode, isGeohash,
+  makeDemoAlert, nearbyQuakes, parseCap, parseCapIndex, routeSources, toHazardFacts,
 } from "../lib/index.js";
 
 const TIMEOUT_MS = 12000;
@@ -143,13 +143,20 @@ async function mapLimit(items, limit, fn) {
 /**
  * Build hazard_facts for one cell. Pure apart from fetchImpl, so tests pass a stub.
  *
- * :param input: {cell, fetchImpl, now, demo, config}. demo adds a labelled DEMO DATA alert,
- *   and only when the caller allows it.
+ * :param input: {cell, fetchImpl, now, demo, drill, scenario, config}. demo adds a labelled
+ *   DEMO DATA alert, and only when the caller allows it. drill returns DRILL fixtures only
+ *   (?drill=1&scenario=cyclone|flood): no feed is read, so no live alert can join them.
  * :return: The HTTP answer.
  */
-export async function buildFacts({ cell, fetchImpl = fetch, now = Date.now(), demo = false, config }) {
+export async function buildFacts({ cell, fetchImpl = fetch, now = Date.now(), demo = false, drill = false, scenario = null, config }) {
   if (!isGeohash(cell) || cell.length < 4 || cell.length > 6) {
     return { status: 400, body: { ok: false, reason: "cell must be a geohash of 4 to 6 characters" }, headers: { "Cache-Control": "no-store" } };
+  }
+  if (drill) {
+    if (!DRILL_SCENARIOS.includes(/** @type {string} */ (scenario))) {
+      return { status: 400, body: { ok: false, reason: `drill needs scenario=${DRILL_SCENARIOS.join(" or scenario=")}` }, headers: { "Cache-Control": "no-store" } };
+    }
+    return { status: 200, body: drillFacts({ scenario: /** @type {string} */ (scenario), cell, now }), headers: { "Cache-Control": "no-store" } };
   }
   const point = geohashDecode(cell);
   const routed = routeSources(point, config);
@@ -217,6 +224,8 @@ export default async function handler(req, res) {
     cell: url.searchParams.get("cell") || "",
     fetchImpl: fetch,
     demo: url.searchParams.get("demo") === "1" && process.env.LANTERN_DEMO_MODE === "1",
+    drill: url.searchParams.get("drill") === "1",
+    scenario: url.searchParams.get("scenario"),
     config: loadConfig(),
   });
   res.statusCode = answer.status;

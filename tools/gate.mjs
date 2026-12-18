@@ -71,6 +71,7 @@ if (existsSync(tscBin)) await run("type check (tsc --checkJs)", process.execPath
 else results.push({ label: "type check (tsc --checkJs): run npm install first", ok: false, seconds: 0 });
 await run("core tests", process.execPath, ["--test", "packages/core/test/*.test.mjs"]);
 await run("desk tests (offline: hazard feed, shelter and care desks, recorded feeds)", process.execPath, ["--test", "sites/*/test/*.test.mjs"]);
+await run("tools tests (posters and QR decode, browser validator checks, demo dates)", process.execPath, ["--test", "tools/test/*.test.mjs"]);
 await run("config/registry.json and each desk it lists", process.execPath, [join(ROOT, "tools", "validate-registry.mjs")]);
 await run("shelter data: schema, core rules, areas, DEMO label", process.execPath, [join(ROOT, "tools", "validate-shelters.mjs")]);
 await run("care data: schema, core rules, areas, DEMO label", process.execPath, [join(ROOT, "tools", "validate-care.mjs")]);

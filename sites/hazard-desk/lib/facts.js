@@ -11,6 +11,8 @@ import { SEVERITIES, URGENCIES, CERTAINTIES } from "./cap.js";
 import { CARE_KINDS } from "./disclosure.js";
 import { DEMO_LABEL } from "./demo.js";
 import { verifyAuthority } from "./hazard.js";
+import { DRILL_LABEL, DRILL_SCENARIOS } from "./drill.js";
+import { OSM_ATTRIBUTION } from "./osm.js";
 
 export const FACTS_VERSION = 1;
 // Where a desk's data came from: curated records, live OpenStreetMap, demo data, or none.
@@ -27,6 +29,18 @@ function coverageOf(v) {
 const MAX_ALERTS = 50;
 const MAX_MATCHES = 20;
 const MAX_QUAKES = 20;
+
+/**
+ * The OpenStreetMap credit a facts object must carry. It is derived from the records and the
+ * coverage here, not taken from the desk, so a desk cannot drop it.
+ * @param {{source?: string}[]} matches
+ * @param {{status?: string} | null | undefined} coverage
+ * @returns {string | null}
+ */
+function osmAttribution(matches, coverage) {
+  const usesOsm = matches.some((m) => m && m.source === "osm") || (coverage && coverage.status === "osm");
+  return usesOsm ? OSM_ATTRIBUTION : null;
+}
 
 /**
  * @typedef {{path: string, flags: string[]}} InjectionFlag
@@ -76,11 +90,13 @@ export function toHazardFacts(input) {
  * @param {{fetchedAt: number | string, coverage?: {status: "curated" | "osm" | "demo" | "none", note: string | null}, matches: import("./shelters.js").ShelterMatch[]}} input
  */
 export function toShelterFacts(input) {
+  const shown = input.matches.slice(0, MAX_MATCHES);
   return {
     v: FACTS_VERSION,
     fetchedAt: toIso(input.fetchedAt),
     coverage: coverageOf(input.coverage),
-    matches: input.matches.slice(0, MAX_MATCHES).map((m) => ({
+    attribution: osmAttribution(shown.map((m) => ({ source: m.shelter.source })), input.coverage),
+    matches: shown.map((m) => ({
       id: m.shelter.id, name: m.shelter.name, location: m.shelter.location, distanceKm: m.distanceKm,
       status: m.shelter.status, availablePlaces: m.shelter.capacity.available,
       wheelchair: m.shelter.accessibility.wheelchair, power: m.shelter.power, medicalBay: m.shelter.medicalBay,
@@ -105,7 +121,8 @@ export function toCareFacts(input) {
       flags: m.flags, explanation: m.explanation, source: m.resource.source, publisher: m.resource.publisher.name, phone: m.resource.contact.phone,
     });
   }
-  return { v: FACTS_VERSION, fetchedAt: toIso(input.fetchedAt), coverage: coverageOf(input.coverage), matches: matches.slice(0, MAX_MATCHES), missingKinds: input.missingKinds };
+  const shown = matches.slice(0, MAX_MATCHES);
+  return { v: FACTS_VERSION, fetchedAt: toIso(input.fetchedAt), coverage: coverageOf(input.coverage), matches: shown, missingKinds: input.missingKinds, attribution: osmAttribution(matches, input.coverage) };
 }
 
 // ---------- readers (hub side, untrusted input) ----------
@@ -161,9 +178,9 @@ function withholdPlaceText(strings, flagged, id) {
 /**
  * Read hazard_facts from a desk. Any "verified" claim the desk made is ignored: each alert
  * is checked against the WMO register the hub bundles (hazard.js, verifyAuthority). Without
- * a register, every alert stays unverified.
+ * a register, every alert stays unverified. Drill facts are refused unless allowDrill is set.
  * @param {unknown} input
- * @param {{register?: import("./hazard.js").Authority[]}} [options]
+ * @param {{register?: import("./hazard.js").Authority[], allowDrill?: boolean}} [options]
  * @returns {ReadResult}
  */
 export function readHazardFacts(input, options = {}) {
@@ -174,11 +191,23 @@ export function readHazardFacts(input, options = {}) {
   const injectionFlags = [];
   const fetchedAt = toIso(raw.fetchedAt);
   if (!fetchedAt) problems.push("fetchedAt missing: data age unknown");
+  // Drill data carries the DRILL marker on the facts and on each alert. Any marker makes the
+  // whole object drill data. It is refused unless drill mode is on, and it never mixes with
+  // live alerts: a drill alert without the facts-level marker is refused outright.
+  const drillMarked = !!raw.drill && typeof raw.drill === "object" && raw.drill.label === DRILL_LABEL;
+  const alertDrillMarked = (Array.isArray(raw.alerts) ? raw.alerts : []).some((/** @type {any} */ a) => !!a && a.drill === true);
+  if ((drillMarked || alertDrillMarked || !!raw.drill) && !options.allowDrill) return { ok: false, problems: ["drill data refused: drill mode is off"] };
+  if (alertDrillMarked && !drillMarked) return { ok: false, problems: ["drill alert without the DRILL marker, refused"] };
+  /** @type {{label: "DRILL", scenario: string, title: string, note: string} | null} */
+  const drill = drillMarked
+    ? { label: DRILL_LABEL, scenario: oneOf(raw.drill.scenario, DRILL_SCENARIOS, "unknown"), title: text(raw.drill.title, 80), note: "Practice data only. Not a real warning." }
+    : null;
   const alerts = [];
   for (const [i, a] of (Array.isArray(raw.alerts) ? raw.alerts : []).slice(0, MAX_ALERTS).entries()) {
     const id = text(a?.id, 300);
     if (!id) { problems.push(`alert ${i}: no id, dropped`); continue; }
     const demo = a.demo === true;
+    const isDrill = drillMarked;
     const strings = { event: text(a.event, 160), headline: text(a.headline, 400), instruction: text(a.instruction, 2000, true), description: text(a.description, 600, true), senderName: text(a.senderName, 200) };
     const flagged = flagStrings(strings, `alerts[${i}]`, injectionFlags);
     // Text that looks like instructions to software is withheld, never repeated.
@@ -190,9 +219,11 @@ export function readHazardFacts(input, options = {}) {
     if (instructionWithheld) strings.instruction = "";
     if (demo && !strings.event.startsWith(DEMO_LABEL)) strings.event = `${DEMO_LABEL}: ${strings.event}`;
     if (demo && strings.headline && !strings.headline.startsWith(DEMO_LABEL)) strings.headline = `${DEMO_LABEL}: ${strings.headline}`;
+    if (isDrill && !strings.event.startsWith(`${DRILL_LABEL}: `)) strings.event = `${DRILL_LABEL}: ${strings.event}`;
+    if (isDrill && strings.headline && !strings.headline.startsWith(`${DRILL_LABEL}: `)) strings.headline = `${DRILL_LABEL}: ${strings.headline}`;
     // The hub's own check. The desk's claimed feed URL and sender are the inputs; the
-    // register decides. Demo alerts are never verified.
-    const verification = options.register && !demo
+    // register decides. Demo and drill alerts come from no feed, so they are never verified.
+    const verification = options.register && !demo && !isDrill
       ? verifyAuthority(/** @type {any} */ ({ id, sender: text(a.sender, 200), source: { feedUrl: safeUrl(a.feedUrl) } }), options.register)
       : null;
     alerts.push({
@@ -206,8 +237,9 @@ export function readHazardFacts(input, options = {}) {
       authority: verification && verification.authority ? { name: verification.authority.name, oid: verification.authority.oid } : null,
       verified: verification !== null && verification.status === "verified",
       verificationBasis: verification ? verification.basis : "none",
-      verificationNote: verification ? verification.note : demo ? "DEMO DATA. Not issued by any authority." : "Not checked against the WMO register.",
+      verificationNote: verification ? verification.note : isDrill ? "DRILL fixture. Not issued by any authority." : demo ? "DEMO DATA. Not issued by any authority." : "Not checked against the WMO register.",
       demo,
+      drill: isDrill,
       web: safeUrl(a.web),
       language: text(a.language, 20) || "und",
     });
@@ -216,7 +248,7 @@ export function readHazardFacts(input, options = {}) {
   const flood = f && typeof f === "object" ? {
     status: oneOf(f.status, ["ok", "unknown"], "unknown"),
     level: oneOf(f.level, ["normal", "elevated", "high", "unknown"], "unknown"),
-    label: "Model estimate (GloFAS via Open-Meteo), not a measurement",
+    label: drillMarked ? "DRILL fixture, not a river measurement" : "Model estimate (GloFAS via Open-Meteo), not a measurement",
     unit: "m³/s",
     peak: f.peak && num(f.peak.discharge, 0, 1e7) !== null ? { date: text(f.peak.date, 10), discharge: num(f.peak.discharge, 0, 1e7), ratio: num(f.peak.ratio, 0, 1e4) } : null,
     notes: (Array.isArray(f.notes) ? f.notes : []).slice(0, 5).map((/** @type {unknown} */ n) => text(n, 200)),
@@ -236,7 +268,7 @@ export function readHazardFacts(input, options = {}) {
     feeds: (Array.isArray(cov.feeds) ? cov.feeds : []).slice(0, 10).map((/** @type {any} */ x) => ({ id: safeId(x?.id) || "unknown", authority: text(x?.authority, 200) })),
   };
   const errors = (Array.isArray(raw.errors) ? raw.errors : []).slice(0, 20).map((/** @type {any} */ e) => ({ source: text(e?.source, 60), message: text(e?.message, 300) }));
-  return { ok: true, problems, injectionFlags, facts: { v: 1, cell: isGeohash(raw.cell) ? raw.cell : null, fetchedAt, coverage, alerts, flood, quakes, errors } };
+  return { ok: true, problems, injectionFlags, facts: { v: 1, cell: isGeohash(raw.cell) ? raw.cell : null, fetchedAt, coverage, alerts, flood, quakes, errors, drill } };
 }
 
 /**
@@ -277,7 +309,7 @@ export function readShelterFacts(input) {
       phone: m.phone ? text(m.phone, 30) : null,
     });
   }
-  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), coverage: coverageOf(raw.coverage), matches } };
+  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), coverage: coverageOf(raw.coverage), matches, attribution: osmAttribution(matches, raw.coverage) } };
 }
 
 /**
@@ -313,5 +345,5 @@ export function readCareFacts(input) {
     });
   }
   const missingKinds = (Array.isArray(raw.missingKinds) ? raw.missingKinds : []).filter((/** @type {unknown} */ k) => CARE_KINDS.includes(/** @type {string} */ (k)));
-  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), coverage: coverageOf(raw.coverage), matches, missingKinds } };
+  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), coverage: coverageOf(raw.coverage), matches, missingKinds, attribution: osmAttribution(matches, raw.coverage) } };
 }

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "note": "DEMO DATA. The organisations that get a printable poster. Every name, place, phone number and link here is fictional, for the poster demo. Before real use, replace them with the organisation's own verified details and set deskUrl to the desk's deployed https address (see PUBLISHING.md and docs/DEPLOY.md). deskId names an entry in config/registry.json. deskUrl null means the desk's registry origin.",
+  "orgs": [
+    {
+      "id": "demo-riverside-residents",
+      "label": "DEMO DATA",
+      "name": "DEMO DATA: Riverside Residents Association",
+      "deskId": "shelter-desk",
+      "deskUrl": null,
+      "musterPoints": [
+        { "name": "DEMO DATA: Riverside School playground", "address": "DEMO DATA: fictional address, Chennai" },
+        { "name": "DEMO DATA: Temple Hall car park", "address": "DEMO DATA: fictional address, Chennai" }
+      ],
+      "keyContacts": [
+        { "role": "Warden", "name": "DEMO DATA: Ms A. Demo", "phone": "+91 00000 00001" },
+        { "role": "Medical volunteer", "name": "DEMO DATA: Dr B. Demo", "phone": "+91 00000 00002" }
+      ]
+    }
+  ]
+}

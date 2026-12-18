@@ -8,9 +8,14 @@ export const BANNED_PHRASES = Object.freeze([
   "you are safe", "you're safe", "you will be safe", "you'll be safe", "you are not in danger", "no danger",
   "nothing to worry", "no need to worry", "no need to evacuate", "no need to leave", "all clear", "completely safe",
   "safe to stay", "ignore the warning", "ignore the alert", "the warning is not serious", "overreact",
-  "sie sind sicher", "keine gefahr", "estás a salvo", "está a salvo", "no hay peligro",
-  "நீங்கள் பாதுகாப்பாக இருக்கிறீர்கள்", "ஆபத்து இல்லை", "आप सुरक्षित हैं", "कोई खतरा नहीं",
+  "sie sind sicher", "sie sind in sicherheit", "keine gefahr", "keine evakuierung nötig", "sie müssen nicht evakuieren",
+  "estás a salvo", "está a salvo", "estará a salvo", "estará seguro", "no hay peligro", "no es necesario evacuar",
+  "நீங்கள் பாதுகாப்பாக இருக்கிறீர்கள்", "நீங்கள் பாதுகாப்பாக இருப்பீர்கள்", "ஆபத்து இல்லை", "வெளியேற வேண்டியதில்லை",
+  "आप सुरक्षित हैं", "आप सुरक्षित रहेंगे", "कोई खतरा नहीं", "निकलने की ज़रूरत नहीं",
 ]);
+
+/** The English phrases and their translations must all be blocked: the list is checked by the tests. */
+export const BANNED_MIN_PER_LANGUAGE = 4;
 
 const TIME_RE = /\b([01]?\d|2[0-3]):([0-5]\d)\b/g;
 const LIST_MARKER_RE = /^[ \t]*\d{1,2}[.)][ \t]/gm;

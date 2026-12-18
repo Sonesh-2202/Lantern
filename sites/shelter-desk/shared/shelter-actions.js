@@ -178,6 +178,8 @@ function summarise(facts, key) {
     ok: true,
     coverage: facts.coverage ? facts.coverage.status : "none",
     coverageNote: facts.coverage ? facts.coverage.note : null,
+    // Required for OpenStreetMap places (ODbL). The hub shows it with the results.
+    attribution: facts.attribution || null,
     count: matches.length,
     shelters: matches.map((m) => ({
       id: m.id,
