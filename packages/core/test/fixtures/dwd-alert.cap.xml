@@ -1,0 +1,6143 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- This is a Common Alerting Protocol (CAP) message issued by Germany's National Meteorological Service, Deutscher Wetterdienst (DWD). Visit https://www.dwd.de -->
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>2.49.0.0.276.0.DWD.PVW.1797569940000.9b23e2d9-7e08-4a7c-a5d6-abd8e8a01372.ENG</identifier>
+  <sender>opendata@dwd.de</sender>
+  <sent>2026-12-18T05:59:00+01:00</sent>
+  <status>Actual</status>
+  <msgType>Update</msgType>
+  <source>PVW</source>
+  <scope>Public</scope>
+  <code>id:2.49.0.0.276.0.DWD.PVW.1797569940000.9b23e2d9-7e08-4a7c-a5d6-abd8e8a01372</code>
+  <references>opendata@dwd.de,2.49.0.0.276.0.DWD.PVW.1797547620000.3d050964-1710-45fd-8a1f-d8a1f8ce1616.ENG,2026-12-17T23:47:00+01:00</references>
+  <info>
+    <language>en</language>
+    <category>Met</category>
+    <event>fog</event>
+    <responseType>Prepare</responseType>
+    <urgency>Immediate</urgency>
+    <severity>Minor</severity>
+    <certainty>Likely</certainty>
+    <eventCode>
+      <valueName>PROFILE_VERSION</valueName>
+      <value>2.1.14</value>
+    </eventCode>
+    <eventCode>
+      <valueName>LICENSE</valueName>
+      <value>© GeoBasis-DE / BKG 2021 (Daten modifiziert)</value>
+    </eventCode>
+    <eventCode>
+      <valueName>II</valueName>
+      <value>59</value>
+    </eventCode>
+    <eventCode>
+      <valueName>GROUP</valueName>
+      <value>FOG</value>
+    </eventCode>
+    <eventCode>
+      <valueName>AREA_COLOR</valueName>
+      <value>255 235 59</value>
+    </eventCode>
+    <effective>2026-12-18T05:59:00+01:00</effective>
+    <onset>2026-12-17T23:47:00+01:00</onset>
+    <expires>2026-12-18T10:00:00+01:00</expires>
+    <senderName>Deutscher Wetterdienst</senderName>
+    <headline>Official WARNING of FOG</headline>
+    <description>There is a risk of fog (level 1 of 1).
+Visibility: &lt; 150 m</description>
+    <instruction>Hazard(s) to expect: severely reduced visibility possible. 
+Recommendations for what to do: 
+Adapt your driving behaviour to sudden reduced visibility (fog banks).</instruction>
+    <web>https://dwd.de/warnungen</web>
+    <contact>Deutscher Wetterdienst</contact>
+    <parameter>
+      <valueName>visibility</valueName>
+      <value>&lt;150 [m]</value>
+    </parameter>
+    <area>
+      <areaDesc>polygonal event area</areaDesc>
+      <polygon>49.995978,11.113786 49.994528,11.126488 50.008974,11.14406 50.016947,11.138227 50.021637,11.146564 50.031849,11.152849 50.0338,11.173326 50.049669,11.196175 50.057984,11.181034 50.078693,11.183221 50.076331,11.15001 50.0825,11.144305 50.092931,11.164266 50.093893,11.184224 50.102548,11.179775 50.109293,11.189344 50.114007,11.178848 50.122689,11.183619 50.127621,11.175768 50.145263,11.208925 50.151567,11.201769 50.160786,11.212855 50.152334,11.224869 50.158907,11.238305 50.169063,11.235772 50.17472,11.251144 50.160515,11.281916 50.164249,11.302765 50.160003,11.341532 50.161891,11.346552 50.168313,11.343135 50.167834,11.328349 50.205019,11.294963 50.206603,11.308995 50.219669,11.326483 50.211555,11.350809 50.204961,11.352556 50.202652,11.371705 50.196437,11.375947 50.198559,11.413192 50.202466,11.418033 50.222288,11.440846 50.218662,11.445121 50.225532,11.458724 50.197766,11.49232 50.208861,11.49533 50.218883,11.51392 50.208988,11.542753 50.194785,11.543154 50.187009,11.5687 50.21436,11.578701 50.223278,11.598578 50.231437,11.633044 50.227628,11.656768 50.204312,11.655063 50.201453,11.673344 50.207929,11.679801 50.203448,11.685886 50.206535,11.713177 50.213527,11.714144 50.217821,11.746637 50.236021,11.747154 50.240597,11.765452 50.236769,11.782058 50.232745,11.806108 50.225954,11.809763 50.227446,11.827143 50.213998,11.845957 50.235449,11.863984 50.240833,11.894343 50.244646,11.913819 50.232501,11.928367 50.241223,11.941844 50.236279,11.959966 50.241726,11.971024 50.250322,11.978605 50.253197,11.961374 50.260724,11.960387 50.265705,11.969189 50.265648,11.991749 50.279517,12.001317 50.298,11.976651 50.305026,11.987798 50.302154,11.996952 50.318574,12.028348 50.329657,12.033288 50.330717,12.043119 50.325433,12.047194 50.326814,12.058457 50.331877,12.060476 50.326947,12.079587 50.331938,12.091617 50.317136,12.100035 50.306402,12.125682 50.299081,12.119215 50.276627,12.139481 50.262253,12.097697 50.256533,12.102382 50.252231,12.091414 50.245637,12.107401 50.238178,12.109182 50.233045,12.146072 50.22035,12.161496 50.211302,12.159902 50.212775,12.175388 50.204728,12.178183 50.19909,12.196799 50.19437,12.189561 50.168465,12.215158 50.142784,12.195309 50.127451,12.197049 50.109507,12.200339 50.102585,12.211298 50.102545,12.228297 50.093111,12.232879 50.097382,12.246255 50.08385,12.257038 50.07618,12.275525 50.058345,12.260848 50.058251,12.300364 50.052442,12.31763 50.033164,12.326656 50.040667,12.338656 50.017952,12.367973 50.014812,12.400765 50.00787,12.397795 50.000897,12.42427 50.000051,12.433842 49.994012,12.435383 49.991157,12.425926 49.985022,12.433215 49.994022,12.464283 49.980957,12.47661 49.981681,12.489817 49.971915,12.499119 49.959012,12.490679 49.949023,12.470928 49.936664,12.477145 49.923707,12.541853 49.908591,12.551084 49.89889,12.548505 49.881814,12.522014 49.859509,12.512503 49.856933,12.497805 49.837623,12.498221 49.841484,12.487141 49.833619,12.473254 49.814642,12.472509 49.810044,12.464155 49.788558,12.473694 49.758205,12.401822 49.744054,12.403524 49.732453,12.413818 49.730575,12.425849 49.703973,12.442254 49.694551,12.482178 49.687967,12.485012 49.686613,12.521924 49.66651,12.529835 49.646009,12.517681 49.639581,12.528399 49.628712,12.523731 49.626458,12.534113 49.618321,12.532352 49.619728,12.560759 49.596211,12.564259 49.586897,12.575983 49.559602,12.574466 49.542716,12.593165 49.537826,12.589439 49.530925,12.606794 49.52691,12.620761 49.531321,12.636499 49.526703,12.641115 49.484707,12.644058 49.476032,12.633621 49.468391,12.648509 49.444774,12.65714 49.434803,12.655491 49.424701,12.708771 49.414088,12.715901 49.394292,12.758309 49.37496,12.758296 49.3594,12.781952 49.34797,12.778846 49.345361,12.78628 49.340991,12.813872 49.344536,12.847277 49.332399,12.87591 49.333147,12.888849 49.350307,12.880126 49.343447,12.919508 49.343968,12.94252 49.33399,12.972463 49.306496,13.007291 49.304242,13.029168 49.279122,13.02555 49.26504,13.033337 49.263798,13.055978 49.251673,13.058524 49.247374,13.08092 49.225091,13.094242 49.219366,13.113266 49.203292,13.110141 49.173043,13.17121 49.164259,13.177202 49.144079,13.170799 49.122331,13.205407 49.113678,13.236077 49.120519,13.2823 49.093539,13.336223 49.057853,13.376631 49.050493,13.397789 49.04317,13.391695 49.024565,13.405583 49.016385,13.400288 49.003081,13.409286 48.987688,13.403108 48.980009,13.417334 48.971826,13.433129 48.960478,13.461703 48.943542,13.492204 48.941858,13.508662 48.948187,13.508342 48.969012,13.507767 48.973821,13.529014 48.968046,13.544417 48.970801,13.580482 48.960965,13.592433 48.952771,13.590543 48.938885,13.610481 48.944468,13.611414 48.948845,13.628711 48.938601,13.622597 48.911397,13.645074 48.893657,13.655415 48.890327,13.669054 48.880019,13.671301 48.880848,13.705999 48.880798,13.723898 48.88607,13.737653 48.833892,13.765073 48.82975,13.792971 48.820506,13.795367 48.79691,13.815605 48.781111,13.805032 48.773978,13.813617 48.77136,13.839424 48.758097,13.827074 48.731555,13.817706 48.713997,13.795464 48.700166,13.816449 48.699553,13.836901 48.69216,13.833988 48.693134,13.814107 48.660634,13.817773 48.619924,13.825215 48.595371,13.80195 48.575626,13.80334 48.55361,13.76779 48.564927,13.755205 48.54423,13.743712 48.531194,13.748103 48.525656,13.734388 48.512681,13.72685 48.534552,13.66391 48.545659,13.65506 48.569027,13.59754 48.561712,13.570785 48.590678,13.513147 48.581887,13.501821 48.57485,13.506772 48.565393,13.492779 48.553163,13.464673 48.564181,13.449384 48.556961,13.437655 48.548703,13.438893 48.53677,13.449995 48.526663,13.444915 48.512669,13.456865 48.494436,13.447123 48.457452,13.426115 48.434073,13.439274 48.407202,13.422992 48.378177,13.413165 48.369009,13.398887 48.320212,13.322639 48.295448,13.263196 48.294699,13.213066 48.294319,13.177034 48.279419,13.130437 48.278069,13.098563 48.277307,13.082104 48.252954,13.012808 48.210014,12.958139 48.206895,12.933453 48.201729,12.870664 48.178833,12.854072 48.155073,12.832109 48.14628,12.799976 48.123097,12.785594 48.128553,12.76125 48.112723,12.751443 48.101597,12.724162 48.110345,12.715535 48.120509,12.719632 48.140755,12.708206 48.142757,12.690395 48.142911,12.669367 48.133336,12.652665 48.137031,12.644197 48.131195,12.630694 48.125505,12.630548 48.120978,12.613879 48.112561,12.622309 48.108685,12.615057 48.112687,12.597597 48.102374,12.58561 48.110559,12.575627 48.102508,12.567652 48.10575,12.560216 48.097169,12.551571 48.096247,12.523552 48.106405,12.509544 48.111578,12.47029 48.11849,12.466322 48.111296,12.440979 48.115196,12.430887 48.121432,12.434234 48.131076,12.425105 48.116664,12.399869 48.125648,12.396042 48.116012,12.386574 48.104426,12.381058 48.102539,12.354001 48.092816,12.350991 48.089854,12.337821 48.070434,12.33821 48.065397,12.323722 48.057447,12.327586 48.045015,12.321439 48.046238,12.31088 48.041019,12.296465 48.034575,12.297853 48.034031,12.264683 48.020102,12.272116 48.021549,12.264042 48.015047,12.261049 48.008701,12.269731 48.009006,12.281756 47.98028,12.279532 47.97069,12.255662 47.970021,12.231542 47.957993,12.230275 47.944175,12.229436 47.948267,12.250164 47.939007,12.248795 47.929074,12.262037 47.923893,12.252415 47.910652,12.251923 47.902681,12.266529 47.890494,12.265186 47.893657,12.255621 47.881116,12.238552 47.875577,12.233301 47.874705,12.248332 47.872665,12.276603 47.865962,12.279856 47.859018,12.283549 47.858492,12.292484 47.853352,12.290086 47.83555,12.281795 47.822142,12.274952 47.80977,12.251253 47.798673,12.235823 47.790268,12.248656 47.777189,12.258065 47.747182,12.249176 47.764018,12.279035 47.762066,12.291246 47.772986,12.301086 47.78145,12.295783 47.791554,12.309486 47.801628,12.300911 47.807645,12.340366 47.789951,12.36684 47.77939,12.366015 47.781412,12.37827 47.754298,12.375373 47.744881,12.347747 47.733038,12.338445 47.703774,12.33226 47.696835,12.337543 47.69,12.28477 47.679145,12.255816 47.694183,12.241317 47.732535,12.264435 47.742954,12.257183 47.718467,12.226291 47.70053,12.184682 47.700847,12.16404 47.689908,12.166894 47.631109,12.203903 47.609552,12.206998 47.60266,12.180927 47.614715,12.176111 47.606057,12.128374 47.611308,12.115015 47.60966,12.083449 47.618822,12.060811 47.632105,12.060284 47.635827,12.041904 47.645773,12.029444 47.655603,12.034586 47.673608,12.053949 47.675029,12.03869 47.689121,12.031243 47.689949,12.021718 47.700909,12.024712 47.702997,12.012313 47.723873,12.020969 47.727072,12.010703 47.736103,12.02189 47.744602,12.055255 47.75987,12.067438 47.76527,12.05239 47.806479,12.033774 47.81009,12.020442 47.819304,12.030732 47.821873,12.02458 47.837795,12.027556 47.837662,12.006174 47.848326,12.002078 47.854375,12.012506 47.849137,12.032614 47.86334,12.040315 47.865814,12.057319 47.892193,12.040915 47.89187,12.030231 47.911352,12.033157 47.910205,12.010898 47.890993,11.999393 47.892179,11.980794 47.897985,11.969547 47.909158,11.9764 47.922273,11.94951 47.935733,11.958066 47.9435,11.945939 47.983854,11.926258 47.994366,11.93504 47.984926,11.950045 47.983374,11.968051 47.954151,12.001396 47.962158,12.005688 47.96172,12.021791 47.97141,12.027659 47.991393,12.029468 47.992075,12.037351 48.005153,12.040372 48.00415,12.049916 48.01621,12.061324 48.017373,12.076731 48.023733,12.086633 48.02505,12.074574 48.032956,12.081133 48.049912,12.07685 48.086867,12.074208 48.098616,12.063081 48.099369,12.080668 48.095283,12.097662 48.081556,12.110772 48.088265,12.131744 48.082011,12.139921 48.089069,12.147226 48.097631,12.133858 48.114726,12.149875 48.131277,12.127139 48.136414,12.124881 48.141389,12.144267 48.154948,12.154055 48.162056,12.137996 48.157244,12.122839 48.172569,12.113866 48.171533,12.103094 48.185149,12.112316 48.184455,12.131938 48.175757,12.157145 48.167349,12.15897 48.165321,12.205077 48.168509,12.215789 48.187551,12.201738 48.200459,12.218864 48.201922,12.231641 48.195543,12.25352 48.198285,12.260785 48.21016,12.253902 48.216545,12.261509 48.220992,12.2772 48.214536,12.29103 48.229056,12.297543 48.254787,12.295719 48.255102,12.307257 48.267543,12.310309 48.275649,12.27672 48.267335,12.277734 48.264157,12.266296 48.254535,12.264051 48.252754,12.243734 48.242413,12.242031 48.248344,12.230655 48.256771,12.232013 48.262786,12.222326 48.276884,12.227644 48.277591,12.243243 48.287564,12.241562 48.288248,12.253971 48.294954,12.254749 48.320304,12.248614 48.331263,12.234038 48.349787,12.231887 48.351256,12.214993 48.363137,12.204063 48.37112,12.187748 48.381348,12.195148 48.398553,12.172116 48.401534,12.18252 48.394318,12.205009 48.398331,12.226893 48.423742,12.237505 48.427052,12.231678 48.423975,12.217461 48.431793,12.184557 48.426523,12.179227 48.432604,12.146735 48.43994,12.143528 48.463573,12.161039 48.472965,12.141016 48.466946,12.133708 48.470337,12.122171 48.464568,12.123248 48.460865,12.10894 48.467121,12.100726 48.462473,12.082746 48.474897,12.082753 48.490267,12.06998 48.497622,12.09203 48.514105,12.093759 48.508719,12.020548 48.496874,12.009381 48.492071,11.975479 48.501502,11.960114 48.513606,11.972912 48.532382,11.963978 48.537541,11.970781 48.547234,11.963474 48.550518,11.972188 48.563402,11.959476 48.579066,11.963733 48.573698,11.942719 48.58679,11.905229 48.593919,11.907428 48.59509,11.893754 48.603057,11.896694 48.605292,11.906206 48.614646,11.894177 48.622546,11.897496 48.627242,11.896778 48.628175,11.883439 48.637245,11.888061 48.631543,11.859073 48.634843,11.835778 48.630891,11.826542 48.637308,11.798806 48.650034,11.798585 48.66135,11.817533 48.675749,11.810163 48.683004,11.823344 48.685215,11.803256 48.693006,11.795255 48.684179,11.755705 48.70313,11.760713 48.707202,11.753678 48.718542,11.758169 48.720364,11.666459 48.742908,11.655377 48.755501,11.716752 48.760452,11.712772 48.765406,11.699252 48.782679,11.698366 48.78298,11.723648 48.790762,11.736367 48.815002,11.731435 48.811849,11.707656 48.840594,11.70049 48.837048,11.71971 48.865287,11.718511 48.874152,11.687697 48.85887,11.6791 48.860371,11.669016 48.86187,11.652471 48.886838,11.642649 48.880749,11.619481 48.863787,11.612271 48.861996,11.599319 48.86428,11.572021 48.887968,11.557031 48.894785,11.567795 48.899561,11.542697 48.900764,11.513544 48.905244,11.506738 48.91868,11.516984 48.937917,11.512105 48.956504,11.521304 48.959711,11.562345 48.952626,11.594236 48.983819,11.621004 48.994547,11.610508 48.997533,11.617699 49.00726,11.612933 49.004347,11.643902 49.0156,11.659663 49.050965,11.675607 49.05683,11.663595 49.051407,11.630975 49.066075,11.624616 49.066079,11.618379 49.047929,11.612733 49.047097,11.605927 49.058907,11.586925 49.073838,11.58685 49.076483,11.57386 49.087982,11.568895 49.089961,11.548963 49.094484,11.537146 49.112852,11.551004 49.116735,11.575002 49.125477,11.547661 49.136381,11.549152 49.146973,11.538392 49.159676,11.560364 49.157226,11.567001 49.165317,11.584701 49.195284,11.588285 49.204924,11.600612 49.216051,11.593396 49.216416,11.584166 49.24575,11.581924 49.246306,11.573678 49.27126,11.557883 49.275056,11.581483 49.285784,11.58083 49.290743,11.560745 49.306069,11.551077 49.304632,11.539958 49.314071,11.535514 49.314281,11.513295 49.307692,11.495384 49.31679,11.484209 49.349704,11.483544 49.362591,11.501429 49.370027,11.491682 49.379164,11.498261 49.376557,11.492929 49.384115,11.479485 49.39904,11.484655 49.405255,11.463965 49.412342,11.461019 49.414281,11.445587 49.421693,11.448919 49.432397,11.458768 49.422938,11.465263 49.425677,11.485803 49.411413,11.535139 49.418629,11.55813 49.431135,11.556601 49.451599,11.578911 49.455853,11.554303 49.476497,11.547881 49.476278,11.524736 49.488919,11.496474 49.49754,11.494293 49.510563,11.456944 49.519851,11.453794 49.523962,11.461769 49.524309,11.471131 49.547855,11.4844 49.544781,11.495384 49.553072,11.511073 49.56472,11.529329 49.5599,11.54289 49.576077,11.561687 49.578232,11.571709 49.594539,11.567844 49.599525,11.554403 49.605653,11.551323 49.609631,11.562653 49.61807,11.580788 49.611692,11.591042 49.619705,11.598814 49.638775,11.5927 49.642121,11.570122 49.672118,11.570291 49.679354,11.556754 49.685609,11.563838 49.693083,11.540711 49.697407,11.56433 49.703718,11.554877 49.718771,11.564514 49.724294,11.556947 49.728949,11.488801 49.713853,11.466288 49.722573,11.463944 49.719596,11.438266 49.722379,11.424391 49.729739,11.403571 49.715001,11.392146 49.705094,11.394217 49.699009,11.382226 49.699897,11.366085 49.70424,11.356116 49.71641,11.366678 49.715501,11.37079 49.713794,11.380158 49.728204,11.389625 49.727891,11.361828 49.749774,11.371556 49.753484,11.386274 49.775798,11.380465 49.786036,11.347428 49.803369,11.367157 49.812802,11.342747 49.818013,11.329086 49.804645,11.329979 49.798201,11.305504 49.778675,11.292763 49.788529,11.278183 49.777762,11.240174 49.783924,11.233308 49.784078,11.214885 49.813944,11.205146 49.837712,11.196953 49.837486,11.231672 49.862059,11.227796 49.86468,11.243917 49.873495,11.237889 49.881351,11.19233 49.892453,11.198327 49.908877,11.184233 49.917419,11.174664 49.923888,11.146382 49.913693,11.141523 49.906991,11.124315 49.909953,11.103023 49.916993,11.111432 49.921627,11.104901 49.93548,11.096252 49.93874,11.107934 49.94387,11.102577 49.951575,11.108598 49.955156,11.125949 49.963013,11.118399 49.980141,11.125262 49.989638,11.108962 49.995978,11.113786 49.995978,11.113786</polygon>
+      <geocode>
+        <valueName>EXCLUDE_POLYGON</valueName>
+        <value>49.777973,11.419914 49.772088,11.416017 49.765172,11.451775 49.7708,11.453889 49.780991,11.430197 49.777973,11.419914 49.777973,11.419914 </value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Altmannstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809176112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Wonsees</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477164</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Wirsberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477163</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Untersteinach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477159</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Trebgast</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477158</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Thurnau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477157</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Stadtsteinach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477156</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Weismain</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809478176</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Rugendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Neuenmarkt</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Neudrossenfeld</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477142</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Marktschorgast</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Marktleugast</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477138</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Mainleus</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477136</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Ludwigschorgast</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477135</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Kupferberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477129</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Große Kreisstadt Kulmbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Ködnitz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kasendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477124</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Himmelkron</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Wunsiedel</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479169</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Creußen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Rotter Forst-Nord</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187451</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bischofsgrün</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Rotter Forst-Süd</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187452</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bindlach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Zell im Fichtelgebirge</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809475189</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Bad Berneck i. Fichtelgebirge</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Aufseß</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Weißdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809475184</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ahorntal</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Frauenforst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273452</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Hacklberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273453</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Hienheimer Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273454</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Dürnbucher Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273451</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Stammbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809475175</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Sparneck</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809475174</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Emmering</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809175136</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Schwarzenbach a.d. Saale</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809475168</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Rehau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809475162</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Weißenbrunn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809476185</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Regnitzlosau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809475161</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Münchberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809475154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Stammham</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171130</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Speichersdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472190</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Teising</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Seybothenreuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472188</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Reischach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171129</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Unterneukirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171135</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Töging a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171132</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schnabelwaid</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472184</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Tüßling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171133</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Marktl</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171123</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Prebitz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472180</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kastl</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Pottenstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472179</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Perach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Pleiskirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Mehring</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171124</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Plankenfels</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472176</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Neuötting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171125</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Pegnitz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472175</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Emmerting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171114</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Königsfeld</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809471151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Erlbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Burghausen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Burgkirchen a.d. Alz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Haiming</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Garching a.d. Alz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Mistelgau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472167</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Mistelbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472166</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Mehlmeisel</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472164</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Altötting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kirchenpingarten</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472156</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Hummeltal</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472155</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Hollfeld</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Heinersreuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472150</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Haag</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Goldkronach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Schlichtenberger Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272460</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Schönbrunner Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272461</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Glashütten</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Gesees</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472140</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Waldhäuserwald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272463</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Gefrees</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Mauther Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272456</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Fichtelberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472138</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Philippsreuter Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272457</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Pleckensteiner Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272458</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Sankt Oswald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272459</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Frauenberger und Duschlberger Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272452</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Graineter Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272453</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Emtmannsberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472133</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Leopoldsreuter Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272455</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Eckersdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Annathaler Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272451</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Wiesenttal</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809474176</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Rosenheim</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809163000</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Bayreuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809462000</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Mühldorfer Hart</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183451</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Stadelhofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809471189</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Weidenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472199</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Warmensteinach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472198</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Waischenfeld</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472197</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Winhöring</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809171137</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Weißenstadter Forst-Süd</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479463</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Weißenstadter Forst-Nord</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479462</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Vordorfer Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479461</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Tröstauer Forst-West</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479460</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Tröstauer Forst-Ost</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479459</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Neubauer Forst-Süd</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479457</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Meierhöfer Seite</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479456</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Martinlamitzer Forst-Süd</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479455</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Kaiserhammer Forst-Ost</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479453</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Martinlamitzer Forst-Nord</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809475454</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Pullenreuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Fensterbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376125</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Reuth b. Erbendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377149</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Dieterskirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Plößberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Pechbrunn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377145</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bad Neualbenreuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377142</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Burglengenfeld</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Neusorg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bodenwöhr</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bruck i.d. OPf.</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Mitterteich</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Mähring</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Altendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Leonberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377137</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Krummennaab</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377132</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kulmain</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377133</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Konnersreuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kastl</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Kemnath</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377129</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Immenreuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Friedenfels</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Fuchsmühl</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Erbendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Falkenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Ebnath</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Bärnau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Brand</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Neustadt am Kulm</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374140</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Lappersdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375165</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Laaber</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375162</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Neustadt a.d. Waldnaab</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Breitenbrunn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809373115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Moosbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374137</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Köfering</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375161</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Mantel</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Leuchtenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374132</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kallmünz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375156</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Luhe-Wildenau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374133</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Winklarn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376178</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kohlberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kirchendemenreuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Weiding</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376176</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kirchenthumbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374129</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Holzheim a. Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375153</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Irchenrieth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Wackersdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376175</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Grafenwöhr</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374124</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Hemau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Thanstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376172</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Trausnitz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376173</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Flossenbürg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Teublitz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376170</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Georgenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374123</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Teunz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376171</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Steinberg am See</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376168</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Floß</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Stulln</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376169</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Eslarn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Etzenricht</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Hagelstadt</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Stadlern</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376167</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schwarzhofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376164</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Eschenbach i.d. OPf.</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schwarzach b. Nabburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376162</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schwarzenfeld</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376163</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Schönsee</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376160</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Große Kreisstadt Schwandorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376161</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Altenstadt a.d. Waldnaab</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Schmidgaden</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376159</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Donaustauf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375130</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Duggendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Pfreimd</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376153</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Wernberg-Köblitz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376150</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Deuerling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Oberviechtach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Niedermurach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Nittenau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376149</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Brunn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Neukirchen-Balbini</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Neunburg vorm Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376147</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Brennberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375120</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Nabburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376144</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Beratzhausen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bernhardswald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Bach a.d. Donau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Barbing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Maxhütte-Haidhof</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Altenthann</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375114</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Aufhausen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Alteglofsheim</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Waldsassen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377158</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Wiesau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377159</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Guteneck</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376133</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Waldershof</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377157</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Tirschenreuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809377154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Gleiritsch</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Schorndorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372158</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Königstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371135</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kastl</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371132</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Schönthal</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372157</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Rötz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Illschwang</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Runding</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372155</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Hirschbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Hohenburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371129</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Roding</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372153</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Hahnbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Rettenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372150</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Hirschau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Rimbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Reichenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372149</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Freudenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Pemfling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Gebenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371123</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Pösing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372147</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ensdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371120</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Neukirchen b. Hl. Blut</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372144</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Freihung</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ebermannsdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Michelsneukirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372142</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Edelsfeld</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Miltach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Velburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809373167</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Birgland</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Zeitlarn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375213</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Wörth a.d. Donau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375210</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Lam</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372138</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Wolfsegg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375211</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Wenzenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375208</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Seubersdorf i.d. OPf.</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809373160</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Wiesent</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375209</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Auerbach i.d. OPf.</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Bad Kötzting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372137</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ammerthal</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Hohenwarth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372135</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Tegernheim</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375204</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Thalmassing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375205</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Grafenwiesen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372130</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Gleißenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Sünching</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375201</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Pilsach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809373153</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Furth im Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Sinzing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375199</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Parsberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809373151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Schierling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375196</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Eschlkam</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372124</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Falkenstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372125</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Bechtsrieth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374170</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Windischeschenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374168</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Weiherhammer</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374166</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Regenstauf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375190</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Warmensteinacher Forst-Nord</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472470</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Riekofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375191</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Lupburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809373143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Waidhaus</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374164</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Cham</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Lauterhofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809373140</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Waldthurn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374165</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Chamerau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Vohenstrauß</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374162</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Vorbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374163</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Blaibach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Theisseil</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374160</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Pielenhofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375184</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Arnschwang</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Arrach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Störnstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374158</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Neubauer Forst-Nord</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472463</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Pfakofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375182</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Hohenfels</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809373134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Tännesberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374159</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Pfatter</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375183</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schwarzenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374156</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Pentling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375180</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Speinshart</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374157</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Pettendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375181</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schirmitz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schlammersdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374155</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Heinersreuther Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472458</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Obertraubling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375179</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Glashüttener Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472456</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Püchersreuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374150</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Neutraubling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375174</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Forst Neustädtlein a. Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472454</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Nittendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375175</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Trabitz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Fichtelberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472453</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Pressath</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374149</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Pirk</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Bischofsgrüner Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809472451</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Mintraching</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375170</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Pleystein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374147</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Mötzing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375171</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Parkstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374144</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Weiden i.d. OPf.</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809363000</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Vilseck</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371156</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Weigendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371157</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ursensollen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Lohberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372178</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Zandt</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372177</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Schnaittenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371150</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Weiding</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372174</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Sulzbach-Rosenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Willmering</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372175</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Schmidmühlen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Rieden</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Walderbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372170</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Waldmünchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372171</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Poppenricht</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371144</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Waffenbrunn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372168</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372169</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Zell</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372167</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Etzelwang</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371140</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Traitsching</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372164</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Neukirchen b. Sulzbach-Rosenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Treffelstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372165</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Tiefenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372163</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kümmersbruck</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371136</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Stamsried</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809372161</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Amberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809361000</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Regensburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809362000</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Eggenfelden</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Irlbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278140</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Egglham</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kirchroth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Ering</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Falkenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Konzell</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Bayerbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Bad Birnbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Dietersburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277114</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Hunderdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Haselbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Arnstorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Haibach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278129</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Falkenfels</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278120</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Feldkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Geiselhöring</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278123</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Ascha</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Atting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Bogen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Aholfing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Aiterhofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Wallersdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279137</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Pilsting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279132</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Reisbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Simbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279135</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Moosthenning</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Niederviehbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279130</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Loiching</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279124</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Mamming</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279125</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Marklkofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Mengkofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Landau a.d. Isar</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Gottfrieding</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Dingolfing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Eichendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Frontenhausen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809279115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Engelsberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809189115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Malching</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275132</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Neuburg a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275133</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Neuhaus a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Adlkofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Neukirchen vorm Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275135</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Speinsharter Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374458</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Hutthurm</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kirchham</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275130</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kößlarn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Zwiesel</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Bad Griesbach i. Rottal</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275124</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Wiesenfelden</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278197</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Haarbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275125</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Manteler Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374452</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Windberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278198</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Hauzenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Hofkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Viechtach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276144</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Straßkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278192</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Eging a. See</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275120</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Heinersreuther Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809374451</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Fürstenstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Zachenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Fürstenzell</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bad Füssing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Stallwang</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278189</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Beutelsbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Ruhmannsfelden</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276142</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Steinach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278190</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Breitenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Teisnach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Büchlberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Sankt Englmar</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278184</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Aidenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Regen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276138</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Aldersbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275114</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Rinchnach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schwarzach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278187</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Patersdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Salching</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278182</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Prackenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276135</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Aicha vorm Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kollnburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Wittibreut</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277152</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Langdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276129</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Wurmannsquick</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277153</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Rain</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278177</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Lindberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276130</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Zeilarn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Rattenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278178</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Rattiszell</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278179</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Tann</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Perkam</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278172</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Triftern</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277149</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kirchberg i. Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Kreuther Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375452</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kirchdorf i. Wald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Unterdietfurt</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Drachselsried</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276120</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Schönau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277144</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Frauenau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Simbach a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277145</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Forstmühler Forst</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809375451</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Geiersthal</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Parkstetten</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278170</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Gotteszell</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276123</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Stubenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277147</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Perasdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278171</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bischofsmais</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Reut</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277140</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bodenmais</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Rimbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Böbrach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Roßbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277142</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Oberschneiding</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278167</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Arnbruck</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Pfarrkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277138</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bayerisch Eisenstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Postmünster</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Massing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277133</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Mitterskirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Achslach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809276111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Niederwinkling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278159</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kirchdorf a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Neukirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Malgersdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Hebertsfelden</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277124</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Mallersdorf-Pfaffenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Mariaposching</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278149</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Wolferlohe</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809376455</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Johanniskirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Julbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Mitterfels</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Laberweinting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278144</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Gangkofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Geratskirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809277122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Leiblfing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Loitzendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809278147</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Flintsbach a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Pfeffenhausen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274172</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Hinterschmiding</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>gemeindefreies Gebiet Eichen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809371452</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Postau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274174</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Hohenau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Grafenau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272120</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Grainet</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Griesstätt</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Haidmühle</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Eppenschlag</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Langquaid</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Obersüßbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274165</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Freyung</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Fürsteneck</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Brannenburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187120</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Eiselfing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Kelheim</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273137</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Edling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187124</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kirchdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Niederaichbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274156</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Ihrlerstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273133</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Aschau i. Chiemgau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187114</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Neufahrn i. NB</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274153</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Neufraunhofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Babensham</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Hausen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273125</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Herrngiersdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Essing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273121</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kröning</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274145</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kumhausen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bad Abbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Hohenthann</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Biburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Witzmannsberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275160</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Attenhofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Furth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274132</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Wegscheid</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275156</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Geisenhausen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Abensberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Gerzen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274135</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Windorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275159</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Essenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Tittling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275152</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Untergriesbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275153</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Vilshofen an der Donau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Sonnen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Tettenweis</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275149</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ergolding</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Thyrnau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275150</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Ergoldsbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Tiefenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bodenkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274120</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ruderting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275144</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ruhstorf a.d. Rott</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275145</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Salzweg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Pocking</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Bayerbach b. Ergoldsbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Rotthalmünster</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Aham</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Altdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Obernzell</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275137</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Altfraunhofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274114</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ortenburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809275138</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Pommelsbrunn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809574147</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Wallerfing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271152</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Winzer</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271153</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Tuntenhausen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187179</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schaufling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schöllnach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271149</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Stephanskirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187177</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Soyen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187176</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Stephansposching</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Wasserburg a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187182</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Vogtareuth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187181</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Plattling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Offenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271140</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Rott a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187170</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Osterhofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Rohrdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187169</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Otzing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Söchtenau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187174</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schonstett</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187173</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Niederalteich</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271138</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Samerberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187172</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Oberpöring</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Prutting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187163</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Metten</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271132</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Wildenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273181</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Moos</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271135</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Zenting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272152</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Riedering</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187167</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Künzing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Train</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273177</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Raubling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187165</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Lalling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271130</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Ramerberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187164</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Siegenburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273172</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Spiegelau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272149</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Neubeuern</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187154</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Hengersberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271125</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Thurmansbang</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272150</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Hunding</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Waldkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Teugn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273175</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Iggensbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Pfaffing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187159</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schöfweg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272145</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Wurmsham</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274193</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Neuschönau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272146</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Oberaudorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187157</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bruckberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274194</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Grafling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schönberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272147</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Nußdorf a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187156</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Grattersdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271123</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ringelai</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272140</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Riedenburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273164</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Weng</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274188</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Bernried</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Röhrnbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272141</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Rohr i. NB</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273165</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Saldenburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272142</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Saal a.d. Donau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273166</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Buchhofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Sankt Oswald-Riedlhütte</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Wörth a.d. Isar</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274191</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Große Kreisstadt Deggendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Neureichenau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272136</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Vilsbiburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274184</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Kolbermoor</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187150</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Auerbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Perlesreut</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272138</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Außernzell</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271114</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Philippsreut</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Kiefersfelden</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Elsendorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273163</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Weihmichl</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274187</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Mauth</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Großkarolinenfeld</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187137</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Tiefenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274182</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Painten</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273159</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Velden</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274183</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Aholming</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809271111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Innernzell</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Neustadt a.d. Donau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809273152</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Rottenburg a.d. Laaber</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274176</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Jandelsbrunn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809272129</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Schechen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809187142</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schalkham</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809274179</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Passau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809262000</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Unterreit</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183147</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Taufkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183145</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Schwindegg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183144</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Zangberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183151</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Waldkraiburg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183148</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Rechtmehring</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183139</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Rattenkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183138</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Polling</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183136</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schönberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183143</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Reichertsheim</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183140</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Niedertaufkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183131</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Niederbergkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183130</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Neumarkt-Sankt Veit</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183129</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Mühldorf a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183128</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Straubing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809263000</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Oberneukirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183134</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Oberbergkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183132</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Jettenbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183122</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Heldenstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183120</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Mettenheim</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Lohkirchen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183125</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Kraiburg a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183124</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Egglkofen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183115</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Buchbach</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183114</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Aschau a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183113</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Ampfing</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Haag i. OB</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Gars a. Inn</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Erharting</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809183116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Harsdorf</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477119</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Guttenberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477118</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Weißenstadt</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479166</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Grafengehaig</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809477117</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Tröstau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479161</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Thierstein</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479159</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Thiersheim</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479158</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Große Kreisstadt Selb</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479152</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Schönwald</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479150</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Schirnding</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479147</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Röslau</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479145</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Burgkunstadt</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809478116</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Nagel</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479138</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Große Kreisstadt Marktredwitz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479136</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Gemeinde Altenkunstadt</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809478111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Marktleuthen</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479135</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Kirchenlamitz</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479129</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt in Verwaltungsgemeinschaft Hohenberg a.d. Eger</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479127</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Höchstädt i. Fichtelgebirge</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479126</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Landshut</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809261000</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Stadt Arzberg</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479112</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+    <area>
+      <areaDesc>Mitgliedsgemeinde in Verwaltungsgemeinschaft Bad Alexandersbad</areaDesc>
+      <geocode>
+        <valueName>WARNCELLID</valueName>
+        <value>809479111</value>
+      </geocode>
+      <altitude>0.0</altitude>
+      <ceiling>9842.5197</ceiling>
+    </area>
+  </info>
+</alert>

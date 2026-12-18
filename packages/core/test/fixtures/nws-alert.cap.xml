@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+    <identifier>urn:oid:2.49.0.1.840.0.18c749a03cc42139a0a9fce4625097d92f61a911.001.1</identifier>
+    <sender>w-nws.webmaster@noaa.gov</sender>
+    <sent>2026-12-17T22:00:00-08:00</sent>
+    <status>Actual</status>
+    <msgType>Alert</msgType>
+    <source>211803 v2.3.0</source>
+    <scope>Public</scope>
+    <code>IPAWSv1.0</code>
+    <info>
+        <language>en-US</language>
+        <category>Met</category>
+        <event>High Surf Advisory</event>
+        <responseType>AllClear</responseType>
+        <urgency>Past</urgency>
+        <severity>Minor</severity>
+        <certainty>Observed</certainty>
+        <eventCode>
+            <valueName>SAME</valueName>
+            <value>NWS</value>
+        </eventCode>
+        <eventCode>
+            <valueName>NationalWeatherService</valueName>
+            <value>SUY</value>
+        </eventCode>
+        <effective>2026-12-17T22:00:00-08:00</effective>
+        <onset>2026-12-17T22:00:00-08:00</onset>
+        <expires>2026-12-17T22:15:37-08:00</expires>
+        <senderName>NWS Eureka CA</senderName>
+        <headline>The High Surf Advisory has been cancelled.</headline>
+        <description>The High Surf Advisory has been cancelled and is no longer in effect.</description>
+        <instruction>Large breaking waves along the coast will lead to increased wave
+run-up on beaches with waves topping and washing over large rocks
+and jetties. These large waves can be erratic and unpredictable.
+Use extra caution near the surf zone as these large waves will be
+capable of sweeping people into the frigid and turbulent ocean
+water. Mariners traversing the bar are urged to exercise extreme
+caution or stay in port until the threat subsides. Please contact
+the U.S. Coast Guard for information regarding harbor and bar
+closures.</instruction>
+        <web>http://www.weather.gov</web>
+        <parameter>
+            <valueName>AWIPSidentifier</valueName>
+            <value>CFWEKA</value>
+        </parameter>
+        <parameter>
+            <valueName>WMOidentifier</valueName>
+            <value>WHUS46 KEKA 180600</value>
+        </parameter>
+        <parameter>
+            <valueName>NWSheadline</valueName>
+            <value>HIGH SURF ADVISORY REMAINS IN EFFECT FROM 3 PM FRIDAY TO 1 PM PST SATURDAY... ...HIGH SURF ADVISORY IS CANCELLED</value>
+        </parameter>
+        <parameter>
+            <valueName>BLOCKCHANNEL</valueName>
+            <value>EAS</value>
+        </parameter>
+        <parameter>
+            <valueName>BLOCKCHANNEL</valueName>
+            <value>NWEM</value>
+        </parameter>
+        <parameter>
+            <valueName>VTEC</valueName>
+            <value>/O.CAN.KEKA.SU.Y.0007.000000T0000Z-261218T0800Z/</value>
+        </parameter>
+        <parameter>
+            <valueName>eventEndingTime</valueName>
+            <value>2026-12-18T00:00:00-08:00</value>
+        </parameter>
+        <parameter>
+            <valueName>BLOCKCHANNEL</valueName>
+            <value>CMAS</value>
+        </parameter>
+        <parameter>
+            <valueName>expiredReferences</valueName>
+            <value>w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b29bf982cd8e42507e984f5d59aa2e97fc71d5c7.001.1,2026-12-17T11:27:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.539b1ff586d2adf6cffaa22f8876a85ccd1b9591.001.2,2026-12-17T03:22:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c8bdb7adcaabe3591ebc53a06f42951e3698338e.001.1,2026-12-16T23:16:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.02feae84775555173e87a50aa43aaa09fae1ef14.001.1,2026-12-16T15:05:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.31cbfb64ca8a998b614228dabec79264abffea7d.001.1,2026-12-15T20:53:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.c6f4bcd9db374e0744b562438dc529ea761a30a2.001.1,2026-12-15T18:07:00-08:00</value>
+        </parameter>
+        <area>
+            <areaDesc>Coastal Del Norte; Northern Coastal Humboldt; Southwestern Humboldt; Coastal Mendocino</areaDesc>
+            <geocode>
+                <valueName>SAME</valueName>
+                <value>006015</value>
+            </geocode>
+            <geocode>
+                <valueName>SAME</valueName>
+                <value>006023</value>
+            </geocode>
+            <geocode>
+                <valueName>SAME</valueName>
+                <value>006045</value>
+            </geocode>
+            <geocode>
+                <valueName>UGC</valueName>
+                <value>CAZ101</value>
+            </geocode>
+            <geocode>
+                <valueName>UGC</valueName>
+                <value>CAZ103</value>
+            </geocode>
+            <geocode>
+                <valueName>UGC</valueName>
+                <value>CAZ104</value>
+            </geocode>
+            <geocode>
+                <valueName>UGC</valueName>
+                <value>CAZ109</value>
+            </geocode>
+        </area>
+    </info>
+</alert>

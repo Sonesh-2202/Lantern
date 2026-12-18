@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>Official Warnings</title>
+    <link>https://www.dwd.de/DWD/warnungen/cap-feed/en/rss.xml</link>
+    <description>Official Warnings from the Deutscher Wetterdienst</description>
+    <copyright>public domain</copyright>
+    <pubDate>Fri, 18 Dec 2026 06:53:00 GMT</pubDate>
+    <managingEditor>opendata@dwd.de (Deutscher Wetterdienst)</managingEditor>
+    <dc:date>2026-12-18T06:53:00Z</dc:date>
+    <dc:rights>public domain</dc:rights>
+    <item>
+      <title>(Update) Official WARNING of FOG</title>
+      <link>https://www.dwd.de/DWD/warnungen/cap-feed/en/2.49.0.0.276.0.DWD.PVW.1797569940000.9b23e2d9-7e08-4a7c-a5d6-abd8e8a01372.ENG.xml</link>
+      <description>There is a risk of fog (level 1 of 1).
+Visibility: &lt; 150 m - Affected areas: Gemeinde Altmannstein, Mitgliedsgemeinde in Verwaltungsgemeinschaft Wonsees, Gemeinde Wirsberg, Mitgliedsgemeinde in Verwaltungsgemeinschaft Untersteinach, Mitgliedsgemeinde in Verwaltungsgemeinschaft Trebgast, Gemeinde Thurnau, Stadt in Verwaltungsgemeinschaft Stadtsteinach, Stadt Weismain, Mitgliedsgemeinde in Verwaltungsgemeinschaft Rugendorf, Gemeinde Neuenmarkt...</description>
+      <pubDate>Fri, 18 Dec 2026 04:59:00 GMT</pubDate>
+      <author>opendata@dwd.de</author>
+      <guid isPermaLink="false">https://www.dwd.de/DWD/warnungen/cap-feed/en/2.49.0.0.276.0.DWD.PVW.1797569940000.9b23e2d9-7e08-4a7c-a5d6-abd8e8a01372.ENG.xml</guid>
+      <dc:date>2026-12-18T04:59:00Z</dc:date>
+    </item>
+    <item>
+      <title>(Update) Official WARNING of ICY SURFACES</title>
+      <link>https://www.dwd.de/DWD/warnungen/cap-feed/en/2.49.0.0.276.0.DWD.PVW.1797562260000.a2f54eb5-ba49-4947-b5cf-ff1008a448a3.ENG.xml</link>
+      <description>There is a slight risk of icy surfaces (level 1 of 4).
+ - Affected areas: Große Kreisstadt Dillingen a.d. Donau, Mitgliedsgemeinde in Verwaltungsgemeinschaft Wörth, Gemeinde Buttenwiesen, Gemeinde Taufkirchen (Vils), Mitgliedsgemeinde in Verwaltungsgemeinschaft Glött, Mitgliedsgemeinde in Verwaltungsgemeinschaft Steinkirchen, Gemeinde Sankt Wolfgang, Mitgliedsgemeinde in Verwaltungsgemeinschaft Wartenberg, Mitgliedsgemeinde in Verwaltungsgemeinschaft Walpertskirchen, Mitgliedsgemeinde in Verwaltungsgemeinschaft Holzheim...</description>
+      <pubDate>Fri, 18 Dec 2026 02:51:00 GMT</pubDate>
+      <author>opendata@dwd.de</author>
+      <guid isPermaLink="false">https://www.dwd.de/DWD/warnungen/cap-feed/en/2.49.0.0.276.0.DWD.PVW.1797562260000.a2f54eb5-ba49-4947-b5cf-ff1008a448a3.ENG.xml</guid>
+      <dc:date>2026-12-18T02:51:00Z</dc:date>
+    </item>
+    <item>
+      <title>(Alert) Official NEAR GALE WARNING</title>
+      <link>https://www.dwd.de/DWD/warnungen/cap-feed/en/2.49.0.0.276.0.DWD.PVW.1797545520000.f6c203cd-e19a-4a08-83b1-cf70cb31801c.ENG.xml</link>
+      <description>There is a risk of near gale. - Affected areas: Nordfriesische Küste, Helgoland</description>
+      <pubDate>Thu, 17 Dec 2026 22:12:00 GMT</pubDate>
+      <author>opendata@dwd.de</author>
+      <guid isPermaLink="false">https://www.dwd.de/DWD/warnungen/cap-feed/en/2.49.0.0.276.0.DWD.PVW.1797545520000.f6c203cd-e19a-4a08-83b1-cf70cb31801c.ENG.xml</guid>
+      <dc:date>2026-12-17T22:12:00Z</dc:date>
+    </item>
+    <item>
+      <title>(Alert) Official WARNING of WIND GUSTS</title>
+      <link>https://www.dwd.de/DWD/warnungen/cap-feed/en/2.49.0.0.276.0.DWD.PVW.1797519300000.cbf8af8e-80ea-47e1-b286-cd5c0070fb8f.ENG.xml</link>
+      <description>There is a risk of wind gusts (level 1 of 4).
+Occurrence: in foehn valleys; Max. gusts: &lt; 60 km/h; Wind direction: south - Affected areas: Gemeinde Mittenwald, Gemeinde Halblech, Gemeinde Krün, Gemeinde Wallgau, Gemeinde Lenggries, Gemeinde Schwangau, gemeindefreies Gebiet Ettaler Forst, Gemeinde Grainau, Stadt Füssen, Gemeinde Garmisch-Partenkirchen...</description>
+      <pubDate>Thu, 17 Dec 2026 14:55:00 GMT</pubDate>
+      <author>opendata@dwd.de</author>
+      <guid isPermaLink="false">https://www.dwd.de/DWD/warnungen/cap-feed/en/2.49.0.0.276.0.DWD.PVW.1797519300000.cbf8af8e-80ea-47e1-b286-cd5c0070fb8f.ENG.xml</guid>
+      <dc:date>2026-12-17T14:55:00Z</dc:date>
+    </item>
+    <item>
+      <title>(Alert) Official WARNING of GALE-FORCE GUSTS</title>
+      <link>https://www.dwd.de/DWD/warnungen/cap-feed/en/2.49.0.0.276.0.DWD.PVW.1797519300000.9c3b8b94-0d0c-4ed2-93d3-f0761bec3028.ENG.xml</link>
+      <description>There is a risk of gale-force gusts (level 2 of 4).
+Height range: &gt; 1500 m; Max. gusts: 70-85 km/h; Wind direction: south - Affected areas: Gemeinde Schneizlreuth, Gemeinde Ramsau b. Berchtesgaden, Gemeinde Schönau a. Königssee, gemeindefreies Gebiet Eck, Gemeinde Berchtesgaden</description>
+      <pubDate>Thu, 17 Dec 2026 14:55:00 GMT</pubDate>
+      <author>opendata@dwd.de</author>
+      <guid isPermaLink="false">https://www.dwd.de/DWD/warnungen/cap-feed/en/2.49.0.0.276.0.DWD.PVW.1797519300000.9c3b8b94-0d0c-4ed2-93d3-f0761bec3028.ENG.xml</guid>
+      <dc:date>2026-12-17T14:55:00Z</dc:date>
+    </item>
+    </channel></rss>

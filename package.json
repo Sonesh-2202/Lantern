@@ -1,0 +1,18 @@
+{
+  "name": "lantern",
+  "private": true,
+  "type": "module",
+  "description": "Household crisis guide assembled in the browser from independent agent desks.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"packages/core/test/*.test.mjs\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "gate": "node tools/gate.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

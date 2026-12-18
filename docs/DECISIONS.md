@@ -1,0 +1,89 @@
+# Decisions
+
+Decisions taken with the project owner. Newest first. Each one says where it is enforced.
+
+## 2026-12-18: after Phase 0
+
+### Consent gate (locked)
+
+- The hub replaces `engine.onConsent(info)` with the gate in `packages/core/src/consent.js`.
+- A partner call is allowed only when `info.requestText` is identical (after trimming
+  surrounding whitespace) to a sentence that `planDisclosure` produced for that
+  destination and that has not been used yet. Anything else is auto-declined.
+- The gate never returns `"always"`. A visitor's "always" is treated as a one-time allow,
+  because the runtime would otherwise skip the hook for that host until reload.
+- Unknown destinations and `kind: "mcp"` contacts are auto-declined.
+- Consent receipts are recorded by the gate itself, for every decision, including
+  auto-declines. The model is not trusted to call `record_consent_receipt`.
+- Tests: `packages/core/test/consent.test.mjs`.
+
+### Validation gate
+
+`node tools/gate.mjs` must pass before every phase commit. For every site under
+`sites/` it runs `build_network.mjs --check`, serves the site, runs `check_partner.mjs`
+on its network URL and runs the official `conformance/check_site.mjs --local-site
+--scripted-only`. It also runs the type check and all core tests.
+
+### Regions: global first
+
+- `config/regions.json` replaces the single `region.json`. Any `lat, lon` on Earth works:
+  global sources (Open-Meteo forecast and flood, USGS) always run, and official CAP feeds
+  are routed by bounding box (US: NWS, Germany: DWD and MeteoAlarm, India: SACHET).
+- Where no CAP feed is connected, Lantern says so plainly. It never implies "no alerts"
+  means "no danger".
+- With no community desk covering the area, shelter and care fall back to live
+  OpenStreetMap data, labelled as unverified (capacity, status and backup power unknown).
+- Showcase presets: Houston (US), Cologne (Germany, de/en), Chennai (India, ta/en).
+- A `DEMO DATA` high-severity fixture (CAP `status: Exercise`) can be generated for any
+  location, so the full emergency flow can be shown on a calm day. It is never mixed into
+  real results unless demo mode is switched on, and it is always labelled.
+
+### Private context (sly_data)
+
+- **Zero** fields go downstream to desks.
+- Only `hazard_facts`, `shelter_facts` and `care_facts` may come back upstream.
+- Every returned object is untrusted: `packages/core/src/facts.js` validates the schema
+  and sanitises every string before `plan.js` sees it.
+- Phase 2 starts with a test that the runtime carries upstream-only sly_data across the
+  bridge. If it does not, we stop and report.
+
+### Hub network
+
+`lantern_coordinator` calls the desks directly and delegates wording to `plan_writer`.
+No scout agents. Priority: stay well under the runtime's 90 s per message and spend few
+model calls.
+
+### Desk shared reads
+
+Public desk reads use `callerOrigins: ["*"]` so any hub can reuse them. Desk writes and
+the hub's own `allowed_peers` stay exact. `peer_policy` is never `"open"`.
+`/api/alerts` is protected by CDN caching (`s-maxage` + `stale-while-revalidate`).
+
+### Hub action effects
+
+`get_disclosure_view`: read. `compose_plan`, `save_plan`, `record_consent_receipt`:
+write. `export_plan_pack`, `prepare_checkin_dispatch`: irreversible.
+
+### All-hazards behaviour
+
+- No hard-coded scenarios. `classify.js` maps a situation to emergency types, urgency,
+  capabilities and constraint changes. The model may propose a triage, but code validates
+  it and **the model can raise urgency but never lower it** below the deterministic floor.
+- `disclosure.js` maps `(destinationType, capability)` to the minimal fields allowed to
+  leave the vault. The model may request a capability; code writes the sentence.
+- Shelter desk gets two `irreversible` DEMO actions: `request_shelter_hold` and
+  `report_field_update` (enum report types only, no free text, so no personal data can
+  ride along).
+- Hub gets `prepare_checkin_dispatch` (irreversible): a short status message and
+  `sms:` / `mailto:` / Web Share payloads, built by `dispatch.js`.
+- `watch.js` diffs refreshed hazard and sensor facts and raises an escalation prompt
+  without waiting for the user.
+
+### Inference failover (Phase 5)
+
+Demo proxy: Otari `alibaba/qwen3.8-flash` first; server-side failover to Nebius AI
+(`NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, `NEBIUS_MODEL`) on Otari 401/402/429/5xx or
+expiry. Otari credits expire 10 Jan 2027, before the 11 Jan deadline and judging, so
+Nebius must carry the judging period. BYOK and deterministic mode stay fully working.
+The Nebius endpoint URL and model name will be verified against Nebius docs in Phase 5,
+not assumed.

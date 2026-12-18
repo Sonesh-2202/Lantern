@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:iso="http://www.itu.int/tML/tML-ISO-3166" xmlns:georss="http://www.georss.org/georss"
+xmlns:cap="urn:oasis:names:tc:emergency:cap:1.1" xmlns:raa="http://www.oid-info.com/get/2.49.0">
+<!--
+This news feed is an index to official sources of alerts as identified by 
+WMO Members.  This index file does not contain any of the actual alerts. 
+To obtain alert messages, follow the links for each entry in this index. 
+Updates to this feed occur whenever there is a change to one of the official 
+source records referenced. Intermediaries and other consumers of alert messages 
+should subscribe to this feed for current sources of official alert messages. 
+-->
+<channel>
+  <title>WMO Register of Alerting Authorities</title>
+  <link>https://alertingauthority.wmo.int/rss.xml</link>
+  <description>WMO maintains this register of statements by WMO Members 
+concerning the scope of official alerting authorities and locations of online sources.</description>
+  <language>en-us</language>
+  <pubDate>Thu, 19 Nov 2026 14:03:20 +0000</pubDate>
+  <lastBuildDate>Thu, 19 Nov 2026 14:03:20 +0000</lastBuildDate>
+  <docs>https://blogs.law.harvard.edu/tech/rss</docs>
+  <managingEditor>arobertson@wmo.int</managingEditor>
+  <webMaster>arobertson@wmo.int</webMaster>
+<item>
+    <title>Republic of Korea: Korea Meteorological Administration</title>
+    <iso:countrycode>KOR</iso:countrycode>
+    <link>https://alertingauthority.wmo.int/authorities.php?recId=131</link>
+    <description>A WMO Member [Republic of Korea] identifies Korea Meteorological Administration as an alerting authority for hazard threats of these CAP categories:  Geo Met.</description>
+    <pubDate>Thu, 19 Nov 2026 06:03:20 +0000</pubDate>
+    <guid>urn:oid:2.49.0.0.410.0</guid>
+    <author>hyunslife@korea.kr</author>
+    <cap:area>
+      <cap:polygon>39,122.7 31,122.7 31,132.1 39,132.1 39,122.7</cap:polygon>
+      <cap:geocode>
+        <cap:valueName>iso-3166-1-alpha-2</cap:valueName>
+        <cap:value>KR</cap:value>
+      </cap:geocode>
+    </cap:area>
+    <georss:box>31 122.7 39 132.1</georss:box>
+    <raa:capAlertFeed xml:lang="en">https://www.weather.go.kr/w/rss/cap/warning.do</raa:capAlertFeed> 
+    <raa:capAlertFeed xml:lang="en">https://www.weather.go.kr/w/rss/cap/eqk.do</raa:capAlertFeed> 
+    <raa:authorityAbbrev>kma</raa:authorityAbbrev> 
+ </item>
+<item>
+    <title>United Kingdom of Great Britain and Northern Ireland: Met Office</title>
+    <iso:countrycode>GBR</iso:countrycode>
+    <link>https://alertingauthority.wmo.int/authorities.php?recId=174</link>
+    <description>A WMO Member [United Kingdom of Great Britain and Northern Ireland] identifies Met Office as an alerting authority for hazard threats of these CAP categories:  Geo Met Safety Security Fire Health Env Transport Infra CBRNE.</description>
+    <pubDate>Tue, 28 Apr 2026 03:07:06 +0000</pubDate>
+    <guid>urn:oid:2.49.0.0.826.0</guid>
+    <author>steven.callaghan@metoffice.gov.uk</author>
+    <cap:area>
+      <cap:polygon>60.85,-8.63 49.85,-8.63 49.85,1.77 60.85,1.77 60.85,-8.63</cap:polygon>
+      <cap:geocode>
+        <cap:valueName>iso-3166-1-alpha-2</cap:valueName>
+        <cap:value>GB</cap:value>
+      </cap:geocode>
+    </cap:area>
+    <georss:box>49.85 -8.63 60.85 1.77</georss:box>
+    <raa:capAlertFeed xml:lang="en">https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-united-kingdom</raa:capAlertFeed> 
+    <raa:authorityAbbrev>met-office</raa:authorityAbbrev> 
+ </item>
+<item>
+    <title>India: National Disaster Management Authority of India</title>
+    <iso:countrycode>IND</iso:countrycode>
+    <link>https://alertingauthority.wmo.int/authorities.php?recId=331</link>
+    <description>A WMO Member [India] identifies National Disaster Management Authority of India as an alerting authority for hazard threats of these CAP categories:  Geo Met Other.</description>
+    <pubDate>Tue, 21 May 2024 21:05:59 +0000</pubDate>
+    <guid>urn:oid:2.49.0.0.356.1</guid>
+    <author>mohapatraimd@gmail.com</author>
+    <raa:capAlertFeed xml:lang="en">https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml</raa:capAlertFeed> 
+    <raa:authorityAbbrev>ndma</raa:authorityAbbrev> 
+ </item>
+<item>
+    <title>Germany: Deutscher Wetterdienst</title>
+    <iso:countrycode>DEU</iso:countrycode>
+    <link>https://alertingauthority.wmo.int/authorities.php?recId=58</link>
+    <description>A WMO Member [Germany] identifies Deutscher Wetterdienst as an alerting authority for hazard threats of these CAP categories: Met.</description>
+    <pubDate>Tue, 30 Apr 2024 00:33:28 +0000</pubDate>
+    <guid>urn:oid:2.49.0.0.276.0</guid>
+    <author>karolin.eichler@dwd.de</author>
+    <cap:area>
+      <cap:polygon>55.1,5.7 47.3,5.7 47.3,15.0 55.1,15.0 55.1,5.7</cap:polygon>
+      <cap:geocode>
+        <cap:valueName>iso-3166-1-alpha-2</cap:valueName>
+        <cap:value>DE</cap:value>
+      </cap:geocode>
+    </cap:area>
+    <georss:box>47.3 5.7 55.1 15.0</georss:box>
+    <raa:capAlertFeed xml:lang="en">https://www.dwd.de/DWD/warnungen/cap-feed/en/rss.xml</raa:capAlertFeed> 
+    <raa:capAlertFeed xml:lang="en">https://www.dwd.de/DWD/warnungen/cap-feed/en/atom.xml</raa:capAlertFeed> 
+    <raa:capAlertFeed xml:lang="de">https://www.dwd.de/DWD/warnungen/cap-feed/de/rss.xml</raa:capAlertFeed> 
+    <raa:capAlertFeed xml:lang="de">https://www.dwd.de/DWD/warnungen/cap-feed/de/atom.xml</raa:capAlertFeed> 
+    <raa:authorityAbbrev>dwd</raa:authorityAbbrev> 
+ </item>
+<item>
+    <title>United States of America: National Oceanic and Atmospheric Administration (NOAA), National Weather Service </title>
+    <iso:countrycode>USA</iso:countrycode>
+    <link>https://alertingauthority.wmo.int/authorities.php?recId=177</link>
+    <description>A WMO Member [United States of America] identifies National Oceanic and Atmospheric Administration (NOAA), National Weather Service  as an alerting authority for hazard threats of these CAP categories: Geo Met Fire Health Env CBRNE.</description>
+    <pubDate>Mon, 21 Nov 2022 06:23:00 +0000</pubDate>
+    <guid>urn:oid:2.49.0.0.840.0</guid>
+    <author>wmoraa@wmo.int</author>
+    <cap:area>
+      <cap:polygon>73,-176 11,-176 11,-61 73,-61 73,-176</cap:polygon>
+      <cap:geocode>
+        <cap:valueName>iso-3166-1-alpha-2</cap:valueName>
+        <cap:value>US</cap:value>
+      </cap:geocode>
+    </cap:area>
+    <georss:box>11 -176 73 -61</georss:box>
+    <raa:capAlertFeed xml:lang="en">https://alerts.weather.gov/cap/us.php?x=0</raa:capAlertFeed> 
+    <raa:authorityAbbrev>noaa</raa:authorityAbbrev> 
+ </item>
+<item>
+    <title>India: India Meteorological Department</title>
+    <iso:countrycode>IND</iso:countrycode>
+    <link>https://alertingauthority.wmo.int/authorities.php?recId=182</link>
+    <description>A WMO Member [India] identifies India Meteorological Department as an alerting authority for hazard threats of these CAP categories:  Met.</description>
+    <pubDate>Tue, 23 Jun 2020 03:36:07 +0000</pubDate>
+    <guid>urn:oid:2.49.0.0.356.0</guid>
+    <author>mohapatraimd@gmail.com</author>
+    <cap:area>
+      <cap:polygon>37.10,68.12 8.07,68.12 8.07,97.42 37.10,97.42 37.10,68.12</cap:polygon>
+      <cap:geocode>
+        <cap:valueName>iso-3166-1-alpha-2</cap:valueName>
+        <cap:value>IN</cap:value>
+      </cap:geocode>
+    </cap:area>
+    <georss:box>8.07 68.12 37.10 97.42</georss:box>
+    <raa:capAlertFeed xml:lang="en">https://cap-sources.s3.amazonaws.com/in-imd-en/rss.xml</raa:capAlertFeed> 
+    <raa:authorityAbbrev>imd</raa:authorityAbbrev> 
+ </item>
+</channel>
+</rss>

@@ -1,0 +1,32 @@
+{
+  "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.lanterntest0002.001.1",
+  "type": "Feature",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [[[-95.45, 29.70], [-95.25, 29.70], [-95.25, 29.85], [-95.45, 29.85], [-95.45, 29.70]]]
+  },
+  "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.lanterntest0002.001.1",
+    "id": "urn:oid:2.49.0.1.840.0.lanterntest0002.001.1",
+    "areaDesc": "Harris, TX",
+    "geocode": { "SAME": ["048201"], "UGC": ["TXC201"] },
+    "sent": "2026-12-18T09:00:00-06:00",
+    "effective": "2026-12-18T09:00:00-06:00",
+    "onset": "2026-12-18T09:00:00-06:00",
+    "expires": "2026-12-18T15:00:00-06:00",
+    "ends": "2026-12-18T15:00:00-06:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Likely",
+    "urgency": "Immediate",
+    "event": "Flash Flood Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Houston/Galveston TX",
+    "headline": "Synthetic test fixture: Flash Flood Warning",
+    "description": "Synthetic test fixture, not a real alert.",
+    "instruction": "Move to higher ground now.",
+    "references": []
+  }
+}

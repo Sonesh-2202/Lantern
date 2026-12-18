@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "note": "Global-first routing. Any lat/lon works: global sources always run; CAP feeds are added when the point is inside their bounding boxes. Bounding boxes are [south, west, north, east] in degrees. Feed URLs and CORS status were checked on 2026-12-18 (docs/feeds-cors.md).",
+  "global": [
+    {
+      "id": "open-meteo-forecast",
+      "kind": "forecast",
+      "name": "Open-Meteo weather forecast",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=precipitation,temperature_2m,wind_gusts_10m&forecast_days=2",
+      "cors": true,
+      "label": "Model forecast, not an official warning"
+    },
+    {
+      "id": "open-meteo-flood",
+      "kind": "flood_model",
+      "name": "GloFAS river discharge via Open-Meteo",
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude={lat}&longitude={lon}&daily=river_discharge,river_discharge_median,river_discharge_max&forecast_days=7",
+      "cors": true,
+      "label": "Model estimate, not a measurement"
+    },
+    {
+      "id": "usgs-quakes",
+      "kind": "earthquakes",
+      "name": "USGS earthquakes, past day",
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson",
+      "cors": true,
+      "label": "USGS automatic and reviewed solutions"
+    }
+  ],
+  "capFeeds": [
+    {
+      "id": "us-nws",
+      "authority": "NOAA National Weather Service (United States)",
+      "registerOid": "urn:oid:2.49.0.0.840.0",
+      "format": "nws-geojson",
+      "url": "https://api.weather.gov/alerts/active?point={lat},{lon}",
+      "cors": true,
+      "languages": ["en"],
+      "bboxes": [
+        [24.3, -125.0, 49.5, -66.8],
+        [51.0, -180.0, 71.6, -129.9],
+        [18.8, -160.4, 22.4, -154.7],
+        [17.8, -67.4, 18.6, -65.2]
+      ],
+      "registerNote": "The WMO register lists alerts.weather.gov/cap/us.php?x=0, which no longer resolves. api.weather.gov is used; alerts are verified by their WMO OID identifier."
+    },
+    {
+      "id": "de-dwd-en",
+      "authority": "Deutscher Wetterdienst (Germany)",
+      "registerOid": "urn:oid:2.49.0.0.276.0",
+      "format": "cap-rss",
+      "url": "https://www.dwd.de/DWD/warnungen/cap-feed/en/rss.xml",
+      "cors": true,
+      "languages": ["en"],
+      "bboxes": [[47.2, 5.8, 55.1, 15.1]]
+    },
+    {
+      "id": "de-dwd-de",
+      "authority": "Deutscher Wetterdienst (Germany)",
+      "registerOid": "urn:oid:2.49.0.0.276.0",
+      "format": "cap-rss",
+      "url": "https://www.dwd.de/DWD/warnungen/cap-feed/de/rss.xml",
+      "cors": true,
+      "languages": ["de"],
+      "bboxes": [[47.2, 5.8, 55.1, 15.1]]
+    },
+    {
+      "id": "eu-meteoalarm-germany",
+      "authority": "MeteoAlarm (EUMETNET), Germany feed",
+      "registerOid": null,
+      "format": "cap-atom",
+      "url": "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-germany",
+      "cors": false,
+      "languages": ["de", "en"],
+      "bboxes": [[47.2, 5.8, 55.1, 15.1]],
+      "registerNote": "MeteoAlarm redistributes national warnings; alerts are verified by the issuing service's WMO OID in the identifier.",
+      "licence": "MeteoAlarm terms (CC BY 4.0 equivalent with redistribution requirements)"
+    },
+    {
+      "id": "in-sachet",
+      "authority": "National Disaster Management Authority of India (SACHET)",
+      "registerOid": "urn:oid:2.49.0.0.356.1",
+      "format": "sachet-html-index",
+      "url": "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml",
+      "cors": false,
+      "languages": ["en", "hi", "ta"],
+      "bboxes": [[6.5, 68.1, 35.7, 97.4]],
+      "registerNote": "The index is served as an HTML page of links, not RSS. Alert polygons are in a separate FetchPolygonXMLFile document (about 200 KB). Senders are free text such as IMD-Dehradun."
+    }
+  ],
+  "noCoverageNote": "No official CAP alert feed is connected for this area yet. Lantern cannot confirm whether official warnings are in force here. Check your national weather service or disaster agency directly.",
+  "presets": [
+    {
+      "id": "houston",
+      "name": "Houston, Texas, United States",
+      "center": { "lat": 29.7604, "lon": -95.3698 },
+      "timeZone": "America/Chicago",
+      "languages": ["en", "es"],
+      "emergencyNumber": "911",
+      "capFeeds": ["us-nws"]
+    },
+    {
+      "id": "cologne",
+      "name": "Cologne, Germany",
+      "center": { "lat": 50.9375, "lon": 6.9603 },
+      "timeZone": "Europe/Berlin",
+      "languages": ["de", "en"],
+      "emergencyNumber": "112",
+      "capFeeds": ["de-dwd-en", "de-dwd-de", "eu-meteoalarm-germany"]
+    },
+    {
+      "id": "chennai",
+      "name": "Chennai, Tamil Nadu, India",
+      "center": { "lat": 13.0827, "lon": 80.2707 },
+      "timeZone": "Asia/Kolkata",
+      "languages": ["ta", "en"],
+      "emergencyNumber": "112",
+      "capFeeds": ["in-sachet"]
+    }
+  ],
+  "demo": {
+    "label": "DEMO DATA",
+    "event": "Flash Flood Warning",
+    "severity": "Severe",
+    "urgency": "Immediate",
+    "certainty": "Likely",
+    "radiusKm": 15,
+    "durationHours": 6,
+    "note": "Generated by packages/core/src/demo.js with CAP status Exercise. Shown only when demo mode is on, always labelled DEMO DATA."
+  }
+}

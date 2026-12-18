@@ -1,0 +1,221 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1797576707000,
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson",
+    "title": "USGS All Earthquakes, Past Day",
+    "status": 200,
+    "api": "2.8.2",
+    "count": 220
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 2.5,
+        "place": "48 km WNW of Nanwalek, Alaska",
+        "time": 1797576183503,
+        "updated": 1797576334069,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yyvcza",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/aka2026yyvcza.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "automatic",
+        "tsunami": 0,
+        "sig": 96,
+        "net": "ak",
+        "code": "a2026yyvcza",
+        "ids": ",aka2026yyvcza,",
+        "sources": ",ak,",
+        "types": ",origin,phase-data,",
+        "nst": 73,
+        "dmin": 0.4,
+        "rms": 0.6,
+        "gap": 92,
+        "magType": "ml",
+        "type": "earthquake",
+        "title": "M 2.5 - 48 km WNW of Nanwalek, Alaska"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -152.678,
+          59.568,
+          90.4
+        ]
+      },
+      "id": "aka2026yyvcza"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 1.9,
+        "place": "54 km SSE of Glacier View, Alaska",
+        "time": 1797575476906,
+        "updated": 1797575612530,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yyussz",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/aka2026yyussz.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "automatic",
+        "tsunami": 0,
+        "sig": 56,
+        "net": "ak",
+        "code": "a2026yyussz",
+        "ids": ",aka2026yyussz,",
+        "sources": ",ak,",
+        "types": ",origin,phase-data,",
+        "nst": 24,
+        "dmin": 0.4,
+        "rms": 0.8,
+        "gap": 80,
+        "magType": "ml",
+        "type": "earthquake",
+        "title": "M 1.9 - 54 km SSE of Glacier View, Alaska"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -147.446,
+          61.328,
+          16.5
+        ]
+      },
+      "id": "aka2026yyussz"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 1.39,
+        "place": "6 km E of Progreso, B.C., MX",
+        "time": 1797575455330,
+        "updated": 1797575662093,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41591712",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/ci41591712.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "automatic",
+        "tsunami": 0,
+        "sig": 30,
+        "net": "ci",
+        "code": "41591712",
+        "ids": ",ci41591712,",
+        "sources": ",ci,",
+        "types": ",nearby-cities,origin,phase-data,scitech-link,",
+        "nst": 29,
+        "dmin": 0.06744,
+        "rms": 0.25,
+        "gap": 85,
+        "magType": "ml",
+        "type": "earthquake",
+        "title": "M 1.4 - 6 km E of Progreso, B.C., MX"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -115.51817,
+          32.579,
+          5.46
+        ]
+      },
+      "id": "ci41591712"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 1.8,
+        "place": "9 km NNW of Minto, Alaska",
+        "time": 1797575204976,
+        "updated": 1797575413073,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yyuovf",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/aka2026yyuovf.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "automatic",
+        "tsunami": 0,
+        "sig": 50,
+        "net": "ak",
+        "code": "a2026yyuovf",
+        "ids": ",aka2026yyuovf,",
+        "sources": ",ak,",
+        "types": ",origin,phase-data,",
+        "nst": 11,
+        "dmin": 0.6,
+        "rms": 0.4,
+        "gap": 128,
+        "magType": "ml",
+        "type": "earthquake",
+        "title": "M 1.8 - 9 km NNW of Minto, Alaska"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -149.412,
+          65.234,
+          5
+        ]
+      },
+      "id": "aka2026yyuovf"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 1.29,
+        "place": "2 km S of Loma Linda, CA",
+        "time": 1797574913920,
+        "updated": 1797575118176,
+        "tz": null,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41591704",
+        "detail": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/ci41591704.geojson",
+        "felt": null,
+        "cdi": null,
+        "mmi": null,
+        "alert": null,
+        "status": "automatic",
+        "tsunami": 0,
+        "sig": 26,
+        "net": "ci",
+        "code": "41591704",
+        "ids": ",ci41591704,",
+        "sources": ",ci,",
+        "types": ",nearby-cities,origin,phase-data,",
+        "nst": 68,
+        "dmin": 0.07785,
+        "rms": 0.18,
+        "gap": 34,
+        "magType": "ml",
+        "type": "earthquake",
+        "title": "M 1.3 - 2 km S of Loma Linda, CA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -117.25717,
+          34.03033,
+          4.63
+        ]
+      },
+      "id": "ci41591704"
+    }
+  ],
+  "bbox": [
+    -177.5108,
+    -58.9473,
+    -0.51,
+    177.316,
+    67.4847,
+    511.107
+  ]
+}

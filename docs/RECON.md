@@ -367,6 +367,8 @@ Vercel-like dev with `api/` functions needs our own small dev server in `tools/`
 
 ## 12. Open questions for you
 
+Answered on 2026-12-18; see `docs/DECISIONS.md`. Kept here for the record.
+
 1. **Demo region.** Needed for `config/region.json` (see the end of the Phase 0 report).
 2. **Upstream sly_data** for structured desk facts (section 6). OK to name fields such as
    `hazard_facts`, `shelter_facts`, `care_facts` in `to_upstream`/`from_downstream`,
