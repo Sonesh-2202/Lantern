@@ -8,7 +8,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test \"packages/core/test/*.test.mjs\"",
+    "test": "node --test \"packages/core/test/*.test.mjs\" \"sites/hazard-desk/test/*.test.mjs\"",
+    "test:runtime": "node tests/runtime/hazard_facts_check.mjs",
+    "vendor": "node tools/vendor.mjs",
+    "snapshot:wmo": "node tools/snapshot-wmo.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "gate": "node tools/gate.mjs"
   },

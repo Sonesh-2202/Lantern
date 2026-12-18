@@ -16,8 +16,8 @@ const center = geohashDecode(cell);
 
 /** @param {any} alert */
 function factsFor(alert) {
-  const applicable = alertsForPoint([alert], center, { now: NOW }).map((x) => ({ ...x, verification: verifyAuthority(x.alert, register()) }));
-  const read = readHazardFacts(JSON.parse(JSON.stringify(toHazardFacts({ cell, fetchedAt: NOW, coverage: { status: "cap", note: null, feeds: [{ id: "us-nws", authority: "NWS" }] }, alerts: applicable, flood: null, quakes: [] }))));
+  const applicable = alertsForPoint([alert], center, { now: NOW });
+  const read = readHazardFacts(JSON.parse(JSON.stringify(toHazardFacts({ cell, fetchedAt: NOW, coverage: { status: "cap", note: null, feeds: [{ id: "us-nws", authority: "NWS" }] }, alerts: applicable, flood: null, quakes: [] }))), { register: register() });
   if (!read.ok) throw new Error(read.problems.join());
   return read;
 }

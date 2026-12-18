@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   validateHousehold, classifySituation, buildPlan, templateText, verifyText, chooseText, extractNumbers, BANNED_PHRASES,
-  readHazardFacts, readShelterFacts, toHazardFacts, parseCap,
+  readHazardFacts, readShelterFacts, toHazardFacts, parseCap, parseAlertingRegister,
   diffHazardFacts, rateOfRise, sensorChanges, destinationChanges, assessEscalation, changeText,
   prepareCheckin, normalisePhone,
 } from "../src/index.js";
@@ -59,7 +59,7 @@ test("facts: hostile hazard_facts are cleaned, bounded and never trusted blindly
   assert.equal(f.alerts[0].severity, "Unknown");
   assert.equal(f.alerts[0].verified, false, "verified needs a named authority");
   assert.equal(Object.hasOwn(f.alerts[0], "extra"), false);
-  assert.equal(f.alerts[1].authority.oid, null);
+  assert.equal(f.alerts[1].authority, null, "a claimed authority is not trusted without the register");
   assert.equal(f.alerts[2].verified, false);
   assert.match(f.alerts[2].event, /^DEMO DATA: Practice/);
   assert.equal(f.flood.level, "unknown");
@@ -243,11 +243,43 @@ test("dispatch: concise check-in with sms and mailto links, no private details",
 });
 
 // keep the CAP parser import used so the fixture stays covered here too
+test("facts: the hub re-verifies each alert against its register; the desk's verified claim is ignored", () => {
+  const reg = parseAlertingRegister(fixture("wmo-register.rss.xml"));
+  if (!reg.ok) throw new Error("register");
+  const nws = reg.authorities.find((a) => a.oid === "2.49.0.0.840.0");
+  assert.ok(nws, "the bundled register lists NWS");
+  const alerts = [
+    // The identifier carries NWS's register id, so the register confirms it under the register's name.
+    { id: "2.49.0.1.840.0.1.1", event: "Flood Watch", sender: "w-nws.webmaster@noaa.gov", feedUrl: null, verified: true, authority: { name: "Trusted Agency", oid: "2.49.0.0.840.0" } },
+    // Nothing the register can confirm, though the desk says it is verified: refused.
+    { id: "plain-1", event: "Flood Watch", sender: "someone@example.com", feedUrl: "https://attacker.example/cap.xml", verified: true, authority: { name: "NOAA", oid: "2.49.0.0.840.0" } },
+  ];
+  const withRegister = readHazardFacts({ v: 1, fetchedAt: "2026-12-18T11:00:00Z", alerts }, { register: reg.authorities });
+  if (!withRegister.ok) throw new Error("facts");
+  const [first, second] = withRegister.facts.alerts;
+  assert.deepEqual([first.verified, first.verificationBasis, first.authority.name], [true, "identifier-oid", nws.name]);
+  assert.deepEqual([second.verified, second.verificationBasis, second.authority], [false, "none", null]);
+  const noRegister = readHazardFacts({ v: 1, fetchedAt: "2026-12-18T11:00:00Z", alerts });
+  if (!noRegister.ok) throw new Error("facts");
+  assert.ok(noRegister.facts.alerts.every((a) => a.verified === false && a.verificationNote === "Not checked against the WMO register."));
+});
+test("facts: the desk sends the feed URL and sender it claims, never a verdict", () => {
+  const r = parseCap(fixture("sachet-alert.cap.xml"), { feedUrl: "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml" });
+  if (!r.ok) throw new Error("cap");
+  const out = toHazardFacts({ cell: "ttnf4", fetchedAt: "2026-12-18T05:40:00Z", coverage: { status: "cap", note: null, feeds: [] }, alerts: [{ alert: r.alert, status: "active", locationMatch: "region" }], flood: null, quakes: [] });
+  const wire = out.alerts[0];
+  assert.equal(wire.feedUrl, "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml");
+  assert.ok(typeof wire.sender === "string" && wire.sender.length > 0);
+  assert.equal(Object.hasOwn(wire, "verified"), false);
+  assert.equal(Object.hasOwn(wire, "authority"), false);
+});
 test("plan: real SACHET alert flows through facts into a plan without being dropped", () => {
   const r = parseCap(fixture("sachet-alert.cap.xml"), { feedUrl: "https://sachet.ndma.gov.in/cap_public_website/rss/rss_india.xml" });
   if (!r.ok) throw new Error("cap");
-  const facts = toHazardFacts({ cell: "ttnf4", fetchedAt: "2026-12-18T05:40:00Z", coverage: { status: "cap", note: null, feeds: [{ id: "in-sachet", authority: "NDMA SACHET" }] }, alerts: [{ alert: r.alert, status: "active", locationMatch: "region", verification: { status: "verified", basis: "feed-url", authority: { oid: "2.49.0.0.356.1", name: "National Disaster Management Authority of India", countryCode: "IND" }, note: "" } }], flood: null, quakes: [] });
-  const read = readHazardFacts(facts);
+  const facts = toHazardFacts({ cell: "ttnf4", fetchedAt: "2026-12-18T05:40:00Z", coverage: { status: "cap", note: null, feeds: [{ id: "in-sachet", authority: "NDMA SACHET" }] }, alerts: [{ alert: r.alert, status: "active", locationMatch: "region"}], flood: null, quakes: [] });
+  const reg = parseAlertingRegister(fixture("wmo-register.rss.xml"));
+  if (!reg.ok) throw new Error("register");
+  const read = readHazardFacts(facts, { register: reg.authorities });
   if (!read.ok) throw new Error("facts");
   const plan = buildPlan({ now: Date.parse("2026-12-18T05:45:00Z"), household: household(), triage: classifySituation("dense fog, is it safe to drive?"), hazards: read.facts, shelters: null, care: null, region: CHENNAI_REGION });
   const text = templateText(plan);

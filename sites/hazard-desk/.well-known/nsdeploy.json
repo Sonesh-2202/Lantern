@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "hazard_desk",
+      "front_man": "hazard_desk_assistant",
+      "aliases": [
+        "hazard_desk",
+        "hazard_desk_assistant"
+      ],
+      "url": "hazard_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

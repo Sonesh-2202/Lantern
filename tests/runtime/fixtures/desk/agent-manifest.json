@@ -1,0 +1,59 @@
+{
+  "brand": "Hazard Desk Fixture",
+  "networks": [
+    {
+      "name": "hazard_desk_fixture",
+      "front_man": "hazard_desk_assistant",
+      "hocon": "./hazard_desk_fixture.network.json",
+      "description": "A test hazard desk. It shares one read of structured alert facts with the hub.",
+      "tags": ["agentified-website"],
+      "sample_queries": ["Which hazard alerts apply here today?"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This fixture calls no partner."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hazard_desk_fixture",
+    "front_man": "hazard_desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hazard_desk_fixture",
+        "front_man": "hazard_desk_assistant",
+        "aliases": ["hazard_desk_fixture", "hazard_desk_assistant"],
+        "url": "hazard_desk_fixture"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "theme": {
+    "primary": "#7a3b00"
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_active_alerts"]
+  }
+}

@@ -2,6 +2,23 @@
 
 Decisions taken with the project owner. Newest first. Each one says where it is enforced.
 
+## Phase 2 (hazard desk)
+
+- **Deterministic mode is English only.** No unreviewed safety templates in other languages.
+  German and Tamil wording comes from the model. If verification fails, or no model is
+  active, the text falls back to English.
+- **The hub re-verifies every desk alert.** A desk's `verified` flag is ignored. The desk
+  sends the feed URL and sender it claims, with the feed URL's query removed. The hub runs
+  `verifyAuthority` against its bundled WMO register (`data/wmo-register.rss.xml`,
+  refreshed by `tools/snapshot-wmo.mjs`). Enforced in `facts.js` (`readHazardFacts`) and
+  tested in `plan.test.mjs`. Limit: the feed URL and the identifier are the desk's own
+  strings. The register proves an authority exists and was listed. It cannot prove a desk
+  fetched from that feed. The desk's allowlist of feeds carries that part.
+- **Pushes:** each phase commit is pushed to `origin/main` after the gate passes.
+- **Desk shared reads use `callerOrigins: ["*"]`.** Public alerts only. Writes never use it.
+- **`hazard_facts` crosses only through `allow.from_downstream`.** Proved in Chrome by
+  `tests/runtime/hazard_facts_check.mjs`, with the rule removed in the second run.
+
 ## 2026-12-18: after Phase 0
 
 ### Consent gate (locked)
@@ -15,7 +32,7 @@ Decisions taken with the project owner. Newest first. Each one says where it is 
 - Unknown destinations and `kind: "mcp"` contacts are auto-declined.
 - Consent receipts are recorded by the gate itself, for every decision, including
   auto-declines. The model is not trusted to call `record_consent_receipt`.
-- Tests: `packages/core/test/consent.test.mjs`.
+- Tests: `packages/core/test/privacy.test.mjs` (the "consent:" cases).
 
 ### Validation gate
 

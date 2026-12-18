@@ -1,0 +1,10 @@
+{
+  "name": "lantern-hazard-desk",
+  "private": true,
+  "type": "module",
+  "description": "Lantern hazard desk: a static agent site with one serverless alert feed.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  }
+}

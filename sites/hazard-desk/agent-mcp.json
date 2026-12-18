@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "hazard_desk",
+  "front_man": "hazard_desk_assistant",
+  "available": false,
+  "reason": "This is a static bundle with one serverless feed; a public MCP facade needs an application host."
+}

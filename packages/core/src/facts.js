@@ -10,6 +10,7 @@ import { isLatLon, isGeohash } from "./geo.js";
 import { SEVERITIES, URGENCIES, CERTAINTIES } from "./cap.js";
 import { CARE_KINDS } from "./disclosure.js";
 import { DEMO_LABEL } from "./demo.js";
+import { verifyAuthority } from "./hazard.js";
 
 export const FACTS_VERSION = 1;
 const MAX_ALERTS = 50;
@@ -25,7 +26,7 @@ const MAX_QUAKES = 20;
 
 /**
  * @param {{cell: string, fetchedAt: number | string, coverage: {status: "cap" | "none", note: string | null, feeds: {id: string, authority: string}[]},
- *   alerts: {alert: import("./cap.js").Alert, status: string, locationMatch: string, verification: import("./hazard.js").Verification}[],
+ *   alerts: {alert: import("./cap.js").Alert, status: string, locationMatch: string}[],
  *   flood: import("./hazard.js").FloodOutlook | null, quakes: import("./hazard.js").Quake[], errors?: {source: string, message: string}[]}} input
  */
 export function toHazardFacts(input) {
@@ -34,7 +35,7 @@ export function toHazardFacts(input) {
     cell: input.cell,
     fetchedAt: toIso(input.fetchedAt),
     coverage: input.coverage,
-    alerts: input.alerts.slice(0, MAX_ALERTS).map(({ alert, status, locationMatch, verification }) => ({
+    alerts: input.alerts.slice(0, MAX_ALERTS).map(({ alert, status, locationMatch }) => ({
       id: alert.id,
       event: alert.primary.event,
       headline: alert.primary.headline,
@@ -46,9 +47,10 @@ export function toHazardFacts(input) {
       status, locationMatch,
       effective: alert.primary.effective, onset: alert.primary.onset, expires: alert.primary.expires, sent: alert.sent,
       senderName: alert.primary.senderName || alert.sender,
-      authority: verification.authority ? { name: verification.authority.name, oid: verification.authority.oid } : null,
-      verified: verification.status === "verified",
-      verificationBasis: verification.basis,
+      // The claims the hub checks against the WMO register. No "verified" verdict travels:
+      // the hub makes its own.
+      feedUrl: alert.source.feedUrl || null,
+      sender: alert.sender || null,
       demo: alert.demo,
       web: alert.primary.web,
       language: alert.primary.language,
@@ -145,11 +147,14 @@ function withholdPlaceText(strings, flagged, id) {
 }
 
 /**
- * Read hazard_facts from a desk.
+ * Read hazard_facts from a desk. Any "verified" claim the desk made is ignored: each alert
+ * is checked against the WMO register the hub bundles (hazard.js, verifyAuthority). Without
+ * a register, every alert stays unverified.
  * @param {unknown} input
+ * @param {{register?: import("./hazard.js").Authority[]}} [options]
  * @returns {ReadResult}
  */
-export function readHazardFacts(input) {
+export function readHazardFacts(input, options = {}) {
   const raw = /** @type {any} */ (sanitizeDeep(input, { maxString: 4000 }));
   if (!raw || raw.v !== FACTS_VERSION) return { ok: false, problems: ["hazard_facts missing or wrong version"] };
   const problems = [];
@@ -173,8 +178,11 @@ export function readHazardFacts(input) {
     if (instructionWithheld) strings.instruction = "";
     if (demo && !strings.event.startsWith(DEMO_LABEL)) strings.event = `${DEMO_LABEL}: ${strings.event}`;
     if (demo && strings.headline && !strings.headline.startsWith(DEMO_LABEL)) strings.headline = `${DEMO_LABEL}: ${strings.headline}`;
-    const authority = a.authority && typeof a.authority === "object" && a.authority.name
-      ? { name: text(a.authority.name, 200), oid: (String(a.authority.oid || "").match(/^2\.49\.0\.0\.\d+\.\d+$/) || [null])[0] } : null;
+    // The hub's own check. The desk's claimed feed URL and sender are the inputs; the
+    // register decides. Demo alerts are never verified.
+    const verification = options.register && !demo
+      ? verifyAuthority(/** @type {any} */ ({ id, sender: text(a.sender, 200), source: { feedUrl: safeUrl(a.feedUrl) } }), options.register)
+      : null;
     alerts.push({
       id, ...strings, instructionWithheld, flagged,
       severity: oneOf(a.severity, SEVERITIES, "Unknown"),
@@ -183,9 +191,10 @@ export function readHazardFacts(input) {
       status: oneOf(a.status, ["active", "upcoming"], "active"),
       locationMatch: oneOf(a.locationMatch, ["inside", "region"], "region"),
       effective: toIso(a.effective), onset: toIso(a.onset), expires: toIso(a.expires), sent: toIso(a.sent),
-      authority,
-      verified: a.verified === true && !demo && !!authority,
-      verificationBasis: oneOf(a.verificationBasis, ["feed-url", "identifier-oid", "none"], "none"),
+      authority: verification && verification.authority ? { name: verification.authority.name, oid: verification.authority.oid } : null,
+      verified: verification !== null && verification.status === "verified",
+      verificationBasis: verification ? verification.basis : "none",
+      verificationNote: verification ? verification.note : demo ? "DEMO DATA. Not issued by any authority." : "Not checked against the WMO register.",
       demo,
       web: safeUrl(a.web),
       language: text(a.language, 20) || "und",

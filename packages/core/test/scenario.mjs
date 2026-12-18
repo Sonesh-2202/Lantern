@@ -41,13 +41,13 @@ export function hazardFacts({ demo = true, extraAlerts = /** @type {any[]} */ ([
   const alerts = [...extraAlerts];
   if (demo) alerts.push(makeDemoAlert({ point: center, now: NOW - 10 * 60_000 }));
   const reg = register();
-  const applicable = alertsForPoint(alerts, center, { now: NOW, includeDemo: true }).map((x) => ({ ...x, verification: verifyAuthority(x.alert, reg) }));
+  const applicable = alertsForPoint(alerts, center, { now: NOW, includeDemo: true });
   const facts = toHazardFacts({
     cell, fetchedAt: NOW - 5 * 60_000,
     coverage: coverage || { status: "cap", note: null, feeds: [{ id: "in-sachet", authority: "National Disaster Management Authority of India (SACHET)" }] },
     alerts: applicable, flood: floodOutlook(fixtureJson("open-meteo-flood-null.json")), quakes: [], errors,
   });
-  const read = readHazardFacts(JSON.parse(JSON.stringify(facts)));
+  const read = readHazardFacts(JSON.parse(JSON.stringify(facts)), { register: reg });
   if (!read.ok) throw new Error(read.problems.join());
   return read;
 }

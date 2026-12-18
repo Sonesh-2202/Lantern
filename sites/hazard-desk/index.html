@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lantern Hazard Desk</title>
+    <link rel="icon" href="data:,">
+    <script type="module" src="site.js"></script>
+    <style>
+      body { margin: 0 auto; max-width: 1100px; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; color: #1d1d1d; }
+      h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+      .note { color: #4a4a4a; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Lantern Hazard Desk</h1>
+      <p>Official hazard alerts for an area, from the national warning services and the USGS. Official alerts are the source of truth. This desk supports them and never replaces them.</p>
+    </header>
+    <main>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the hazard desk</h2>
+        <p class="note">Your messages go to the LLM provider you choose in the settings below. Give an area as a geohash cell of 4 to 6 characters, such as gcpuv. Nothing more precise is needed.</p>
+        <p id="assistant-status" role="status">Connecting the assistant...</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

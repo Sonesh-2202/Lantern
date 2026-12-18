@@ -1,0 +1,9 @@
+{
+  "source": "https://alertingauthority.wmo.int/rss.xml",
+  "fetchedAt": "2026-12-18T08:46:34.276Z",
+  "sha256": "8d0c884acf9a59203dc847092486dbe358d105cf3b435ea327a8f48c95d69e30",
+  "bytes": 253416,
+  "authorities": 302,
+  "authoritiesWithFeeds": 160,
+  "registerUpdated": "2026-11-19T14:03:20.000Z"
+}

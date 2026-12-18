@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "hazard_desk_fixture"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

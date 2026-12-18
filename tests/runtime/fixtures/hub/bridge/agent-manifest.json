@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "hazard_hub_fixture"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
