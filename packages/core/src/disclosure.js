@@ -36,9 +36,11 @@ const REPORT_LABELS = {
 export const POLICY = Object.freeze({
   hazard_check: { destination: "hazard", options: [], shares: ["area_cell"] },
   sensor_read: { destination: "sensor", options: [], shares: ["area_cell"] },
+  // languages and vehicle are not shared: the shelter desk's find endpoint takes neither, so
+  // neither changes its result (checked in packages/core/test/privacy.test.mjs).
   shelter_match: {
     destination: "shelter", options: [],
-    shares: ["area_cell", "party_size", "access_need", "medical_power", "refrigerated_medication", "pets", "languages", "vehicle"],
+    shares: ["area_cell", "party_size", "access_need", "medical_power", "refrigerated_medication", "pets"],
   },
   shelter_hold: {
     destination: "shelter", options: ["shelterId"],
@@ -61,7 +63,7 @@ export const PRECISE_DECIMALS = 4;
  */
 export const TEMPLATE_LEXICON = Object.freeze(new Set((
   "active official alerts flood outlook and recent earthquakes for geohash area latest water level rate of rise near "
-  + "find open shelters needs languages request a place hold at shelter field report in location "
+  + "find open shelters needs request a place hold at shelter field report in location "
   + "muster points evacuation steps contacts this organisation"
 ).split(" ")));
 
@@ -210,12 +212,6 @@ export function planDisclosure(householdInput, intentInput, destinationInput, op
       case "pets":
         if (petTexts.length) add({ name: "pets", value: { ...summary.pets }, text: petTexts.join(", ") });
         break;
-      case "languages":
-        if (summary.languages.length) add({ name: "languages", value: summary.languages, text: summary.languages.join(", ") });
-        break;
-      case "vehicle":
-        if (summary.vehicle !== null) add({ name: "vehicle", value: summary.vehicle, text: summary.vehicle ? "has a vehicle" : "no vehicle" });
-        break;
       case "care_kinds": {
         let kinds;
         if (intent.careKinds !== undefined) {
@@ -273,8 +269,7 @@ function writeSentence(capability, f) {
     case "sensor_read":
       return `Latest water level and rate of rise near ${where}.`;
     case "shelter_match":
-      return `Find open shelters near ${where} for ${f.party_size.text}${needsPart}`
-        + `${f.languages ? `; languages ${f.languages.text}` : ""}${f.vehicle ? `; ${f.vehicle.text}` : ""}.`;
+      return `Find open shelters near ${where} for ${f.party_size.text}${needsPart}.`;
     case "shelter_hold":
       return `Request a place hold at shelter ${f.shelter_id.text} for ${f.party_size.text}${needsPart}.`;
     case "field_report":

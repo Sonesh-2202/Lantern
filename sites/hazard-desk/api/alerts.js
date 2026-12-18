@@ -230,6 +230,8 @@ export default async function handler(req, res) {
   });
   res.statusCode = answer.status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
+  // Public read: the hub page calls this desk directly in deterministic mode. No key, no cookies.
+  res.setHeader("Access-Control-Allow-Origin", "*");
   for (const [name, value] of Object.entries(answer.headers)) res.setHeader(name, value);
   res.end(JSON.stringify(answer.body));
 }

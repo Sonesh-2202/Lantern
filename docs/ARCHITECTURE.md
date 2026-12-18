@@ -24,7 +24,7 @@ and shown to the visitor, so a demo never looks like a live model run when it is
 | Mode | Model | What it is for |
 |---|---|---|
 | `byok` | The visitor's own key, sent to the router the visitor chose | Real use with the visitor's account |
-| `demo_proxy` | Our proxy (`/api/llm`). Stub until Phase 5 | Judging and demos, on our account |
+| `demo_proxy` | Our proxy (`sites/hub/api/llm.js`), Otari only. Runs only while the proxy state is `live` | Judging and demos, on our account |
 | `deterministic` | None. The hub renders the plan with `core` (`templateText`) | Works with no model and no key |
 
 A `deterministic` plan is always complete. Model wording is used only when `verify.js` accepts
@@ -40,10 +40,11 @@ Limits from the runtime plus the hub's own targets:
   one mid-crisis re-check of the hazard desk.
 - The runtime also allows one call per partner per message, and nests at most 5 deep.
 
-`packages/core/src/budget.js` holds these numbers (`TURN_BUDGET`). `chooseFirstPlanDesks`
-picks the first plan's desk calls in this order: hazard, shelter, care, sensor. A situation
-that needs four desks therefore defers the sensor call. `docs/AFTER-JAN-11.md` lists that as
-a known trade-off. `tests/governance.test.mjs` pins these numbers against this page.
+`packages/core/src/budget.js` holds these numbers (`TURN_BUDGET`). `chooseFirstPlanDesks` picks
+the first plan's desk calls in this order: hazard, shelter, care, sensor. The sensor reading is
+not part of the first plan at all: the hub fetches it on the reserved call of the mid-crisis
+re-check and in watch refreshes (owner's decision). `tests/governance.test.mjs` pins these numbers
+against this page.
 
 ## 4. Action effects and the irreversible rule
 
@@ -162,7 +163,44 @@ or OpenStreetMap record, and it refuses a demo record without the label. Run it 
   same record rules as the command-line checks. Nothing is sent anywhere. Problems are plain
   sentences that name the record and the field.
 
-## 11. Gate
+## 11. The hub (Phase 4, core)
+
+`packages/core/src/hub.js` holds the hub's logic. The browser runtime calls it. The runtime site
+itself is `sites/hub`: the network (`lantern_hub.hocon`), the page (`site.js`), the consent card (`hub-card.js`) and the actions (`site-actions.js`).
+
+- **Vault.** The household is kept in a closure. The vault object has methods only. `disclose`
+  is the only way data leaves: it returns a disclosure plan for one desk and one capability
+  (`planDisclosure`). The model never receives the vault.
+- **Coordinator.** Calls the desks directly, with no scout agents. Each call goes through the
+  consent gate first: `expect(plan)`, then `onConsent` with the exact sentence. Only an allowed
+  sentence produces a desk call. The desk's request is built from the disclosed fields only.
+- **Budget.** Before every desk call the coordinator checks the time budget (90 s from the
+  start of the turn), the desk-call budget (4) and the agent-call budget (24). A limit stops
+  the call, and the state names the limit and the desk that was not called. A limit never
+  turns into "no danger": the plan says which facts were not checked.
+- **Mid-crisis re-check.** Uses the reserved desk call (hazard desk). Refused with its reason
+  when no call is left.
+- **Modes.** `byok`, `demo_proxy` and `deterministic`. The state holds the active mode and, when
+  it differs from the one asked for, the reason. `demo_proxy` runs only while the proxy state is `live`. In any other state (`disabled`, `expired`, `budget_refused`, `unavailable`) the hub runs deterministic and shows that state (`docs/FRONTEND-CONTRACT.md`, section 3).
+- **Drill.** A drill session asks the hazard desk for its drill fixture (`drill` in the request).
+  The drill marker is in the state, the plan and the pack. Without drill mode, the reader refuses
+  drill facts.
+- **Hub actions.** `get_disclosure_view`, `compose_plan`, `save_plan`, `record_consent_receipt`
+  (read or write, as in `effects.js`), `export_plan_pack` and `prepare_checkin_dispatch`
+  (irreversible). The two irreversible actions call the visitor's `confirm` first.
+- **Alert text and translation flags.** The plan state tags each alert's wording with its origin
+  and language. It carries the review state of the plan language (`textReview`).
+
+Transcripts (node, deterministic, screen-recordable):
+
+- `node tests/leak/leak_test.mjs`: the leak test. Four channels, a malicious desk, and each refusal.
+- `node tests/hub/scenario_counts.mjs`: the counts for a flood and a cyclone drill, and the
+  budget limits in action.
+
+Phase 5 (demo proxy) uses Otari only. Fallback, if the owner sets it up, is an Otari routing
+policy on the account. Deterministic mode is the fallback when Otari is unavailable.
+
+## 12. Gate
 
 `node tools/gate.mjs` must pass before each phase commit. It runs the type check, the core
 tests, the desk tests, the tools tests, the registry, shelter and care data checks, the desk

@@ -1,0 +1,10 @@
+{
+  "name": "lantern-hub",
+  "private": true,
+  "type": "module",
+  "description": "Lantern hub: a static agent site that asks three desks, one consent card at a time, and a model proxy with a deterministic fallback.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}

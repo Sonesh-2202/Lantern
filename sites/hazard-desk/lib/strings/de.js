@@ -7,6 +7,7 @@ export default {
   "plan.demoIncluded": "DEMO DATA ist unten enthalten. Es ist keine echte Warnung.",
   "plan.drillIncluded": "DRILL DATA ist unten enthalten. Es ist keine echte Warnung.",
   "drill.banner": "ÜBUNG: nur zum Üben, kein echter Notfall.",
+  "review.unreviewed": "Dieser Text wurde noch nicht von einer Muttersprachlerin oder einem Muttersprachler geprüft. Bitte mit amtlichen Quellen abgleichen.",
 
   "sec.warnings": "Warnungen:",
   "sec.steps": "Schritte:",
@@ -45,6 +46,8 @@ export default {
   "warn.noActive": "In den angeschlossenen Quellen ({feeds}) wurden zum Stand {at} keine aktiven amtlichen Warnungen für dieses Gebiet gefunden. Lantern kann eine Gefahr nicht ausschließen. Wenn Sie eine Gefahr sehen, handeln Sie und rufen Sie {number} an.",
   "warn.noCoverage": "{note} Wenn Sie eine Gefahr sehen, handeln Sie und rufen Sie {number} an.",
   "warn.noCoverageDefault": "Für dieses Gebiet ist noch kein amtlicher Warndienst angeschlossen.",
+  "warn.shelterNotChecked": "Der Unterkunfts-Dienst hat nicht geantwortet, daher wurden Notunterkünfte nicht geprüft. Fragen Sie in einer Unterkunft nach oder rufen Sie {number} an.",
+  "warn.careNotChecked": "Der Pflege-Dienst hat nicht geantwortet, daher wurden Krankenhäuser, Apotheken und Strom nicht geprüft. Rufen Sie {number} an.",
   "warn.hazardUnavailable": "Gefahreninformationen konnten nicht abgerufen werden. Prüfen Sie direkt die offiziellen Wetter- und Katastrophenschutzdienste. Wenn Sie eine Gefahr sehen, rufen Sie {number} an.",
   "warn.stale": "Die Gefahreninformationen sind {age} alt. Prüfen Sie die amtlichen Kanäle auf Updates.",
   "warn.sourceError": "Eine Quelle ist ausgefallen: {source}. Einige Warnungen fehlen möglicherweise.",

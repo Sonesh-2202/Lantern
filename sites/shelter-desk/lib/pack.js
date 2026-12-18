@@ -49,6 +49,8 @@ export function buildPlanPack({ plan, household }) {
     drill: plan.drill,
     includesDemoData: plan.includesDemoData,
     includesDrillData: plan.includesDrillData,
+    textReview: plan.textReview,
+    alertText: plan.alertText.map((t) => ({ ...t })),
     attribution: plan.attribution.slice(),
     emergencyNumber: plan.emergencyNumber,
     household: {
@@ -90,6 +92,7 @@ export function renderPlanPackHtml(pack) {
   const banners = [];
   if (pack.drill) banners.push(`<p class="banner drill">${T("pack.drill")}</p>`);
   if (pack.includesDemoData) banners.push(`<p class="banner demo">${T("pack.demo")}</p>`);
+  if (pack.textReview && pack.textReview.status === "unreviewed") banners.push(`<p class="banner review">${T("review.unreviewed")}</p>`);
 
   const leave = pack.leaveBy
     ? `<p>${pack.leaveBy.at ? T("pack.leaveByLine", { time: pack.leaveBy.atText }) : T("pack.noLeaveBy")}</p>

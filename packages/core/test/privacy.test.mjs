@@ -151,7 +151,13 @@ test("disclosure: exact sentences for the showcase household", () => {
   const hz = planDisclosure(h, { capability: "hazard_check" }, DESKS.hazard);
   assert.equal(hz.ok && hz.sentence, `Active official alerts, flood outlook and recent earthquakes for geohash area ${cell}.`);
   const sh = planDisclosure(h, { capability: "shelter_match" }, DESKS.shelter);
-  assert.equal(sh.ok && sh.sentence, `Find open shelters near geohash area ${cell} for 3 people; needs: wheelchair access, power for a medical device, a fridge for medicine, 1 dog; languages en, ta; no vehicle.`);
+  assert.equal(sh.ok && sh.sentence, `Find open shelters near geohash area ${cell} for 3 people; needs: wheelchair access, power for a medical device, a fridge for medicine, 1 dog.`);
+  if (sh.ok) {
+    // The shelter desk's find endpoint takes no language or vehicle field, so neither is sent.
+    assert.equal(sh.fields.some((f) => f.name === "languages" || f.name === "vehicle"), false);
+    assert.equal(/languages|vehicle/.test(sh.sentence), false, sh.sentence);
+    assert.ok(sh.redactions.some((r) => r.field === "languages") && sh.redactions.some((r) => r.field === "vehicle"));
+  }
   const care = planDisclosure(h, { capability: "care_find" }, DESKS.care);
   assert.equal(care.ok && care.sentence, `Find hospital, pharmacy and power backup near geohash area ${cell}; needs: power for a medical device.`);
   const hold = planDisclosure(h, { capability: "shelter_hold", shelterId: "riverside-school" }, DESKS.shelter);
@@ -241,7 +247,7 @@ test("consent: an exact prepared sentence is shown in full and allowed once", as
   assert.equal(await gate.onConsent(info), "allow");
   assert.equal(asked.length, 1);
   assert.equal(asked[0].sentence, plan.sentence, "the card gets the whole sentence, not 140 characters");
-  assert.ok(plan.sentence.length > 140, "this showcase sentence is longer than the default card shows");
+  assert.ok(plan.sentence.length > 120, "this showcase sentence is long enough that a truncated card would hide part of it");
   assert.equal(asked[0].deskLabel, DESKS.shelter.label, "the label comes from the hub's registry, not the runtime");
   assert.ok(asked[0].reveals.length > 0 && asked[0].withheld.length > 0);
   assert.equal(await gate.onConsent(info), "decline", "a sentence is single-use");

@@ -1,0 +1,24 @@
+{
+  "desks": {
+    "hazard": { "origin": "http://localhost:8790", "label": "Lantern Hazard Desk", "link": "http://localhost:8790/hazard_desk" },
+    "shelter": { "origin": "http://localhost:8792", "label": "Lantern Shelter Desk", "link": "http://localhost:8792/shelter_desk" },
+    "care": { "origin": "http://localhost:8793", "label": "Lantern Care Desk", "link": "http://localhost:8793/care_desk" }
+  },
+  "region": { "timeZone": "Asia/Kolkata", "emergencyNumber": "112" },
+  "statusPath": "api/llm/status",
+  "statusRefreshMs": 60000,
+  "sampleHousehold": {
+    "version": 1,
+    "people": [
+      { "id": "a1", "ageBand": "adult", "mobility": "full", "needsMainsPowerForMedicalDevice": false, "languages": ["en"] },
+      { "id": "a2", "ageBand": "older_adult", "mobility": "limited", "needsMainsPowerForMedicalDevice": true, "languages": ["en", "ta"] }
+    ],
+    "pets": [],
+    "vehicle": { "available": false },
+    "location": { "precise": { "lat": 13.0827, "lon": 80.2707 } },
+    "contacts": [],
+    "checkin": { "contactIds": [] },
+    "preferredLanguage": "en"
+  }
+}
+

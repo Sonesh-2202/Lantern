@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Household crisis guide assembled in the browser from independent agent desks.",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },
@@ -16,7 +16,12 @@
     "vendor": "node tools/vendor.mjs",
     "snapshot:wmo": "node tools/snapshot-wmo.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "gate": "node tools/gate.mjs"
+    "gate": "node tools/gate.mjs",
+    "serve": "node tools/serve-local.mjs",
+    "leak:chrome": "node tests/leak/chrome_leak_test.mjs",
+    "otari:smoke": "node tests/hub/otari_smoke.mjs",
+    "otari:dry-run": "node tests/hub/otari_smoke.mjs --dry-run",
+    "secrets": "node tools/check-secrets.mjs"
   },
   "devDependencies": {
     "ajv": "^8.20.0",

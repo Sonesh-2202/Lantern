@@ -6,13 +6,14 @@
 //   node tests/browser/validator_and_poster_check.mjs [--chrome <path>] [--agentic-web <path>]
 //
 // It uses the challenge repo's Chrome launcher (../agentic-web/tests/linking/chrome), the same one
-// the runtime check uses. Chrome is found from --chrome, $CHROME, or the usual install paths.
+// the runtime check uses. Chrome is found from --chrome, then CHROME_PATH (set it once; see README).
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { resolveChrome } from "./chrome.mjs";
 
 const ROOT = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const args = process.argv.slice(2);
@@ -60,9 +61,11 @@ async function main() {
 
   const { ChromeLauncher } = await import(pathToFileURL(path.join(CHROME_DIR, "chrome_launcher.mjs")).href);
   const { CdpClient } = await import(pathToFileURL(path.join(CHROME_DIR, "cdp_client.mjs")).href);
-  const binary = ChromeLauncher.locate(opt("--chrome"));
-  if (!binary) {
-    check(false, "Chrome is available", "Install Chrome, or pass --chrome <path>.");
+  let binary;
+  try {
+    binary = resolveChrome(args).path;
+  } catch (error) {
+    check(false, "Chrome is available", /** @type {Error} */ (error).message);
     return;
   }
   mkdirSync(SCREENS, { recursive: true });

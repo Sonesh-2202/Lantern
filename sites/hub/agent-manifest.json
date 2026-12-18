@@ -1,0 +1,71 @@
+{
+  "brand": "Lantern Hub",
+  "networks": [
+    {
+      "name": "lantern_hub",
+      "front_man": "lantern_hub_assistant",
+      "hocon": "./lantern_hub.network.json",
+      "description": "Builds a household's plan from official hazard alerts, shelters and care, asking each desk only after you agree to that exact request.",
+      "tags": ["agentified-website", "lantern"],
+      "sample_queries": ["Water is rising in our street and the power is out. What should we do?"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "http://127.0.0.1:8794/api/llm",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8790",
+    "http://localhost:8792",
+    "http://localhost:8793"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "The hub calls only the three Lantern desks, and only after the visitor agrees to each exact request. Nothing else is contacted."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "lantern_hub",
+    "front_man": "lantern_hub_assistant",
+    "available": false,
+    "reason": "The hub is a static bundle with a model proxy; a public MCP facade needs an application host."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "lantern_hub",
+        "front_man": "lantern_hub_assistant",
+        "aliases": ["lantern_hub", "lantern_hub_assistant"],
+        "url": "lantern_hub"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "theme": {
+    "primary": "#8a3b12"
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_disclosure_view",
+      "compose_plan",
+      "save_plan",
+      "record_consent_receipt",
+      "export_plan_pack",
+      "prepare_checkin_dispatch"
+    ]
+  }
+}

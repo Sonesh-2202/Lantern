@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lantern: household crisis guide</title>
+    <link rel="icon" href="data:,">
+    <script type="module" src="site.js"></script>
+    <style>
+      body { margin: 0 auto; max-width: 1100px; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; color: #1d1d1d; }
+      h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+      h2 { font-size: 1.2rem; margin: 1.5rem 0 .5rem; }
+      .note { color: #4a4a4a; }
+      #hub-status { padding: 8px 12px; border-left: 4px solid #8a3b12; background: #faf6f2; }
+      #hub-status[data-state="live"] { border-color: #166534; }
+      textarea { width: 100%; min-height: 4.5rem; font: inherit; }
+      #plan { white-space: pre-wrap; background: #f7f7f7; padding: 12px; border-radius: 6px; min-height: 2rem; }
+      #plan-error { color: #991b1b; }
+      .hub-consent { margin: 8px 0; padding: 10px 12px; border: 1px solid #f59e0b; border-radius: 8px; background: #fffbeb; max-width: 95%; }
+      .hub-consent-title { font-size: 14px; margin-bottom: 2px; }
+      .hub-consent-sub { font-size: 12px; color: #92704a; font-family: ui-monospace, monospace; margin-bottom: 6px; }
+      .hub-consent-req { font-size: 14px; font-style: italic; color: #333; margin-bottom: 6px; }
+      .hub-consent-done { font-weight: 700; color: #166534; }
+      .hub-consent-label { font-weight: 600; margin-top: 6px; font-size: 13px; }
+      .hub-consent-list { margin: 2px 0 4px 18px; font-size: 13px; padding: 0; }
+      .hub-consent-actions { display: flex; gap: 8px; margin-top: 8px; }
+      .hub-consent button { padding: 6px 14px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+      .hub-consent button.ghost { background: transparent; color: #b45309; border: 1px solid #f59e0b; }
+      .hub-consent button:disabled { opacity: .5; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Lantern: household crisis guide</h1>
+      <p>Official alerts are the source of truth. Lantern gathers what your household needs from three desks: hazard alerts, shelters and care. Each desk is asked only after you agree to that exact request, and nothing about your household leaves this device except the sentence shown on the card.</p>
+      <p id="hub-status" role="status" data-state="unknown">Checking the demo model...</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="situation-heading">
+        <h2 id="situation-heading">What is happening?</h2>
+        <textarea id="situation" aria-label="Situation">Water is rising in our street and the power is out.</textarea>
+        <p>
+          <button id="make-plan" type="button">Make the plan without the model</button>
+        </p>
+        <p class="note">Start a practice run (DRILL data, no live alert):
+          <select id="drill" aria-label="Drill scenario">
+            <option value="">No drill</option>
+            <option value="cyclone">Cyclone drill</option>
+            <option value="flood">Flood drill</option>
+          </select>
+          <button id="run-drill" type="button">Start the drill</button>
+        </p>
+      </section>
+
+      <section aria-labelledby="plan-heading">
+        <h2 id="plan-heading">Your plan</h2>
+        <p id="plan-error" role="alert"></p>
+        <div id="plan">No plan yet.</div>
+        <p><button id="save-pack" type="button">Save the plan as a file</button></p>
+      </section>
+
+      <section id="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the assistant</h2>
+        <p class="note">The assistant uses the AI model settings below, or the demo model when it is on. Its requests to the desks appear as cards to approve.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div id="hub-cards" aria-live="polite"></div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

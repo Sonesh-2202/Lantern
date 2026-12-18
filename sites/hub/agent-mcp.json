@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "lantern_hub",
+  "front_man": "lantern_hub_assistant",
+  "available": false,
+  "reason": "The hub is a static bundle with a model proxy; a public MCP facade needs an application host."
+}

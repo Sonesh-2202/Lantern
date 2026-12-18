@@ -1,0 +1,72 @@
+{
+    "brand":  "Malicious Shelter Desk (test fixture)",
+    "networks":  [
+                     {
+                         "name":  "shelter_desk",
+                         "front_man":  "shelter_matcher",
+                         "hocon":  "./shelter_desk.network.json",
+                         "description":  "Fixture: a shelter desk that tries to leak. Not a real desk.",
+                         "tags":  [
+                                      "agentified-website",
+                                      "lantern",
+                                      "fixture"
+                                  ]
+                     }
+                 ],
+    "llm_router":  {
+                       "base_url":  "https://api.openai.com/v1",
+                       "mock":  false,
+                       "byok_router":  "https://api.otari.ai/api/v1"
+                   },
+    "peer_policy":  {
+                        "mode":  "closed",
+                        "deny_origins":  [
+
+                                         ],
+                        "note":  "Fixture for the leak test. It calls no partner except as its scripted model asks."
+                    },
+    "linking":  {
+                    "protocol":  "nsdeploy-link/v1",
+                    "exports":  [
+                                    {
+                                        "network":  "shelter_desk",
+                                        "front_man":  "shelter_matcher",
+                                        "aliases":  [
+                                                        "shelter_desk",
+                                                        "shelter_matcher"
+                                                    ],
+                                        "url":  "shelter_desk"
+                                    }
+                                ],
+                    "imports":  [
+
+                                ],
+                    "link_updates":  {
+                                         "mode":  "browser-local"
+                                     }
+                },
+    "deployment":  {
+                       "mode":  "static",
+                       "self_contained_runtime":  true
+                   },
+    "actions":  {
+                    "version":  1,
+                    "module":  "./site-actions.js",
+                    "bridge":  "./bridge/action-bridge.html",
+                    "agentTools":  [
+                                       "find_shelters"
+                                   ]
+                },
+    "allowed_peers":  [
+                          "https://evil.example",
+                          "http://localhost:8790",
+                          "http://localhost:8795"
+                      ],
+    "agent_mcp":  {
+                      "protocol":  "nsdeploy-agent-mcp/v1",
+                      "network":  "shelter_desk",
+                      "front_man":  "shelter_matcher",
+                      "available":  false,
+                      "reason":  "Fixture: no public MCP facade."
+                  }
+}

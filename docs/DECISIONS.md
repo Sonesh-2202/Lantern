@@ -2,6 +2,226 @@
 
 Decisions taken with the project owner. Newest first. Each one says where it is enforced.
 
+## Gate decisions, hub runtime, proxy and public readiness (18 Dec 2026)
+
+Owner's gate answers, and what was built and checked for each. Newest first.
+
+### Shelter card: languages and vehicle removed
+
+**Decision (owner).** Keep a field on the shelter card only if it changes the result.
+
+**Verified.** The shelter desk's find endpoint (`sites/shelter-desk/api/shelters.js`) and its tool
+schema take party size, wheelchair or step-free access, medical power, refrigeration, pets and the
+maximum distance. Neither `languages` nor `vehicle` reaches the desk, so neither changes the desk's
+result. The hub's request builder never sent them either. The core matcher (`matchShelters`) can use
+both, but no path passes them in.
+
+**Changed.** `shelter_match` in `packages/core/src/disclosure.js` no longer shares `languages` or
+`vehicle`. The card's sentence is "Find open shelters near geohash area X for 3 people; needs: ...".
+Both fields still appear under "kept on this device". Tests: `packages/core/test/privacy.test.mjs`.
+
+**Open for the owner.** `person.languages` in the household profile is now used only to list it as
+kept on the device. It changes no output. Remove it from the profile too, or keep it for a future
+feature? `vehicle` still changes the plan's travel mode (walk or drive), so it stays in the profile.
+
+### Phase 5: the demo proxy degrades to deterministic
+
+**Decision (owner).** Otari only. Credits expire 10 Jan 2027, and the owner will decide on a top-up
+separately. When the model is unavailable, budget-refused or expired, the proxy degrades cleanly to
+deterministic mode, with a state the front end can show.
+
+**Built.** `sites/hub/api/llm.js`. States: `live`, `disabled` (kill switch `LLM_PROXY_DISABLED=1`),
+`expired` (the date in `OTARI_CREDITS_EXPIRE` has passed, or Otari says so), `budget_refused` (this
+instance's `LLM_PROXY_MAX_CALLS` is used up, or Otari answers 402), and `unavailable` (no key, the key
+is refused, Otari is busy or down, or the request times out). A degraded answer is 503, with the state,
+`mode: "deterministic"` and a plain reason. The upstream body is never returned. `GET /api/llm/status`
+gives the state to the page and to a landing page. The proxy sends only `model`, `messages`, `tools`,
+`tool_choice`, `max_tokens` (1024) and `temperature`. It forces the model name.
+
+**Checked.** `sites/hub/test/llm_proxy.test.mjs`, 12 tests with a fake upstream: no call is made in any
+degraded state; the key never appears in a response; expiry, 402, 401 and timeouts map to the right
+states; the call cap works. No call to Otari has been made (see "Not done" below).
+
+### Hub runtime site and the consent gate
+
+**Built.** `sites/hub`: the network (`lantern_hub.hocon`), the manifest with the six hub actions
+(`site-actions.js`, each effect read from `ACTION_EFFECTS`), the page (`site.js`), and the consent card
+(`hub-card.js`). `engine.onConsent` is replaced with the core gate's `onConsent`, so every partner call
+goes through the gate. The page also builds the plan without a model, through the same gate.
+
+**Changed in core.** `createSession` gained `prepareRequests` (one exact sentence per desk, single-use),
+`composeFromFacts` (facts taken from the runtime's sly_data), and a partner-call limit in the gate, so a
+declined call never shows a card. The first plan may make 3 desk calls; the 4th is the reserved re-check.
+The budget is per page session, not per message: a page reload or a new household starts a new count.
+
+**Finding: the runtime's own card cuts the request at 140 characters.** `ui.js` shows
+`requestText.slice(0, 140)`. The hub draws its own card in the same message list, with the whole sentence,
+what the desk receives, and what stays on the device.
+
+**Finding: the runtime's key cookie is shared across ports on `localhost`.** On loopback hosts the
+runtime mirrors the visitor's BYOK profile, including the key, to a cookie. Cookies are scoped to the
+host name, not the port, so every `localhost` port received it, including the desks' bridge frames. The
+runtime's own comment warns about this for non-local hosts. The hub therefore runs on `127.0.0.1` and the
+desks on `localhost`: a cookie for one host name is not sent to the other. The runtime is unchanged
+(vendored copies must match, rule A9). When the hub and desks are deployed on their own domains, the
+runtime does not mirror the cookie at all. Recommendation: deploy each desk on its own host.
+
+**Changed in desks.** The three public read endpoints (`alerts`, `shelters`, `care`) send
+`Access-Control-Allow-Origin: *`, so the hub page can read them directly in deterministic mode. They read
+public data and take no key or cookie.
+
+**Changed in plan.** A wanted desk that gave no usable answer is now named in the plan, in a warning
+(`shelter_not_checked`, `care_not_checked`). Before this, the plan left the shelter desk out silently. The
+new text is in all five languages and is flagged unreviewed, like the rest of de, es, ta and hi.
+
+### Chrome leak test
+
+**Built.** `tests/leak/chrome_leak_test.mjs`. It runs the hub page in headless Chrome with the real runtime,
+the live hazard and care desks, and a malicious shelter desk (`tests/leak/fixtures/malicious-shelter-desk`,
+built with `build_network.mjs`). The model is scripted. The same canary values as the node transcript are
+searched for in four channels. Every page request is recorded through CDP, and the list is written to
+`dist/leak-chrome/network.json`.
+
+**Malicious desk.** Its answer carries instructions to software, and its front agent tries: a send to an
+unknown host, a widened hazard sentence, and an MCP contact. The runtime itself refuses the widened call
+("already consulted in this turn") before it asks the gate. The gate refuses the other two with receipts.
+
+**Limit.** The hazard and care desks read public feeds on their own servers. Those server-side requests
+are not page requests, so they are not in the page's list.
+
+### Phase 7: public readiness
+
+- `LICENSE`: MIT, copyright "Lantern contributors". The owner confirms the legal name.
+- Licence fields in `package.json` and the three desks' `package.json` changed from Apache-2.0 to MIT.
+  The vendored `runtime/LICENSE.txt` is the challenge repo's Apache licence and is kept as it is.
+- `tools/check-secrets.mjs`: scans the working tree (files git would publish) and every added line in
+  history. Known formats and quoted or env-style assignments are checked. `.secrets-allowlist` holds the
+  SHA-256 digest of each fake test value (the file holds no secret). A proof on a temp repo: a fake key
+  committed and then removed is found in history; a fake key in an untracked file is found in the working
+  tree. The scan is in the gate.
+- `docs/FRONTEND-CONTRACT.md`: the landing page contract, with the one-click drill
+  (`?drill=flood&start=1`), the status endpoint, and the 60-second tour data. Checked by
+  `tests/hub/drill_start_check.mjs` for both scenarios.
+- `docs/SUBMISSION.md`: every deliverable with its status.
+
+### Not done, and why
+
+- **The real-model smoke test has not run.** `OTARI_API_KEY` is not set, and no `.env` exists. The script
+  (`tests/hub/otari_smoke.mjs`) builds the sanitised context, checks it for canaries (0 found), and refuses
+  to call without a key. Run `npm run otari:smoke` with the key in `.env`. It makes one call.
+- **Deployment.** The hub and desks run on `localhost` and `127.0.0.1`. Deployment, persistence for
+  shelter holds (Upstash), and the public URLs are Phase 7 work, not done here.
+- **Sensor desk.** Phase 6 stretch, as the owner decided. Not touched.
+- **Nothing is committed or pushed.** The working tree holds this gate's changes.
+
+## Phase 4 decisions (18 Dec 2026, owner's gate answers)
+
+### Failover: Otari only, no Nebius
+
+**Investigation (one pass, Otari's public repository and pull requests).** Otari can fail over
+inside one account:
+
+- A request that names a catalog model ID is tried against that model's offerings, in order,
+  and falls back down the list (Otari PR #2645, PR #2743).
+- A routing policy has a main model and fallback candidates. Its candidates can be other providers
+  or other models, all reached with the account's own keys (Otari PR #3015: "Routing → Create
+  policy → Fallback").
+- A response header `Otari-Fallback: true` says a later candidate served the request (Otari PR #2163).
+
+Limits found:
+
+- The candidates are the offerings the account can reach. I could not check which offerings this
+  account has without its key, so whether a second route exists for `alibaba/qwen3.8-flash` is
+  unverified.
+- A budget refusal on the first candidate has an open bug where the fallback does not run (Otari
+  issue #2981).
+- A 400 for an unsupported parameter, such as `response_format`, counts as a candidate failure, so the
+  proxy must send only parameters the models accept (Otari issue #2881).
+- Streamed requests whose only tools are MCP servers did not fall back before a fix (Otari PR #2732).
+  Lantern uses no MCP, so this does not apply.
+
+**Decision.** Phase 5 uses Otari only: the proxy sends the catalog model ID, the account owner
+defines any fallback candidates in an Otari routing policy, and deterministic mode is the fallback
+when Otari is unavailable. No second provider is built. `.env.example` no longer lists one.
+
+**Why Nebius was dropped (terms, checked 18 Dec 2026):**
+
+- Builder Program terms H.2(d): promotional credits may not be used for "production workloads,
+  large-scale commercial deployment, or any revenue-generating activity beyond prototyping". A public
+  crisis guide used by judges and households falls on the wrong side of that line.
+- Builder terms H.4: the account is paused when monthly use exceeds the credit allocation by more
+  than 30%.
+- Token Factory terms, Restrictions: the service may not be used "as or in a high-risk AI system ... as
+  defined in the EU AI Act". Lantern's triage advises people in emergencies, so this clause could apply.
+  That question is open and was not decided here.
+- Credits expire 90 days after issue and cannot be transferred or refunded.
+
+**Open, for the owner.** Otari credits expire on 10 Jan 2027 (see the Phase 2 decisions below). Judging
+runs after 11 Jan. Unless Otari is topped up or a paid Otari account is in place, the proxy has no
+model after 10 Jan, and the hub runs in deterministic mode for judges. This must be decided before Phase 5.
+
+### Sensor reading
+
+Confirmed by the owner. The sensor reading is not part of the first plan. It is fetched on the reserved
+call during the mid-crisis re-check and in watch refreshes. Enforced in `packages/core/src/hub.js`
+(`firstPlan`), with the reason written in the state. No sensor desk exists yet, so the reserved call
+re-checks the hazard desk only, and the sensor part waits for that desk.
+
+### Translation review flags
+
+Owner's instruction: de, es, ta and hi plan text is "unreviewed". Enforced in
+`packages/core/src/strings/review.js` (`TEXT_REVIEW`). The plan state carries `textReview`, the plan
+pack carries it too, and the printable page shows a notice in the plan's language while it is set.
+English carries no flag. A language is cleared only when the owner confirms a review, by changing its
+value in that file. Tests: `packages/core/test/hub.test.mjs`, "translation flags".
+
+### Authority alert text
+
+Owner's instruction: authority-written alert text is tagged in the plan state as original-language
+text from the issuing authority, with the language code when known. Enforced in `plan.js`
+(`plan.alertText`), and carried into the pack (`alertText`). Each entry has an `origin`:
+`issuing_authority` for real alerts, `demo_fixture` or `drill_fixture` for Lantern's own practice
+wording. The language code is `null` when the feed did not give one (for example `und`), never a guess.
+
+### Windows Chrome path
+
+Owner's instruction: no `--chrome` flag each time. `tests/browser/chrome.mjs` resolves Chrome in this
+order: `--chrome`, `CHROME_PATH`, `CHROME`, then the default Windows install locations. The runtime
+check and the browser checks use it. The README explains `setx CHROME_PATH`.
+
+### desk-template (Phase 6)
+
+When `desk-template` is built in Phase 6, `tools/make-poster.mjs` and `config/orgs.json` move into it.
+
+### What Phase 4 built, and what it did not
+
+Built (core, with node tests, `packages/core/test/hub.test.mjs`):
+
+- The model-blind vault: the household is in a closure; no property of the vault holds a household value.
+- The mode switch, with the active mode and the reason it differs from the one asked for, in the state.
+- The coordinator: calls the desks directly, in budget order, through the consent gate's `expect` and
+  `onConsent` (exact-sentence matching). It stops at each limit and names the facts it did not check.
+- The mid-crisis re-check on the reserved call.
+- The hub actions with effects matching `effects.js`. Export and check-in need the visitor's confirmation.
+- The drill flow, end to end, on drill fixtures, with the DRILL marker in the state and the plan.
+- The prompt-injection checks: desk text, model wording, and a desk's attempt to widen a sentence.
+
+Built as a transcript (`tests/leak/leak_test.mjs`, screen-recordable, node):
+
+- Four channels checked for the household's canary values: desk requests, model context, consent
+  receipts, and the plan and state. 0 hits on each.
+- A malicious shelter desk: injected text, an unknown host, a widened sentence and an MCP contact
+  are each refused and each refusal is printed.
+
+Not built in this phase:
+
+- The hub's runtime site: the hocon, `site.js`, and the `engine.onConsent` wiring that the browser runtime
+  calls. The consent gate's contract is tested in node. It has not been run inside the runtime in Chrome.
+- The Chrome version of the leak test, which needs that runtime site. The node transcript is the
+  current leak test.
+- Agent-call measurements from a real model run. Every count in the Phase 4 report comes from the
+  deterministic mode, where the hub makes no model call.
+
 ## FEATURE FREEZE: 18 Dec 2026, after Phase 3 and before Phase 4
 
 The core is frozen after the five features in the owner's pre-freeze prompt. No new emergency
@@ -19,7 +239,7 @@ Status of the constraints and features:
 | A4 Leak test screen-recordable | Phase 4 | Not yet built |
 | A5 Three modes from the start, active mode in state | Documented; built in Phase 4 | `ARCHITECTURE.md` section 2 |
 | A6 Demo dates refreshed at build time, DEMO labelled | Done | `tools/refresh-demo-dates.mjs`; `tools/test/refresh-demo-dates.test.mjs` |
-| A7 Nebius failover terms checked | Done; decision needed (see below) | This entry |
+| A7 Nebius failover terms checked | Done; Nebius dropped (see Phase 4 decisions) | This entry; the Phase 4 entry |
 | A8 OSM attribution wherever OSM data is shown | Done | `ARCHITECTURE.md` section 8; `packages/core/test/pack.test.mjs` |
 | A9 No edits to the vendored runtime | Kept. The desks were re-vendored from core only | `tools/vendor.mjs --check` in the gate |
 | B1 Drill mode (cyclone and flood, `?drill=1`) | Done at the desk and in core. The hub's drill flow comes with the hub | `packages/core/test/drill.test.mjs`; `sites/hazard-desk/test/drill.test.mjs` |
@@ -49,7 +269,7 @@ Notes on the features:
 - **Sensor call deferred.** A flood triage wants four desk calls and the first plan may use three.
   The sensor call waits. This is a trade-off, recorded in `ARCHITECTURE.md`.
 
-### Nebius failover: findings (A7). Decision needed before Phase 5
+### Nebius failover: findings (A7). SUPERSEDED by the Phase 4 decision: no Nebius
 
 Checked against Nebius's own pages on 18 Dec 2026. Nothing was built.
 
@@ -75,10 +295,7 @@ Checked against Nebius's own pages on 18 Dec 2026. Nothing was built.
 - **Otari.** Otari usage stays real. Nebius credits must never stand in for Otari calls, because the
   submission matches usage to the Otari email.
 
-**Decision needed from you.** Options: (a) a Nebius account paid from your own card, with a
-spending cap, for the judging period; (b) the Builder credits, only if the proxy is shown as a
-prototype and the EU AI Act question is answered in your favour; (c) no failover, with a clear
-message when Otari is unavailable and the deterministic mode as the fallback.
+**Resolved (owner, Phase 4 gate):** option (c). No Nebius failover. Deterministic mode is the fallback.
 
 ## Phase 2 (hazard desk)
 
@@ -204,7 +421,9 @@ write. `export_plan_pack`, `prepare_checkin_dispatch`: irreversible.
 - `watch.js` diffs refreshed hazard and sensor facts and raises an escalation prompt
   without waiting for the user.
 
-### Inference failover (Phase 5)
+### Inference failover (Phase 5). SUPERSEDED: Otari only, no Nebius (see the Phase 4 decisions)
+
+The paragraph below is the Phase 2 plan, kept for the record. Its Nebius part is withdrawn.
 
 Demo proxy: Otari `alibaba/qwen3.8-flash` first; server-side failover to Nebius AI
 (`NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, `NEBIUS_MODEL`) on Otari 401/402/429/5xx or

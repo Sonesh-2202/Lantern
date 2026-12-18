@@ -8,6 +8,7 @@ export default {
   "plan.demoIncluded": "DEMO DATA is included below. It is not a real warning.",
   "plan.drillIncluded": "DRILL DATA is included below. It is not a real warning.",
   "drill.banner": "DRILL: practice only, not a real emergency.",
+  "review.unreviewed": "This text has not yet been reviewed by a native speaker. Check it against official sources.",
 
   "sec.warnings": "Warnings:",
   "sec.steps": "Steps:",
@@ -46,6 +47,8 @@ export default {
   "warn.noActive": "No active official alerts were found for this area in the connected feeds ({feeds}) as of {at}. Lantern cannot rule out danger. If you see danger, act and call {number}.",
   "warn.noCoverage": "{note} If you see danger, act and call {number}.",
   "warn.noCoverageDefault": "No official alert feed is connected for this area.",
+  "warn.shelterNotChecked": "The shelter desk did not answer, so shelter places were not checked. Ask at a shelter or call {number}.",
+  "warn.careNotChecked": "The care desk did not answer, so hospitals, pharmacies and power were not checked. Call {number} for help.",
   "warn.hazardUnavailable": "Hazard information could not be fetched. Check your official weather and disaster services directly. If you see danger, call {number}.",
   "warn.stale": "Hazard information is {age} old. Check official channels for updates.",
   "warn.sourceError": "A source failed: {source}. Some warnings may be missing.",

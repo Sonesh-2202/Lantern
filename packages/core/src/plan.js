@@ -15,6 +15,7 @@ import { severityRank } from "./cap.js";
 import { extractNumbers, extractTimes } from "./verify.js";
 import { tr, expand, planLanguage, LOCALE } from "./i18n.js";
 import { OSM_ATTRIBUTION } from "./osm.js";
+import { textReviewFor } from "./strings/review.js";
 
 export const PLAN_VERSION = 1;
 export const DISCLAIMER = "This plan supports official warnings. It does not replace them.";
@@ -25,6 +26,7 @@ export const DRILL_MARKER = "DRILL";
  * @typedef {{code: string, params: Record<string, any>, sourceIds: string[]}} PlanStep
  * @typedef {{id: string, kind: string, name: string, fetchedAt: string | null, verified: boolean | null, url: string | null}} PlanSource
  * @typedef {{key: string, params: Record<string, any>}} ReasonKey
+ * @typedef {{alertId: string, event: string, authority: string, origin: "issuing_authority" | "demo_fixture" | "drill_fixture", language: string | null}} AlertTextTag
  * @typedef {object} Plan
  * @property {1} version
  * @property {string} createdAt
@@ -37,6 +39,8 @@ export const DRILL_MARKER = "DRILL";
  * @property {boolean} includesDrillData
  * @property {{label: "DRILL", scenario: string} | null} drill  Set on every drill plan.
  * @property {string[]} attribution  Data-source credits that must be shown with the plan, such as OpenStreetMap.
+ * @property {{language: string, status: "unreviewed" | "reviewed" | null}} textReview  The review state of the plan text's language.
+ * @property {AlertTextTag[]} alertText  Authority-written alert text, tagged with its origin and language code.
  * @property {PlanWarning[]} warnings
  * @property {PlanStep[]} steps
  * @property {{item: string, params: Record<string, any>}[]} goBag
@@ -109,6 +113,8 @@ export function buildPlan(input) {
   };
   let includesDemoData = false;
   let includesDrillData = false;
+  /** @type {AlertTextTag[]} */
+  const alertText = [];
   /** @type {{label: "DRILL", scenario: string} | null} */
   let drill = null;
 
@@ -142,6 +148,15 @@ export function buildPlan(input) {
       if (a.demo) includesDemoData = true;
       if (a.drill) includesDrillData = true;
       const kind = a.drill ? "drill" : a.demo ? "demo" : "official_alert";
+      // Authority-written text keeps its origin and, when known, its language code. Demo and
+      // drill wording was written by Lantern, so it is tagged as such.
+      alertText.push({
+        alertId: a.id,
+        event: a.event,
+        authority: a.authority?.name || a.senderName || "Unknown sender",
+        origin: a.drill ? "drill_fixture" : a.demo ? "demo_fixture" : "issuing_authority",
+        language: !a.drill && !a.demo && a.language && a.language !== "und" ? String(a.language) : null,
+      });
       sources.push({ id: sourceId, kind, name: a.authority?.name || a.senderName || "Unknown sender", fetchedAt: hz.fetchedAt, verified: a.verified, url: a.web });
       warnings.push({
         code: "official_alert", level: severityRank(a.severity) >= 3 ? "danger" : "warning", sourceId,
@@ -183,6 +198,9 @@ export function buildPlan(input) {
   let alternatives = [];
   let route = null;
   const wantsShelter = triage.capabilities.includes("shelter_match");
+  // A desk that was wanted and gave no usable answer is named, never left out of the plan silently.
+  if (wantsShelter && !input.shelters) warnings.push({ code: "shelter_not_checked", level: "warning", params: { number: emergencyNumber }, sourceId: null });
+  if (triage.capabilities.includes("care_find") && !input.care) warnings.push({ code: "care_not_checked", level: "warning", params: { number: emergencyNumber }, sourceId: null });
   if (wantsShelter && input.shelters) {
     const ranked = input.shelters.matches.map((/** @type {any} */ m) => ({
       ...m,
@@ -263,6 +281,8 @@ export function buildPlan(input) {
     includesDemoData,
     includesDrillData,
     drill,
+    textReview: textReviewFor(planLanguage(household.preferredLanguage)),
+    alertText,
     attribution: osmUsed ? [OSM_ATTRIBUTION] : [],
     warnings, steps, goBag, destination, alternatives, route, sources,
     confidence,
@@ -426,6 +446,8 @@ function warningText(w, plan, L) {
       return T("warn.noCoverage", { note, number: plan.emergencyNumber });
     }
     case "hazard_unavailable": return T("warn.hazardUnavailable", { number: plan.emergencyNumber });
+    case "shelter_not_checked": return T("warn.shelterNotChecked", { number: plan.emergencyNumber });
+    case "care_not_checked": return T("warn.careNotChecked", { number: plan.emergencyNumber });
     case "stale_hazard_data": return T("warn.stale", { ageHours: p.ageHours });
     case "source_error": return T("warn.sourceError", { source: p.source });
     case "flood_model": return T("warn.flood", {

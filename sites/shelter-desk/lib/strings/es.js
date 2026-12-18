@@ -7,6 +7,7 @@ export default {
   "plan.demoIncluded": "DEMO DATA aparece más abajo. No es una alerta real.",
   "plan.drillIncluded": "DRILL DATA aparece más abajo. No es una alerta real.",
   "drill.banner": "SIMULACRO: solo práctica, no es una emergencia real.",
+  "review.unreviewed": "Este texto aún no ha sido revisado por una persona hablante nativa. Compárelo con fuentes oficiales.",
 
   "sec.warnings": "Alertas:",
   "sec.steps": "Pasos:",
@@ -45,6 +46,8 @@ export default {
   "warn.noActive": "No se encontraron alertas oficiales activas para esta zona en las fuentes conectadas ({feeds}) a fecha de {at}. Lantern no puede descartar peligro. Si ve peligro, actúe y llame al {number}.",
   "warn.noCoverage": "{note} Si ve peligro, actúe y llame al {number}.",
   "warn.noCoverageDefault": "No hay ninguna fuente oficial de alertas conectada para esta zona.",
+  "warn.shelterNotChecked": "El servicio de refugios no respondió, así que no se comprobaron los refugios. Pregunte en un refugio o llame al {number}.",
+  "warn.careNotChecked": "El servicio de atención no respondió, así que no se comprobaron hospitales, farmacias ni energía. Llame al {number}.",
   "warn.hazardUnavailable": "No se pudo obtener la información de peligros. Consulte directamente los servicios oficiales de meteorología y emergencias. Si ve peligro, llame al {number}.",
   "warn.stale": "La información de peligros tiene {age} de antigüedad. Consulte los canales oficiales por si hay novedades.",
   "warn.sourceError": "Falló una fuente: {source}. Puede que falten algunas alertas.",

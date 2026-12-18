@@ -38,7 +38,10 @@ function hostOf(origin) {
 /**
  * Create a consent gate.
  * @param {{desks: KnownDesk[], ask: AskVisitor, now?: () => number, ttlMs?: number,
+ *   limit?: () => string | null,
  *   onReceipt?: (r: import("./receipts.js").ConsentReceipt) => void}} options
+ *   limit: returns the reason a call may not run now (a budget), or null. Checked before the
+ *   visitor is asked, so the card never offers a call that will not run.
  */
 export function createConsentGate(options) {
   const now = options.now || (() => Date.now()); // default clock; tests inject one
@@ -101,6 +104,8 @@ export function createConsentGate(options) {
       };
       if (info?.kind !== "network") return autoDecline(`contact kind "${String(info?.kind)}" is not used by Lantern`);
       if (!desk) return autoDecline("destination is not a known desk");
+      const stop = options.limit ? options.limit() : null;
+      if (stop) return autoDecline(`not called: ${stop}`);
       expire();
       const index = pending.findIndex((p) => p.host === host && p.sentence === text.trim());
       if (index < 0) return autoDecline("request text does not match a sentence Lantern prepared for this desk");

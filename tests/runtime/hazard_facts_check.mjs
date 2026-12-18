@@ -14,6 +14,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { resolveChrome } from "../browser/chrome.mjs";
+
 const ROOT = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -219,9 +221,11 @@ async function main() {
       console.error(`agentic-web runtime not found at ${AGENTIC}. Pass --agentic-web <path>.`);
       return 2;
     }
-    const bin = ChromeLauncher.locate(opt("--chrome") || process.env.CHROME) || findWindowsChrome();
-    if (!bin) {
-      console.error("Chrome not found. Pass --chrome <path>.");
+    let bin;
+    try {
+      bin = resolveChrome(args).path;
+    } catch (error) {
+      console.error(/** @type {Error} */ (error).message);
       return 2;
     }
     const desk = prepare(out, "desk");
@@ -274,34 +278,6 @@ async function main() {
     if (router) await router.close();
     for (const p of procs) p.kill();
     rmSync(out, { recursive: true, force: true });
-  }
-}
-
-/**
- * The standard Windows install paths. The shared launcher knows only macOS and Linux paths.
- * @returns {string | null}
- */
-function findWindowsChrome() {
-  const candidates = [
-    path.join(process.env.ProgramFiles || "C:\\Program Files", "Google", "Chrome", "Application", "chrome.exe"),
-    path.join(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "Google", "Chrome", "Application", "chrome.exe"),
-    path.join(process.env.LOCALAPPDATA || "", "Google", "Chrome", "Application", "chrome.exe"),
-  ];
-  for (const c of candidates) {
-    if (statSyncSafe(c)) return c;
-  }
-  return null;
-}
-
-/**
- * @param {string} p
- * @returns {boolean}
- */
-function statSyncSafe(p) {
-  try {
-    return statSync(p).isFile();
-  } catch {
-    return false;
   }
 }
 

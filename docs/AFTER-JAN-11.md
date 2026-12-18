@@ -53,4 +53,5 @@ Reviewers may add phrases, but the tests check that every language has its own e
 - More drill scenarios (earthquake, heatwave).
 - A poster in each plan language.
 - Check-in and change-prompt text in the five plan languages.
-- A Nebius failover, if the credit and use terms allow it (see `docs/DECISIONS.md`).
+- A second inference provider. Dropped at the Phase 4 gate (see `docs/DECISIONS.md`); failover stays
+  inside Otari.
