@@ -2,6 +2,47 @@
 
 Decisions taken with the project owner. Newest first. Each one says where it is enforced.
 
+## Owner decisions after the Phase 4 gate (approved; implemented in this round)
+
+Each item was approved at the gate. Where it is enforced is listed.
+
+1. **`person.languages` removed** from the profile, the policy, the tests and the fixtures. An unknown
+   field is refused, and a test checks that. Shelter `languages` (the shelter's own data) is kept. The core
+   matcher still takes a `languages` constraint that no path passes; it can be removed too (open question).
+   Enforced: `packages/core/src/household.js`, `disclosure.js`, `privacy.test.mjs`.
+2. **LICENSE: MIT, copyright "Sonesh SK".** The vendored runtime keeps its Apache-2.0 `runtime/LICENSE.txt`,
+   unchanged. No NOTICE file exists in either repository. The README credits the runtime and its licence.
+   Supersedes the "Lantern contributors" line below.
+3. **Budget per visitor message**, not per page session: 4 desk calls, 24 agent calls and 90 s. Each
+   message starts a new budget, as the runtime does (`runTurn` gives each message its own composition).
+   Enforced: `hub.js` (`beginTurn`), `sites/hub/site.js` (every press of "Make the plan" and every runtime
+   message), `budget.js`, the tests in `hub.test.mjs` and `hub_model.test.mjs`, and `governance.test.mjs` (the docs
+   must say "per visitor message"). Supersedes the "per page session" entries below.
+4. **One mode label, from the real state.** `describeMode` in `packages/core/src/mode.js`: scripted, own
+   key (BYOK), demo proxy live, model unavailable, or rules only. No label says "real" when the router is
+   scripted, and the tests check every combination. Enforced: `packages/core/test/mode.test.mjs`.
+5. **Shelter holds and ground reports in Upstash Redis**, with an expiry on each record (holds 2 h, reports 6 h).
+   Still labelled DEMO. Without `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, an in-memory fallback
+   that every answer flags. Supersedes "DEMO writes live in server memory" below.
+   Enforced: `sites/shelter-desk/server/store.js`, `test/store.test.mjs`.
+6. **One origin file per environment.** `config/environments/local.json` and `production.json`. The generator
+   writes the hub manifest (`llm_router`, `allowed_peers`), the hub's partner URLs (hocon and network file),
+   `hub-config.json`, `config/registry.json`, and each site's `vercel.json` CORS. Enforced: `tools/gen-config.mjs`,
+   `npm run config:check` in the gate, `tools/test/gen-config.test.mjs`.
+7. **Deploy skeleton, not started.** `vercel.json` per site, `docs/DEPLOY.md` (four projects, root directories,
+   variables, steps), `tools/post-deploy-check.mjs`. The front end is not started. The owner creates the projects;
+   the check then runs against the production URLs.
+8. **Commits in logical chunks**, with the push commands given to the owner. `.env` is git-ignored
+   (`.gitignore` lists `.env` and `.env.*`, and keeps `.env.example`).
+9. **Desk template (Phase 6, one demo org).** `sites/desk-template/` is a complete desk: four fictional Chennai
+   shelters, the DEMO labels, the poster tool (moved from `tools/`), and the org config (moved from `config/`).
+   It is not in `config/registry.json`, because the generator writes origins only for the three live desks, and
+   a template origin would be a local address. Its poster sets `deskUrl`. The sensor desk is not built.
+10. **Runtime findings** (the BYOK cookie on localhost, and the 140-character consent card) are in
+    `docs/RECON.md` section 13, `docs/OTARI-LOG.md` (a runtime section), and a draft issue in
+    `docs/ISSUE-DRAFT-challenge-runtime.md`. Not filed.
+
+Older entries below are kept for the record. Where they conflict with this section, this section wins.
 ## Gate decisions, hub runtime, proxy and public readiness (18 Dec 2026)
 
 Owner's gate answers, and what was built and checked for each. Newest first.
@@ -52,7 +93,7 @@ goes through the gate. The page also builds the plan without a model, through th
 **Changed in core.** `createSession` gained `prepareRequests` (one exact sentence per desk, single-use),
 `composeFromFacts` (facts taken from the runtime's sly_data), and a partner-call limit in the gate, so a
 declined call never shows a card. The first plan may make 3 desk calls; the 4th is the reserved re-check.
-The budget is per page session, not per message: a page reload or a new household starts a new count.
+The budget was per page session. SUPERSEDED: it is per visitor message now (see "Owner decisions after the Phase 4 gate", below).
 
 **Finding: the runtime's own card cuts the request at 140 characters.** `ui.js` shows
 `requestText.slice(0, 140)`. The hub draws its own card in the same message list, with the whole sentence,

@@ -40,6 +40,12 @@ Limits from the runtime plus the hub's own targets:
   one mid-crisis re-check of the hazard desk.
 - The runtime also allows one call per partner per message, and nests at most 5 deep.
 
+Each new visitor message starts a new budget, as the runtime does for its own limits. The hub calls
+`beginTurn()` for each message: the runtime's message run in `sites/hub/site.js`, and each press of
+"Make the plan". Desk calls, agent calls and the 90 s clock start again at zero. Facts and the plan
+from earlier messages stay, so a re-check in a later message adds to them. A page reload or a new
+household starts a new session with a fresh budget too.
+
 `packages/core/src/budget.js` holds these numbers (`TURN_BUDGET`). `chooseFirstPlanDesks` picks
 the first plan's desk calls in this order: hazard, shelter, care, sensor. The sensor reading is
 not part of the first plan at all: the hub fetches it on the reserved call of the mid-crisis
@@ -154,8 +160,8 @@ or OpenStreetMap record, and it refuses a demo record without the label. Run it 
 
 ## 10. Tools for community desks
 
-- `tools/make-poster.mjs` (`npm run poster`): one printable poster per organisation in
-  `config/orgs.json`, with the name, muster points, key contacts and a QR code to the desk
+- `sites/desk-template/tools/make-poster.mjs` (`npm run poster`): one printable poster per organisation in
+  `sites/desk-template/config/orgs.json`, with the name, muster points, key contacts and a QR code to the desk
   URL. The QR code comes from the `qrcode` package (MIT, one dependency, SVG output). The
   tests decode every generated code with `jsqr` to confirm it scans back to its URL.
 - `tools/validator/index.html`: a static page that checks a `shelters.json` or `care.json`
@@ -206,3 +212,49 @@ policy on the account. Deterministic mode is the fallback when Otari is unavaila
 tests, the desk tests, the tools tests, the registry, shelter and care data checks, the desk
 privacy check, the vendored-copy check (`tools/vendor.mjs --check`), the runtime check, and the
 official conformance check for each site.
+
+## 13. Model mode label (one function)
+
+`packages/core/src/mode.js`, `describeMode`, gives the label the hub shows. Its inputs are the real
+state: whether the visitor set their own key, the demo proxy's state (from `GET /api/llm/status`),
+whether the runtime's router is scripted, and the proxy's reason text. The label is chosen in this
+order:
+
+| Order | Condition | Mode | Real model? |
+|---|---|---|---|
+| 1 | the router is scripted (`engine.mockLLM`, or the test harness sets `window.LANTERN_ROUTER_SCRIPTED`) | `scripted` | no |
+| 2 | the visitor has their own key | `byok` | yes |
+| 3 | the demo proxy is `live` | `demo_proxy` | yes |
+| 4 | the proxy is `unavailable`, or the page could not read its status | `unavailable` | no |
+| 5 | anything else (`disabled`, `expired`, `budget_refused`, or nothing read) | `deterministic` | no |
+
+No label contains the word "real". The tests check every combination of inputs, and check the hub's
+page sources for "real LLM" and "real model". The page calls `currentMode()` for every label and for
+the session's mode. The runtime's own badge ("real LLM", `runtime/ui.js`) is outside Lantern's code and
+is not changed (see `docs/RECON.md`, section 13 for the other runtime findings).
+
+## 14. Origins and deployment config
+
+Each environment has one file: `config/environments/local.json` (localhost and 127.0.0.1) and
+`config/environments/production.json` (the four Vercel domains). `tools/gen-config.mjs` writes, from one
+file:
+
+- the hub's manifest: `llm_router.base_url` and `allowed_peers` (the three desk origins);
+- the hub's partner URLs, in `lantern_hub.hocon` and `lantern_hub.network.json`;
+- `sites/hub/hub-config.json` (the desks the page calls);
+- `config/registry.json` (each desk's origin);
+- `vercel.json` in each site: the CORS header for each public JSON file, the build command, and the
+  hub's rewrite for `/api/llm/*`.
+
+`npm run config:check` fails when a committed file differs from the local file. The production build
+(Vercel, `LANTERN_ENV=production`) writes the production values, and refuses to run while a production
+origin is empty or not https. `tools/test/gen-config.test.mjs` checks that production output has no local
+address. CORS on the desks' API routes stays in code (`Access-Control-Allow-Origin: *` on the public
+reads), so no catch-all header rule duplicates it.
+
+## 15. Storage for the DEMO records
+
+Shelter holds and ground reports are stored in Upstash Redis (REST) with an expiry on every record: a
+hold for 2 hours, a report for 6 hours. Without `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
+the store runs in memory, and each answer says `storage: "memory-fallback"`. A store that cannot be read
+is reported as "not shown", never as "none". The records stay DEMO data.

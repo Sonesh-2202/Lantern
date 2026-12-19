@@ -3,8 +3,8 @@
 A desk is a static agent site with one small serverless API. Lantern's hub finds it through
 `config/registry.json`, so adding a desk needs no code change to the hub.
 
-Use `sites/shelter-desk` as the template. It is the smallest complete example with data, reads,
-writes and a registry entry.
+Use `sites/desk-template` as the template. It is a complete community desk for one demo organisation, built
+from `sites/shelter-desk`: data, reads, writes, a poster and tests. Read its `README.md` first.
 
 **Check your data in the browser:** open `tools/validator/index.html` (serve the lantern folder over
 http first, for example `python -m http.server 8080` in the lantern folder, then open
@@ -12,10 +12,10 @@ http first, for example `python -m http.server 8080` in the lantern folder, then
 shown as a sentence that names the record and the field. Nothing you paste leaves the page. The
 command-line checks in steps 2 and 4 give the same answers.
 
-**Make a poster with a QR code:** list your organisation in `config/orgs.json` (see the `note` in that
-file), then run `npm run poster`. The poster is written to `dist/posters/<id>.html` and prints from any
-browser. The code points at the desk's address in `config/registry.json`. Set `deskUrl` to the deployed
-https address before you print real posters.
+**Make a poster with a QR code:** list your organisation in `sites/desk-template/config/orgs.json` (see the
+`note` in that file), then run `npm run poster`. The poster is written to `dist/posters/<id>.html` and prints
+from any browser. The code points at the desk's address: the registry origin, or `deskUrl` when the desk is not
+in the registry. Set `deskUrl` to the deployed https address before you print real posters.
 
 ## 1. Copy the template (1 minute)
 
@@ -94,10 +94,11 @@ npm run gate
 The gate runs the desk's tests, the privacy check (`tools/check-desk-privacy.mjs`, which confirms
 your desk accepts no inbound `sly_data`), `check_partner` and the official `check_site`.
 
-## 5. Deploy (later)
+## 5. Deploy
 
-Deployment is Phase 7 (`docs/DEPLOY.md`). Until then, the origin in the registry is a local
-address.
+Deploy the desk as its own Vercel project, as `docs/DEPLOY.md` describes. A desk the hub calls needs its
+origin in `config/environments/production.json` and an entry in `config/registry.json`. The registry origin
+is written from that file, so do not type a production address there.
 
 ## Rules that stay the same for every desk
 

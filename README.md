@@ -23,7 +23,7 @@ You need Node.js 22 or newer, Google Chrome (for the browser checks), and the ch
    ```
 
 2. Start the three desks and the hub. Each command runs in its own terminal and stays running.
-   The ports match `config/registry.json` and the hub's network file, so keep them.
+   The ports come from `config/environments/local.json`. Change them there, then run `npm run config:gen -- --env local`.
 
    ```powershell
    npm run serve -- sites/hazard-desk --port 8790
@@ -44,8 +44,11 @@ You need Node.js 22 or newer, Google Chrome (for the browser checks), and the ch
    npm test
    ```
 
-The hub shows the demo model's state at the top of the page. Without a key the state is
-`unavailable`, and the plan is built by rules, with no model call. That is the normal local state.
+The hub shows its model mode at the top of the page. It is one of: demo model on, your own key, rules
+only (the demo model is off, out of credit or out of budget), model unreachable, or a scripted test
+router. One function, `describeMode` in `packages/core/src/mode.js`, makes that label from the real
+state. Without a key and with the demo model off, the state is rules only, with no model call. That is the
+normal local state.
 
 ### To use the demo model
 
@@ -118,10 +121,13 @@ file, and the gate runs those tests.
 - `packages/core/`: the domain logic (pure JavaScript, no I/O). Copied into each site by `tools/vendor.mjs`.
 - `sites/hub/`: the hub: network, page, consent card, actions and the demo model proxy.
 - `sites/hazard-desk/`, `sites/shelter-desk/`, `sites/care-desk/`: the desks.
-- `config/`: the registry of desks, and the regions and official feeds.
+- `config/`: the registry of desks, the regions and official feeds, and `config/environments/` (one file per environment: every desk and hub origin).
 - `tests/`: the leak tests, the hub's transcripts, the Chrome checks and the model smoke test.
 - `tools/`: the gate, the local server (`serve-local.mjs`), the vendoring tool, the secret scan,
-  the poster generator and the browser validator for community desk files.
+  the config generator (`gen-config.mjs`), the post-deploy check (`post-deploy-check.mjs`) and the
+  browser validator for community desk files.
+- `sites/desk-template/`: a complete community desk for one demo organisation, with its poster tool
+  (`tools/make-poster.mjs`) and org config. Not in the registry, so the hub does not call it.
 - `docs/`: the architecture, the decisions, the submission list, the landing page contract, and the
   Otari log.
 
@@ -131,9 +137,11 @@ them, and the gate fails if a copy differs from its source.
 ## Limits, stated plainly
 
 - The demo proxy is a single Otari account. When its credit is gone, the page runs in deterministic mode.
-- The hub's desk-call budget is per page session. A reload starts a new count.
-- The desks and hub run on `localhost` and `127.0.0.1` until they are deployed. The hub's network file
-  names those addresses, and changes when the desks move.
+- The hub's budget (4 desk calls, 24 agent calls and 90 s) is per visitor message. Each new message
+  starts a new count, as the browser runtime does. A reload or a new household starts a new session.
+- The local run uses `localhost` for the desks and `127.0.0.1` for the hub, from
+  `config/environments/local.json`. Production origins come from `config/environments/production.json`, which
+  is filled in once the four Vercel projects exist (`docs/DEPLOY.md`).
 - Records marked DEMO DATA are fictional. Practice runs use DRILL data. Neither is a real warning.
 - Non-English plan text (de, es, ta, hi) is flagged unreviewed until a native speaker checks it.
 
@@ -148,11 +156,29 @@ them, and the gate fails if a copy differs from its source.
 | `npm run otari:dry-run` | Builds the hub's model context and checks it, with no call |
 | `npm run otari:smoke` | One real model call through Otari (needs `OTARI_API_KEY`) |
 | `npm run secrets` | Scans the working tree and git history for secrets |
-| `npm run poster` | Printable posters for each organisation in `config/orgs.json` |
+| `npm run poster` | Printable posters for each organisation in `sites/desk-template/config/orgs.json` |
+| `npm run config:gen -- --env <local or production>` | Writes every desk and hub origin, and the values that depend on them, from the environment file |
+| `npm run config:check` | Fails if a generated file no longer matches the local environment file |
+| `node tools/post-deploy-check.mjs` | Checks the live production sites: manifests, network files, CORS, desk reads, the hub, drill links, and the official checks |
 | `npm run demo:dates` | Refreshes the DEMO record dates before a judging run |
 | `npm run vendor` | Copies the shared code and the runtime into each site |
+
+## Licence and credits
+
+Lantern's own code and text are MIT licensed (see `LICENSE`, copyright Sonesh SK).
+
+The browser runtime in each `runtime/` folder is vendored, unchanged, from the challenge
+repository `agentic-web`. It is licensed under the Apache License 2.0. Each copy keeps its
+`runtime/LICENSE.txt`. The vendored code has no NOTICE file, and none is added here.
+
+Other third-party code:
+
+- `jsqr` (Apache License 2.0) and `typescript` (Apache License 2.0), development only.
+- `qrcode` (MIT) and `ajv` (MIT), used by the tools and tests.
+- OpenStreetMap data (ODbL): see the attribution rules in `docs/ARCHITECTURE.md`, section 8.
 
 ## Publishing
 
 `PUBLISHING.md` explains how a community desk is built from the template and how the validator checks its
-files. Deployment steps are not written yet (Phase 7, `docs/DEPLOY.md`).
+files. Deployment is in `docs/DEPLOY.md`: four Vercel projects, one per site, and the checks to run after.
+

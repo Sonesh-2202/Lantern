@@ -25,3 +25,14 @@ Known issues from the challenge repo, kept for the record:
 - Base URL must end in `/api/v1`; `/v1` returns 404, which browsers report as a CORS
   error.
 - EU keys (`otk_v1_eu_`) work only at `eu.api.otari.ai`; the wrong gateway answers 421.
+
+## Runtime findings (not Otari problems)
+
+These came up while building the hub. They are problems in the challenge runtime, not in Otari. They
+are listed here as the gate review asked. Full notes: `docs/RECON.md`, section 13. A draft issue for the
+challenge repository: `docs/ISSUE-DRAFT-challenge-runtime.md`.
+
+| Date | Context | What happened | Workaround | Suggested improvement | Reproduced? |
+|---|---|---|---|---|---|
+| 18 Dec 2026 | Runtime, `byok.js` | The saved BYOK key is mirrored to a cookie on localhost. Cookies are per host name, so every localhost port receives the key. | The hub on `127.0.0.1`, the desks on `localhost` (`config/environments/local.json`). | Keep the key in localStorage, or mirror only for the setup's own host. | No. Read from the source. |
+| 18 Dec 2026 | Runtime, `ui.js` line 978 | The consent card shows only the first 140 characters of the request it will send. | The hub draws its own card with the whole sentence. | Show the whole request, or a "show more" control. | No. Read from the source. |

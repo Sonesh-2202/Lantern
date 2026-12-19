@@ -389,3 +389,41 @@ Answered on 2026-12-18; see `docs/DECISIONS.md`. Kept here for the record.
    `compose_plan`, `save_plan` and `record_consent_receipt` (stay in this browser,
    undoable); `irreversible` for `export_plan_pack` (household data leaves the vault into
    a file). OK?
+
+## 13. Findings from the gate review (18 Dec 2026)
+
+These two findings come from reading the vendored runtime (`runtime/`, a copy of
+`agentic-web/skills/agentify-website/runtime`, checked identical). Neither has its own reproduction
+test yet. A draft issue for the challenge repository is in `docs/ISSUE-DRAFT-challenge-runtime.md`.
+
+### 13.1 The key cookie is sent to every localhost port
+
+- **Where.** `runtime/byok.js`, lines 3 to 6 and 109 to 112. On the loopback hosts `localhost`,
+  `127.0.0.1` and `::1`, the runtime mirrors the saved BYOK profiles, including the key, to the
+  cookie `nsweb_byok_profiles_v1`, for 180 days. The runtime's own comment says not to enable
+  mirroring for non-local hosts, because "cookies are sent to the serving host on every request".
+- **Why it matters.** A cookie is scoped to a host name, not to a port. Every `localhost` port gets
+  it. A key saved on the hub page at `localhost:8794` would reach the three desks at
+  `localhost:8790`, `8792` and `8793`, and any bridge frame they serve.
+- **Lantern's workaround.** The hub runs at `127.0.0.1` and the desks at `localhost`
+  (`config/environments/local.json`). A cookie for one host name is not sent to the other.
+  Deployed, every site is on its own `*.vercel.app` host, and the runtime mirrors nothing on
+  non-loopback hosts, so this does not arise there.
+- **Limit.** The workaround depends on the two host names staying different. It was not measured
+  in a browser on its own.
+- **Suggested fix for the runtime.** Store the key in `localStorage` only, or mirror to a cookie only
+  when the host is the one the visitor set up. A warning in the settings panel would also help.
+
+### 13.2 The consent card cuts the request at 140 characters
+
+- **Where.** `runtime/ui.js`, line 978: `info.requestText.slice(0, 140)`. The card shows the first
+  140 characters of the text that will be sent. A longer request is cut without a sign.
+- **Why it matters.** The visitor approves a sentence they cannot read in full. The request the
+  partner receives is the whole sentence, so what the card shows and what is sent can differ.
+- **Lantern's workaround.** Lantern replaces `engine.onConsent` with its own gate
+  (`packages/core/src/consent.js`), so the runtime's card is not shown in the hub. The hub's card
+  (`sites/hub/hub-card.js`) shows the whole sentence, the desk, what it receives, and what stays on
+  the device. The hub's partner rules still tell the model to keep requests short. Other Lantern
+  sites that use the runtime's default card have this problem.
+- **Suggested fix for the runtime.** Show the whole text, wrapped, or a "show more" control. Do not
+  cut it silently.
