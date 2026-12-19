@@ -56,7 +56,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
   // The poster the check renders. Make it first, so the check always has a current file.
-  const made = spawnSync(process.execPath, [path.join(ROOT, "tools", "make-poster.mjs")], { encoding: "utf8" });
+  const made = spawnSync(process.execPath, [path.join(ROOT, "sites", "desk-template", "tools", "make-poster.mjs")], { encoding: "utf8" });
   check(made.status === 0, "the poster is generated from config/orgs.json", made.stdout + made.stderr);
 
   const { ChromeLauncher } = await import(pathToFileURL(path.join(CHROME_DIR, "chrome_launcher.mjs")).href);
@@ -143,7 +143,7 @@ async function main() {
     const posterText = await evaluate("document.body.innerText");
     check(/DEMO DATA: Riverside Residents Association/.test(posterText), "the poster names the organisation");
     check(/Muster points/.test(posterText) && /Key contacts/.test(posterText), "the poster lists muster points and key contacts");
-    check(/http:\/\/localhost:8792\//.test(posterText), "the poster prints the URL its QR code points to");
+    check(/https:\/\/riverside-desk\.example\.org\//.test(posterText), "the poster prints the URL its QR code points to (the org's deskUrl)");
     const posterShot = await screenshot("poster.png");
     console.log(`      screenshot: ${posterShot}`);
   } catch (error) {

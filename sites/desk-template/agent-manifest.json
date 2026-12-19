@@ -1,0 +1,59 @@
+{
+  "brand": "Riverside Desk (DEMO template)",
+  "networks": [
+    {
+      "name": "desk_template",
+      "front_man": "desk_matcher",
+      "hocon": "./desk_template.network.json",
+      "description": "Shelters near an area, matched to the needs you name. Community and demo records, and live OpenStreetMap places marked unverified.",
+      "tags": ["agentified-website", "lantern"],
+      "sample_queries": ["Which shelter has a wheelchair-accessible place for two near gcpuv?"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This desk calls no partner. Hubs call its public reads; they cannot make holds or reports."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "desk_template",
+    "front_man": "desk_matcher",
+    "available": false,
+    "reason": "This is a static bundle with serverless functions; a public MCP facade needs an application host."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "desk_template",
+        "front_man": "desk_matcher",
+        "aliases": ["desk_template", "desk_matcher"],
+        "url": "desk_template"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "theme": {
+    "primary": "#1f5d3a"
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["find_shelters", "get_shelter", "request_shelter_hold", "report_field_update"]
+  }
+}

@@ -1,0 +1,176 @@
+{
+    "version":  1,
+    "note":  "DEMO DATA. The demo organisation\u0027s fictional shelters in Chennai, for the desk template. Replace these with the organisation\u0027s own verified records before any real use. Every record is fictional.",
+    "areas":  [
+                  {
+                      "id":  "chennai",
+                      "name":  "Chennai, Tamil Nadu, India",
+                      "bbox":  [
+                                   12.9,
+                                   80.1,
+                                   13.25,
+                                   80.4
+                               ]
+                  }
+              ],
+    "shelters":  [
+                     {
+                         "id":  "demo-chennai-community-hall-adyar",
+                         "name":  "DEMO DATA: Demo Community Hall Adyar",
+                         "location":  {
+                                          "lat":  13.09,
+                                          "lon":  80.275
+                                      },
+                         "address":  "DEMO DATA: not a real address",
+                         "status":  "open",
+                         "capacity":  {
+                                          "total":  300,
+                                          "available":  120
+                                      },
+                         "accessibility":  {
+                                               "wheelchair":  true
+                                           },
+                         "power":  {
+                                       "mains":  true,
+                                       "generator":  true
+                                   },
+                         "medicalBay":  true,
+                         "refrigeration":  true,
+                         "pets":  {
+                                      "allowed":  false
+                                  },
+                         "languages":  [
+                                           "ta",
+                                           "en"
+                                       ],
+                         "contact":  {
+                                         "phone":  null,
+                                         "url":  null
+                                     },
+                         "lastUpdated":  "2026-12-18T05:00:00Z",
+                         "publisher":  {
+                                           "name":  "Riverside Residents Association (DEMO DATA)",
+                                           "url":  null
+                                       },
+                         "source":  "demo"
+                     },
+                     {
+                         "id":  "demo-chennai-govt-school-ground",
+                         "name":  "DEMO DATA: Demo Govt School Ground",
+                         "location":  {
+                                          "lat":  13.075,
+                                          "lon":  80.265
+                                      },
+                         "address":  "DEMO DATA: not a real address",
+                         "status":  "open",
+                         "capacity":  {
+                                          "total":  120,
+                                          "available":  40
+                                      },
+                         "accessibility":  {
+                                               "wheelchair":  null
+                                           },
+                         "power":  {
+                                       "mains":  true,
+                                       "generator":  false
+                                   },
+                         "medicalBay":  false,
+                         "refrigeration":  null,
+                         "pets":  {
+                                      "allowed":  null
+                                  },
+                         "languages":  [
+                                           "ta"
+                                       ],
+                         "contact":  {
+                                         "phone":  null,
+                                         "url":  null
+                                     },
+                         "lastUpdated":  "2026-12-18T05:00:00Z",
+                         "publisher":  {
+                                           "name":  "Riverside Residents Association (DEMO DATA)",
+                                           "url":  null
+                                       },
+                         "source":  "demo"
+                     },
+                     {
+                         "id":  "demo-chennai-mandapam-hall",
+                         "name":  "DEMO DATA: Demo Mandapam Hall",
+                         "location":  {
+                                          "lat":  13.08,
+                                          "lon":  80.28
+                                      },
+                         "address":  "DEMO DATA: not a real address",
+                         "status":  "open",
+                         "capacity":  {
+                                          "total":  50,
+                                          "available":  15
+                                      },
+                         "accessibility":  {
+                                               "wheelchair":  false
+                                           },
+                         "power":  {
+                                       "mains":  false,
+                                       "generator":  false
+                                   },
+                         "medicalBay":  false,
+                         "refrigeration":  false,
+                         "pets":  {
+                                      "allowed":  false
+                                  },
+                         "languages":  [
+                                           "ta"
+                                       ],
+                         "contact":  {
+                                         "phone":  null,
+                                         "url":  null
+                                     },
+                         "lastUpdated":  "2026-12-18T05:00:00Z",
+                         "publisher":  {
+                                           "name":  "Riverside Residents Association (DEMO DATA)",
+                                           "url":  null
+                                       },
+                         "source":  "demo"
+                     },
+                     {
+                         "id":  "demo-chennai-stadium-annex",
+                         "name":  "DEMO DATA: Demo Stadium Annex",
+                         "location":  {
+                                          "lat":  13.095,
+                                          "lon":  80.26
+                                      },
+                         "address":  "DEMO DATA: not a real address",
+                         "status":  "closed",
+                         "capacity":  {
+                                          "total":  200,
+                                          "available":  null
+                                      },
+                         "accessibility":  {
+                                               "wheelchair":  null
+                                           },
+                         "power":  {
+                                       "mains":  null,
+                                       "generator":  null
+                                   },
+                         "medicalBay":  null,
+                         "refrigeration":  null,
+                         "pets":  {
+                                      "allowed":  null
+                                  },
+                         "languages":  [
+                                           "ta",
+                                           "en"
+                                       ],
+                         "contact":  {
+                                         "phone":  null,
+                                         "url":  null
+                                     },
+                         "lastUpdated":  "2026-12-18T05:00:00Z",
+                         "publisher":  {
+                                           "name":  "Riverside Residents Association (DEMO DATA)",
+                                           "url":  null
+                                       },
+                         "source":  "demo"
+                     }
+                 ]
+}

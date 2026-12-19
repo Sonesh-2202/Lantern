@@ -31,12 +31,13 @@ if (!check(data)) {
 }
 
 const registry = JSON.parse(readFileSync(path.join(ROOT, "config", "registry.json"), "utf8"));
-const entry = registry.desks.find((d) => d.network === "shelter_desk");
-if (!entry) problems.push("config/registry.json has no shelter_desk entry");
+const deskFolder = path.relative(ROOT, desk).split(path.sep).join("/");
+const entry = registry.desks.find((d) => d.folder === deskFolder);
+if (!entry) console.log(`note: ${deskFolder} is not in config/registry.json, so its areas are not compared with the registry (a template desk).`);
 else {
   const want = JSON.stringify(entry.regions.map((r) => [r.id, r.bbox]));
   const have = JSON.stringify((data.areas || []).map((a) => [a.id, a.bbox]));
-  if (want !== have) problems.push("areas differ from the shelter_desk regions in config/registry.json");
+  if (want !== have) problems.push(`areas differ from the ${entry.network} regions in config/registry.json`);
 }
 
 const ids = new Set();

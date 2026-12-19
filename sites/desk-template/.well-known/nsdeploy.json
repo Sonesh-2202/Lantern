@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "desk_template",
+      "front_man": "desk_matcher",
+      "aliases": [
+        "desk_template",
+        "desk_matcher"
+      ],
+      "url": "desk_template"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

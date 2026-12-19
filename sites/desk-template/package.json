@@ -1,0 +1,11 @@
+{
+  "name": "lantern-desk-template",
+  "private": true,
+  "type": "module",
+  "description": "Lantern shelter desk: a static agent site with one serverless shelter feed and two DEMO writes.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}
+

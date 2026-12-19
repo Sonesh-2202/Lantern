@@ -4,7 +4,7 @@
 // The QR code is made by the `qrcode` package (MIT, one well-known dependency, SVG output),
 // and the tests decode every generated code with `jsqr` to confirm it scans back to its URL.
 import QRCode from "qrcode";
-import { escapeHtml } from "../../packages/core/src/index.js";
+import { escapeHtml } from "../../lib/index.js";
 
 export const POSTER_NOTE = "Lantern supports official warnings. It does not replace them. In danger, call your local emergency number.";
 const DEMO = "DEMO DATA";
@@ -50,7 +50,9 @@ export function validateOrgs(config, registry) {
     if (typeof o.name !== "string" || !o.name.trim() || o.name.length > 120) errors.push(`${at}: name is required, up to 120 characters`);
     else if (labelled && !o.name.startsWith(DEMO_PREFIX)) errors.push(`${at}: a DEMO organisation's name must start with "${DEMO_PREFIX}"`);
     const desk = registry.desks.find((d) => d.id === o.deskId);
-    if (!desk) errors.push(`${at}: deskId "${o.deskId}" is not an entry in config/registry.json`);
+    // A desk that is not in the registry (a template, or a desk not yet listed) needs its own deskUrl.
+    const hasOwnUrl = typeof o.deskUrl === "string" && o.deskUrl !== "";
+    if (!desk && !hasOwnUrl) errors.push(`${at}: deskId "${o.deskId}" is not an entry in config/registry.json, and no deskUrl is set`);
     let url = null;
     if (o.deskUrl !== null && o.deskUrl !== undefined) {
       try {

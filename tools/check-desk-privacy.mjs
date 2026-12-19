@@ -16,9 +16,13 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const registry = JSON.parse(readFileSync(path.join(ROOT, "config", "registry.json"), "utf8"));
 const OWNED = { hazard: "hazard_facts", shelter: "shelter_facts", care: "care_facts" };
+// The desk template is a copy of the shelter desk for community use. It is not a live desk, so it is
+// not in the registry (its origin is set by its own deploy), but its network is checked the same way.
+const TEMPLATE_DESKS = [{ id: "desk-template", role: "shelter", folder: "sites/desk-template", network: "desk_template" }];
 const problems = [];
+const desks = [...registry.desks, ...TEMPLATE_DESKS];
 
-for (const desk of registry.desks) {
+for (const desk of desks) {
   const file = path.join(ROOT, desk.folder, `${desk.network}.network.json`);
   if (!existsSync(file)) {
     problems.push(`${desk.id}: ${path.relative(ROOT, file)} is not built`);
@@ -52,4 +56,4 @@ if (problems.length) {
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
-console.log(`OK: ${registry.desks.length} desks accept no inbound sly_data`);
+console.log(`OK: ${desks.length} desks accept no inbound sly_data (${registry.desks.length} registered, ${TEMPLATE_DESKS.length} template)`);

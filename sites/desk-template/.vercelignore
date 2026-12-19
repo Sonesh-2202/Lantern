@@ -1,0 +1,5 @@
+# Not published with the desk. The org file holds contact details, and the tools and tests are not part of the site.
+config/
+tools/
+test/
+dist/

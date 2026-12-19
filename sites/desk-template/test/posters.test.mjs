@@ -5,11 +5,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
-import { posterHtml, validateOrgs, qrSvg } from "../lib/posters.mjs";
+import { posterHtml, validateOrgs, qrSvg } from "../tools/lib/posters.mjs";
 
-const ROOT = new URL("../../", import.meta.url);
+const ROOT = new URL("../", import.meta.url);
+const REPO = new URL("../../../", import.meta.url);
 const config = JSON.parse(readFileSync(new URL("config/orgs.json", ROOT), "utf8"));
-const registry = JSON.parse(readFileSync(new URL("config/registry.json", ROOT), "utf8"));
+const registry = JSON.parse(readFileSync(new URL("config/registry.json", REPO), "utf8"));
 
 /** @param {any} org */
 const demoOrg = (org = {}) => ({
@@ -46,13 +47,13 @@ function decodeQr(text) {
   return found ? found.data : null;
 }
 
-test("posters: the demo organisation checks out and resolves its desk URL from the registry", () => {
+test("posters: the demo organisation checks out and its poster points at the desk template's own URL", () => {
   const r = validateOrgs(config, registry);
   assert.equal(r.ok, true, r.ok ? "" : r.errors.join("; "));
   if (!r.ok) return;
   const org = r.orgs.find((o) => o.id === "demo-riverside-residents");
   assert.ok(org, "the demo org is in config/orgs.json");
-  assert.equal(org.url, "http://localhost:8792/", "the URL comes from the shelter desk's registry origin");
+  assert.equal(org.url, "https://riverside-desk.example.org/", "the URL is the org's deskUrl, because the template is not in the registry");
   assert.equal(org.label, "DEMO DATA");
 });
 

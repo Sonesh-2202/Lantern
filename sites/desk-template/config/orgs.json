@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "note": "DEMO DATA. The organisations that get a printable poster. Every name, place, phone number and link here is fictional, for the poster demo. Before real use, replace them with the organisation's own verified details and set deskUrl to the desk's deployed https address (see PUBLISHING.md and docs/DEPLOY.md). deskId names an entry in config/registry.json. deskUrl null means the desk's registry origin.",
+  "note": "DEMO DATA. The organisations that get a printable poster. Every name, place, phone number and link here is fictional, for the poster demo. This file is published with the desk if you deploy this folder: put no real contact here unless you intend to publish it, and add the file to .vercelignore (see docs/DEPLOY.md). deskId names an entry in config/registry.json; deskUrl overrides the desk address, and is required when the desk is not in the registry. Set deskUrl to the desk's deployed https address before real use.",
   "orgs": [
     {
       "id": "demo-riverside-residents",
       "label": "DEMO DATA",
       "name": "DEMO DATA: Riverside Residents Association",
-      "deskId": "shelter-desk",
-      "deskUrl": null,
+      "deskId": "desk-template",
+      "deskUrl": "https://riverside-desk.example.org",
       "musterPoints": [
         { "name": "DEMO DATA: Riverside School playground", "address": "DEMO DATA: fictional address, Chennai" },
         { "name": "DEMO DATA: Temple Hall car park", "address": "DEMO DATA: fictional address, Chennai" }
