@@ -11,7 +11,7 @@ import {
   bboxContains, freshness, geohashDecode, isGeohash, matchShelters, normaliseOverpass,
   overpassQuery, toShelterFacts, validateShelter,
 } from "../lib/index.js";
-import { holdCount, reportsFor } from "../server/store.js";
+import { defaultStore, heldPlaces, STORAGE_MEMORY } from "../server/store.js";
 
 // The primary Overpass server is tried first; its public mirror is the second. The primary timed out from the build machine in the Phase 3 live check.
 const OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
@@ -48,18 +48,19 @@ export function loadData(json = readFileSync(new URL("../data/shelters.json", im
 }
 
 /**
- * Apply the DEMO store to one curated shelter: holds reduce the free places; a full or closed
- * report changes the status. Other reports become flags on the match.
+ * Apply the DEMO records of one shelter: holds reduce the free places; a full or closed report
+ * changes the status. Other reports become flags on the match.
  * @param {any} shelter
  * @param {number} now
+ * @param {import("../server/store.js").DemoRecord | undefined} [record]  The live holds and reports.
  * @returns {{shelter: any, notes: string[]}}
  */
-export function applyStore(shelter, now) {
+export function applyStore(shelter, now, record) {
   const s = structuredClone(shelter);
   const notes = [];
-  const held = holdCount(s.id, now);
+  const held = heldPlaces(record, now);
   if (s.capacity.available !== null && held > 0) s.capacity.available = Math.max(0, s.capacity.available - held);
-  for (const r of reportsFor(s.id, now)) {
+  for (const r of (record ? record.reports : []).filter((x) => x.expiresAt > now)) {
     if (r.reportType === "shelter_full") {
       s.status = "full";
       if (s.capacity.available !== null) s.capacity.available = 0;
@@ -70,6 +71,33 @@ export function applyStore(shelter, now) {
     }
   }
   return { shelter: s, notes };
+}
+
+/**
+ * The DEMO records for some shelters. A store that cannot be read gives no records and a problem
+ * sentence, so a hold that could not be read is never shown as "none".
+ * @param {ReturnType<typeof defaultStore>} store
+ * @param {string[]} ids
+ * @param {number} now
+ * @returns {Promise<{records: Map<string, import("../server/store.js").DemoRecord>, problem: string | null}>}
+ */
+async function readDemoSafely(store, ids, now) {
+  try {
+    return { records: await store.readDemo(ids, now), problem: null };
+  } catch (error) {
+    return {
+      records: new Map(),
+      problem: `The DEMO store could not be read (${/** @type {Error} */ (error).message}), so holds and ground reports are not shown.`,
+    };
+  }
+}
+
+/**
+ * Say, in the desk's own words, where the DEMO records live when they are not shared storage.
+ * @param {ReturnType<typeof defaultStore>} store
+ */
+function storageNote(store) {
+  return store.kind === STORAGE_MEMORY ? " DEMO holds and reports are kept in this server's memory only." : "";
 }
 
 /**
@@ -137,7 +165,7 @@ export function constraintsFrom(q, origin, originUncertaintyKm) {
  * :param input: {cell, q (the request's parameters), now, fetchImpl, data}.
  * :return: The HTTP answer, with shelter_facts as the body on success.
  */
-export async function buildFind({ cell, q, now = Date.now(), fetchImpl = fetch, data }) {
+export async function buildFind({ cell, q, now = Date.now(), fetchImpl = fetch, data, store = defaultStore() }) {
   if (!isGeohash(cell) || cell.length < 4 || cell.length > 6) {
     return { status: 400, body: { ok: false, reason: "cell must be a geohash of 4 to 6 characters" }, headers: CACHE_NONE };
   }
@@ -150,13 +178,17 @@ export async function buildFind({ cell, q, now = Date.now(), fetchImpl = fetch, 
   let shelters;
   let coverage;
   if (area) {
+    const read = await readDemoSafely(store, data.shelters.map((s) => s.id), now);
     shelters = data.shelters.map((s) => {
-      const applied = applyStore(s, now);
+      const applied = applyStore(s, now, read.records.get(s.id));
       notes.set(s.id, applied.notes);
       return applied.shelter;
     });
     const demo = shelters.some((s) => s.source === "demo");
-    coverage = { status: demo ? "demo" : "curated", note: `${area.name}: this desk's own records${demo ? " (DEMO DATA)" : ""}.` };
+    coverage = {
+      status: demo ? "demo" : "curated",
+      note: `${area.name}: this desk's own records${demo ? " (DEMO DATA)" : ""}.${read.problem ? ` ${read.problem}` : ""}${storageNote(store)}`,
+    };
   } else {
     try {
       const json = await overpass(fetchImpl, overpassQuery({ center: origin, radiusKm: constraints.maxDistanceKm, kinds: ["shelter"] }));
@@ -173,7 +205,7 @@ export async function buildFind({ cell, q, now = Date.now(), fetchImpl = fetch, 
     if (extra && extra.length) m.flags = [...m.flags, ...extra];
   }
   const facts = toShelterFacts({ fetchedAt: now, coverage, matches });
-  return { status: 200, body: facts, headers: CACHE_OK };
+  return { status: 200, body: facts, headers: { ...CACHE_OK, "X-Lantern-Demo-Store": store.kind } };
 }
 
 /**
@@ -182,7 +214,7 @@ export async function buildFind({ cell, q, now = Date.now(), fetchImpl = fetch, 
  * :param input: {id, now, data}.
  * :return: The HTTP answer.
  */
-export function buildGet({ id, now = Date.now(), data }) {
+export async function buildGet({ id, now = Date.now(), data, store = defaultStore() }) {
   const raw = data.shelters.find((s) => s.id === id);
   if (!raw) {
     return {
@@ -191,7 +223,10 @@ export function buildGet({ id, now = Date.now(), data }) {
       headers: CACHE_NONE,
     };
   }
-  const { shelter, notes } = applyStore(raw, now);
+  const read = await readDemoSafely(store, [raw.id], now);
+  const { shelter, notes } = applyStore(raw, now, read.records.get(raw.id));
+  if (read.problem) notes.push(read.problem);
+  if (store.kind === STORAGE_MEMORY) notes.push("DEMO holds and reports are kept in this server's memory only.");
   const flags = shelter.status === "closed" ? ["Closed"] : [];
   const match = {
     shelter,
@@ -216,7 +251,7 @@ export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     answer = { status: 405, body: { ok: false, reason: "GET only" }, headers: { Allow: "GET, HEAD" } };
   } else if (url.searchParams.get("op") === "get") {
-    answer = buildGet({ id: url.searchParams.get("id") || "", data });
+    answer = await buildGet({ id: url.searchParams.get("id") || "", data });
   } else if (url.searchParams.get("op") === "find") {
     /** @type {Record<string, string | undefined>} */
     const q = Object.fromEntries(url.searchParams.entries());
