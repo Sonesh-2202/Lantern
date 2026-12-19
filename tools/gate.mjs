@@ -6,7 +6,8 @@
 // Steps:
 //   1. type check packages/core (tsc --checkJs)
 //   2. core tests, desk and hub tests, and tools tests (node:test)
-//   3. config/regions.json, registry, shelter and care data, desk privacy, vendored copies
+//   3. config/regions.json, registry, shelter and care data, desk privacy, vendored copies, and
+//      every file the origin config generates (tools/gen-config.mjs --check)
 //   4. browser runtime checks (headless Chrome): hazard_facts across the bridge, the validator page
 //   5. leak tests: the node transcript, and the Chrome run with the live desks and a malicious desk
 //   6. live sites: every site is served by tools/serve-local.mjs on its fixed port, so the desks
@@ -33,7 +34,10 @@ const SKILL = join(AGENTIC, "skills", "agentify-website", "scripts");
 const results = [];
 
 /** The fixed ports the desks and the hub are served on. They match config/registry.json and the hub's network. */
-const SITE_PORTS = Object.freeze({ "hazard-desk": 8790, "shelter-desk": 8792, "care-desk": 8793, hub: 8794 });
+const LOCAL = JSON.parse(readFileSync(join(ROOT, "config", "environments", "local.json"), "utf8"));
+/** The local origin of each site, from config/environments/local.json. */
+const LOCAL_ORIGIN = Object.freeze({ "hazard-desk": LOCAL.desks.hazard.origin, "shelter-desk": LOCAL.desks.shelter.origin, "care-desk": LOCAL.desks.care.origin, hub: LOCAL.hub.origin });
+const SITE_PORTS = Object.freeze(Object.fromEntries(Object.entries(LOCAL_ORIGIN).map(([name, origin]) => [name, Number(new URL(origin).port)])));
 
 /**
  * Run one command and record its result.
@@ -95,6 +99,7 @@ await run("shelter data: schema, core rules, areas, DEMO label", process.execPat
 await run("care data: schema, core rules, areas, DEMO label", process.execPath, [join(ROOT, "tools", "validate-care.mjs")]);
 await run("zero inbound sly_data for every desk (tools/check-desk-privacy.mjs)", process.execPath, [join(ROOT, "tools", "check-desk-privacy.mjs")]);
 await run("vendored copies match their source (tools/vendor.mjs --check)", process.execPath, [join(ROOT, "tools", "vendor.mjs"), "--check", "--agentic-web", AGENTIC]);
+await run("config: every generated file matches config/environments/local.json (tools/gen-config.mjs --env local --check)", process.execPath, [join(ROOT, "tools", "gen-config.mjs"), "--env", "local", "--check"]);
 await run("config/regions.json", process.execPath, ["--input-type=module", "-e",
   "import { validateRegions } from './packages/core/src/index.js'; import { readFileSync } from 'node:fs';" +
   "const p = validateRegions(JSON.parse(readFileSync('config/regions.json', 'utf8')));" +
@@ -145,8 +150,8 @@ if (!args.includes("--skip-sites")) {
           await run(`${site.name}: check_partner on its network (${site.base}/${site.network})`, process.execPath, [join(SKILL, "check_partner.mjs"), `${site.base}/${site.network}`]);
           if (site.name === "hub") {
             // The desks as the hub sees them: from the hub's origin, on the live desks.
-            for (const desk of live.filter((s) => s.name !== "hub")) {
-              await run(`hub calls ${desk.name}: check_partner from the hub's origin`, process.execPath, [join(SKILL, "check_partner.mjs"), `http://localhost:${desk.port}/${desk.network}`, "--origin", `http://127.0.0.1:${site.port}`]);
+            for (const desk of live.filter((s) => ["hazard-desk", "shelter-desk", "care-desk"].includes(s.name))) {
+              await run(`hub calls ${desk.name}: check_partner from the hub's origin`, process.execPath, [join(SKILL, "check_partner.mjs"), `${LOCAL_ORIGIN[desk.name]}/${desk.network}`, "--origin", LOCAL_ORIGIN.hub]);
             }
           }
           await run(`${site.name}: conformance/check_site (official)`, process.execPath, [join(AGENTIC, "conformance", "check_site.mjs"), `${site.base}/`, "--local-site", "--scripted-only"], { cwd: AGENTIC });

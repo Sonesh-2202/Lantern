@@ -1,0 +1,28 @@
+{
+  "environment": "local",
+  "note": "Local development, from npm run serve. The hub is on 127.0.0.1 and the desks on localhost. A cookie is sent to one host name only, so the runtime's key cookie (set on localhost) never reaches the desks from the hub (docs/DECISIONS.md, the cookie-mirror finding). Written by tools/gen-config.mjs: edit this file, then run npm run config:gen -- --env local.",
+  "hub": {
+    "origin": "http://127.0.0.1:8794",
+    "label": "Lantern Hub"
+  },
+  "desks": {
+    "hazard": {
+      "origin": "http://localhost:8790",
+      "network": "hazard_desk",
+      "label": "Lantern Hazard Desk"
+    },
+    "shelter": {
+      "origin": "http://localhost:8792",
+      "network": "shelter_desk",
+      "label": "Lantern Shelter Desk"
+    },
+    "care": {
+      "origin": "http://localhost:8793",
+      "network": "care_desk",
+      "label": "Lantern Care Desk"
+    }
+  },
+  "cors": {
+    "publicRead": "*"
+  }
+}

@@ -5,8 +5,8 @@
 // Build and check from the repository root:
 //   node ../agentic-web/skills/agentify-website/scripts/build_network.mjs sites/hub/lantern_hub.hocon --manifest sites/hub/agent-manifest.json --runtime sites/hub/runtime
 //
-// The partner URLs are the desks' local addresses (config/registry.json). They change only when
-// the desks are deployed (Phase 7).
+// The partner URLs are written by tools/gen-config.mjs from config/environments/<env>.json. Do not
+// type a desk address here: edit the environment file, then run npm run config:gen.
 {
     "metadata": {
         "description": "Lantern hub. Builds a household's plan from official alerts, shelters and care, asking each desk after you agree.",

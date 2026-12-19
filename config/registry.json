@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "The desks the hub may call. The hub reads this file at run time, so a new desk needs an entry here and no code change. Origins are where each desk is served; they are local addresses until the desks are deployed (Phase 7). A desk with global true covers any point; region bounding boxes are [south, west, north, east] and name the curated areas with real or demo records. Run node tools/validate-registry.mjs after any change.",
+  "note": "The desks the hub may call. The hub reads this file at run time, so a new desk needs an entry here and no code change. Each desk origin is written by tools/gen-config.mjs from config/environments/<env>.json, so do not type origins here; edit the environment file and run npm run config:gen. A desk with global true covers any point; region bounding boxes are [south, west, north, east] and name the curated areas with real or demo records. Run node tools/validate-registry.mjs after any change.",
   "desks": [
     {
       "id": "hazard-desk",
