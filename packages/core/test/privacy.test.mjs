@@ -21,7 +21,7 @@ test("household: valid profile normalises and summarises without private details
   assert.equal(s.refrigeratedMedication, 1);
   assert.deepEqual(s.pets, { dog: 1 });
   assert.equal(s.vehicle, false);
-  assert.deepEqual(s.languages, ["en", "ta"]);
+  assert.equal("languages" in s, false, "the summary holds no person languages");
   assert.doesNotMatch(JSON.stringify(s), /CANARY|98400|mei@/);
 });
 
@@ -39,10 +39,22 @@ test("household: diagnoses and unknown fields are refused with clear errors", ()
   assert.equal(byPath["$.ssn"], "Unknown field.");
 });
 
+test("household: person languages are no longer a profile field, so a profile that sends them is refused", () => {
+  const h = richHousehold();
+  /** @type {any} */ (h.people[0]).languages = ["ta", "en"];
+  const v = validateHousehold(h);
+  assert.equal(v.ok, false);
+  if (v.ok) return;
+  assert.equal(v.errors.find((e) => e.path === "$.people[0].languages")?.message, "Unknown field.");
+  const ok = validateHousehold(richHousehold());
+  assert.equal(ok.ok, true, "a profile without person languages is valid");
+  if (ok.ok) assert.equal("languages" in ok.household.people[0], false);
+});
+
 test("household: type and range errors", () => {
   const cases = [
     [{ people: [] }, "$.people"],
-    [{ people: [{ id: "a", ageBand: "toddler", mobility: "full", needsMainsPowerForMedicalDevice: false, languages: ["en"] }] }, "$.people[0].ageBand"],
+    [{ people: [{ id: "a", ageBand: "toddler", mobility: "full", needsMainsPowerForMedicalDevice: false }] }, "$.people[0].ageBand"],
     [{ location: { precise: { lat: 200, lon: 0 } } }, "$.location.precise"],
     [{ location: { geohash: "ab" } }, "$.location.geohash"],
     [{ checkin: { contactIds: ["nobody"] } }, "$.checkin.contactIds"],
@@ -78,7 +90,6 @@ function intentFor(cap, r) {
 /** @param {() => number} r */
 function randomHousehold(r) {
   const pick = (/** @type {readonly any[]} */ xs) => xs[Math.floor(r() * xs.length)];
-  const langs = ["en", "ta", "de", "es", "hi", "fr", "pt-BR"];
   const n = 1 + Math.floor(r() * 6);
   const lat = r() * 170 - 85;
   const lon = r() * 358 - 179;
@@ -86,7 +97,7 @@ function randomHousehold(r) {
     version: 1,
     people: Array.from({ length: n }, (_, i) => ({
       id: `p${i}`, label: `CANARY_LABEL_${i}_${Math.floor(r() * 1e6)}`, ageBand: pick(AGE_BANDS), mobility: pick(MOBILITY_LEVELS),
-      needsMainsPowerForMedicalDevice: r() < 0.3, needsRefrigeratedMedication: r() < 0.2, languages: [pick(langs), pick(langs)],
+      needsMainsPowerForMedicalDevice: r() < 0.3, needsRefrigeratedMedication: r() < 0.2,
     })),
     pets: r() < 0.5 ? [{ kind: pick(PET_KINDS), count: 1 + Math.floor(r() * 3) }] : [],
     vehicle: r() < 0.33 ? null : { available: r() < 0.5 },
@@ -153,10 +164,10 @@ test("disclosure: exact sentences for the showcase household", () => {
   const sh = planDisclosure(h, { capability: "shelter_match" }, DESKS.shelter);
   assert.equal(sh.ok && sh.sentence, `Find open shelters near geohash area ${cell} for 3 people; needs: wheelchair access, power for a medical device, a fridge for medicine, 1 dog.`);
   if (sh.ok) {
-    // The shelter desk's find endpoint takes no language or vehicle field, so neither is sent.
-    assert.equal(sh.fields.some((f) => f.name === "languages" || f.name === "vehicle"), false);
-    assert.equal(/languages|vehicle/.test(sh.sentence), false, sh.sentence);
-    assert.ok(sh.redactions.some((r) => r.field === "languages") && sh.redactions.some((r) => r.field === "vehicle"));
+    // The shelter desk's find endpoint takes no vehicle field, so it is not sent.
+    assert.equal(sh.fields.some((f) => f.name === "vehicle"), false);
+    assert.equal(/vehicle/.test(sh.sentence), false, sh.sentence);
+    assert.ok(sh.redactions.some((r) => r.field === "vehicle"));
   }
   const care = planDisclosure(h, { capability: "care_find" }, DESKS.care);
   assert.equal(care.ok && care.sentence, `Find hospital, pharmacy and power backup near geohash area ${cell}; needs: power for a medical device.`);
@@ -166,7 +177,8 @@ test("disclosure: exact sentences for the showcase household", () => {
   assert.equal(rep.ok && rep.sentence, `Field report: blocked road in geohash area ${geohashEncode(13.08271, 80.27073, 6)}.`);
   if (hz.ok) {
     const withheld = hz.redactions.map((x) => x.field);
-    for (const f of ["person_labels", "contacts", "address_label", "precise_location", "age_bands", "mobility", "medical_power", "pets", "languages", "party_size"]) assert.ok(withheld.includes(f), `hazard_check should list ${f} as withheld`);
+    for (const f of ["person_labels", "contacts", "address_label", "precise_location", "age_bands", "mobility", "medical_power", "pets", "party_size"]) assert.ok(withheld.includes(f), `hazard_check should list ${f} as withheld`);
+    assert.equal(withheld.includes("languages"), false, "the profile has no person languages to withhold");
     assert.match(hz.redactions.find((x) => x.field === "precise_location")?.reason || "", /geohash-5/);
   }
 });

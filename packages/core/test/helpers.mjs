@@ -18,9 +18,9 @@ export function richHousehold(overrides = {}) {
   return {
     version: 1,
     people: [
-      { id: "p1", label: "CANARY_LABEL_Grandma", ageBand: "older_adult", mobility: "wheelchair", needsMainsPowerForMedicalDevice: true, needsRefrigeratedMedication: true, languages: ["ta", "en"] },
-      { id: "p2", label: "CANARY_LABEL_Priya", ageBand: "adult", mobility: "full", needsMainsPowerForMedicalDevice: false, languages: ["ta", "en"] },
-      { id: "p3", ageBand: "infant", mobility: "full", needsMainsPowerForMedicalDevice: false, languages: ["ta"] },
+      { id: "p1", label: "CANARY_LABEL_Grandma", ageBand: "older_adult", mobility: "wheelchair", needsMainsPowerForMedicalDevice: true, needsRefrigeratedMedication: true },
+      { id: "p2", label: "CANARY_LABEL_Priya", ageBand: "adult", mobility: "full", needsMainsPowerForMedicalDevice: false },
+      { id: "p3", ageBand: "infant", mobility: "full", needsMainsPowerForMedicalDevice: false },
     ],
     pets: [{ kind: "dog", count: 1 }],
     vehicle: { available: false },
@@ -39,7 +39,7 @@ export function richHousehold(overrides = {}) {
 export function simpleHousehold(overrides = {}) {
   return {
     version: 1,
-    people: [{ id: "a", ageBand: "adult", mobility: "full", needsMainsPowerForMedicalDevice: false, languages: ["en"] }],
+    people: [{ id: "a", ageBand: "adult", mobility: "full", needsMainsPowerForMedicalDevice: false }],
     location: { precise: { ...HOUSTON } },
     vehicle: { available: true, seats: 4 },
     preferredLanguage: "en",

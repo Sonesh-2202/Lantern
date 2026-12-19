@@ -36,8 +36,8 @@ const REPORT_LABELS = {
 export const POLICY = Object.freeze({
   hazard_check: { destination: "hazard", options: [], shares: ["area_cell"] },
   sensor_read: { destination: "sensor", options: [], shares: ["area_cell"] },
-  // languages and vehicle are not shared: the shelter desk's find endpoint takes neither, so
-  // neither changes its result (checked in packages/core/test/privacy.test.mjs).
+  // vehicle is not shared: the shelter desk's find endpoint takes no vehicle field, so it does not
+  // change the result (checked in packages/core/test/privacy.test.mjs).
   shelter_match: {
     destination: "shelter", options: [],
     shares: ["area_cell", "party_size", "access_need", "medical_power", "refrigerated_medication", "pets"],
@@ -316,7 +316,6 @@ function redactionsFor(household, summary, fields, preciseGranted) {
   if (summary.refrigeratedMedication && !shared.has("refrigerated_medication")) out.push({ field: "refrigerated_medication", reason: "not needed for this request" });
   if (summary.petCount && !shared.has("pets")) out.push({ field: "pets", reason: "not needed for this request" });
   if (summary.vehicle !== null && !shared.has("vehicle")) out.push({ field: "vehicle", reason: "not needed for this request" });
-  if (!shared.has("languages")) out.push({ field: "languages", reason: "not needed for this request" });
   if (!shared.has("party_size")) out.push({ field: "party_size", reason: "not needed for this request" });
   return out;
 }

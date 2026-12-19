@@ -128,6 +128,52 @@ test("budget: the 90 s time limit stops the next desk call", async () => {
   assert.ok(desks.filter((d) => d.decision === "not_called").every((d) => /90 s time budget/.test(d.reason)));
 });
 
+test("budget: each visitor message starts with a fresh budget; a message after a full first plan can still re-check", async () => {
+  const { s, calls } = session({});
+  await s.firstPlan(FLOOD_POWER);
+  assert.equal(s.snapshot().budget.deskCallsUsed, 3, "the first message used three desk calls");
+  s.beginTurn();
+  const fresh = s.snapshot().budget;
+  assert.equal(fresh.turn, 2);
+  assert.equal(fresh.scope, "visitor message");
+  assert.equal(fresh.deskCallsUsed, 0, "the second message starts at zero desk calls");
+  assert.equal(fresh.agentCallsUsed, 0);
+  assert.equal(fresh.stoppedBy, null);
+  const rec = await s.recheck();
+  assert.equal(rec.ran, true, "the re-check runs in the second message");
+  assert.equal(calls.length, 4);
+  assert.equal(calls[3].desk, "hazard");
+  assert.equal(s.snapshot().budget.deskCallsUsed, 1);
+  assert.deepEqual([...new Set(s.snapshot().desks.map((d) => d.turn))].sort(), [1, 2], "each row says which message it belongs to");
+  assert.equal(s.snapshot().plan.destination.id, "riverside-school", "the plan is rebuilt with the facts it already had");
+});
+
+test("budget: the 90 s clock restarts with each visitor message", async () => {
+  const clock = { t: NOW };
+  const { s, calls } = session({ clock, transportOptions: { clock, advanceMs: 95_000 } });
+  await s.firstPlan(FLOOD);
+  assert.equal(calls.length, 1, "the first message's call used 95 s");
+  s.beginTurn();
+  const rec = await s.recheck();
+  assert.equal(rec.ran, true, "the second message has its own 90 s");
+  assert.equal(calls.length, 2);
+});
+
+test("budget: the first-plan limit of three applies again in a new message, and the re-check is still reserved", async () => {
+  const { s, calls } = session({});
+  await s.firstPlan(FLOOD_POWER);
+  s.beginTurn();
+  await s.firstPlan(FLOOD_POWER);
+  assert.equal(calls.length, 6, "the second message makes its own full first plan");
+  assert.equal(s.snapshot().budget.deskCallsUsed, 3);
+  const rec = await s.recheck();
+  assert.equal(rec.ran, true, "the fourth call of the second message is the re-check");
+  assert.equal(calls.length, 7);
+  const again = await s.recheck();
+  assert.equal(again.ran, false);
+  assert.match(again.reason, /all 4 desk calls of this turn are used/);
+});
+
 test("vault: desks receive only fields the policy allows, and nothing of the household leaves in a request or sentence", async () => {
   const { s, calls } = session({});
   await s.firstPlan(FLOOD);

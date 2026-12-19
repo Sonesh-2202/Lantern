@@ -42,7 +42,6 @@ test("model flow: each desk gets one exact sentence, and only that sentence is a
   const cell = geohashEncode(13.08271, 80.27073, 5);
   assert.equal(byDesk.hazard.sentence, `Active official alerts, flood outlook and recent earthquakes for geohash area ${cell}.`);
   assert.equal(byDesk.hazard.link, DESKS.hazard.link, "the link comes from the desk's registry entry");
-  assert.equal(byDesk.shelter.withheld.includes("languages"), true, "languages are withheld from the shelter desk");
   assert.equal(JSON.stringify(out.requests).includes("CANARY"), false);
   // The model sends the sentence exactly: allowed, asked once, then single-use.
   assert.equal(await s.gate.onConsent({ kind: "network", peerLabel: "Hazard desk", peerOrigin: "localhost:8790", requestText: byDesk.hazard.sentence }), "allow");
@@ -78,7 +77,7 @@ test("budget: the first plan may make 3 desk calls; the 4th is kept for the rese
   assert.equal(await s.gate.onConsent({ kind: "network", peerLabel: "hazard", peerOrigin: "localhost:8790", requestText: more }), "allow");
   const again = s.actions.get_disclosure_view().requests.find((r) => r.desk === "care").sentence;
   assert.equal(await s.gate.onConsent({ kind: "network", peerLabel: "care", peerOrigin: "localhost:8793", requestText: again }), "decline");
-  assert.match(s.gate.receipts().at(-1).reason, /all 4 desk calls of this session are used/);
+  assert.match(s.gate.receipts().at(-1).reason, /all 4 desk calls of this turn are used/);
   assert.equal(asked.length, 4, "a declined call never shows a card");
 });
 
@@ -103,4 +102,20 @@ test("plan: a shelter or care desk that gave no usable answer is named in the pl
   assert.ok(!codes.includes("care_not_checked"), "care was answered, so it is not named as missing");
   const full = s.composeFromFacts({ situation: SITUATION, slyFacts: { hazard_facts: hazardFacts().facts, shelter_facts: shelterFacts().facts, care_facts: careFacts().facts } });
   assert.equal(full.plan.warnings.some((w) => /not_checked/.test(w.code)), false, "no desk missing, no such warning");
+});
+
+test("model flow: a new visitor message gets its own partner-call count, so the gate allows calls again", async () => {
+  const { s, asked } = session();
+  const first = Object.fromEntries(s.actions.get_disclosure_view().requests.map((r) => [r.desk, r.sentence]));
+  const peers = [["localhost:8790", "hazard"], ["localhost:8792", "shelter"], ["localhost:8793", "care"]];
+  for (const [peerOrigin, desk] of peers) {
+    assert.equal(await s.gate.onConsent({ kind: "network", peerLabel: desk, peerOrigin, requestText: first[desk] }), "allow", desk);
+  }
+  s.composeFromFacts({ situation: SITUATION, slyFacts: {} });
+  assert.equal(await s.gate.onConsent({ kind: "network", peerLabel: "hazard", peerOrigin: "localhost:8790", requestText: first.hazard }), "decline", "the sentence is single-use");
+  s.beginTurn();
+  const second = Object.fromEntries(s.actions.get_disclosure_view().requests.map((r) => [r.desk, r.sentence]));
+  assert.equal(await s.gate.onConsent({ kind: "network", peerLabel: "hazard", peerOrigin: "localhost:8790", requestText: second.hazard }), "allow", "a new message can ask the hazard desk again");
+  assert.equal(asked.length, 4, "three cards in the first message and one in the second");
+  assert.equal(s.gate.receipts().filter((r) => r.decision === "allowed").length, 4);
 });

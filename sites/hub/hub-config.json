@@ -10,8 +10,8 @@
   "sampleHousehold": {
     "version": 1,
     "people": [
-      { "id": "a1", "ageBand": "adult", "mobility": "full", "needsMainsPowerForMedicalDevice": false, "languages": ["en"] },
-      { "id": "a2", "ageBand": "older_adult", "mobility": "limited", "needsMainsPowerForMedicalDevice": true, "languages": ["en", "ta"] }
+      { "id": "a1", "ageBand": "adult", "mobility": "full", "needsMainsPowerForMedicalDevice": false },
+      { "id": "a2", "ageBand": "older_adult", "mobility": "limited", "needsMainsPowerForMedicalDevice": true }
     ],
     "pets": [],
     "vehicle": { "available": false },

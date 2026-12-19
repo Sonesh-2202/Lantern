@@ -128,7 +128,11 @@ export function createSession(options) {
     limit: () => partnerLimit(),
   });
   const confirm = options.confirm || (async () => false);
-  const startedAt = now();
+  // The budget is per visitor message (a "turn"), as in the browser runtime: each message gets its
+  // own desk calls, agent calls and 90 s. beginTurn() starts the next one.
+  let turn = 1;
+  let startedAt = now();
+  let turnGateStart = 0; // index into the gate's receipts where this turn's partner calls begin
   const ledger = { deskCalls: 0, agentCalls: 0 };
   /** @type {{hazard: any, shelter: any, care: any}} */
   const facts = { hazard: null, shelter: null, care: null };
@@ -162,7 +166,7 @@ export function createSession(options) {
     const type = /** @type {"hazard" | "shelter" | "care"} */ (call.destinationType);
     const desk = desks[type];
     /** @type {any} */
-    const row = { desk: type, capability: call.capability, decision: null, sentence: null, fields: [], reason: null, injectionFlags: 0 };
+    const row = { turn, desk: type, capability: call.capability, decision: null, sentence: null, fields: [], reason: null, injectionFlags: 0 };
     rows.push(row);
     if (!desk) { row.decision = "not_available"; row.reason = `no ${type} desk is connected`; return null; }
     const stop = limit();
@@ -210,13 +214,32 @@ export function createSession(options) {
    * @returns {string | null}
    */
   function partnerLimit() {
-    const allowed = gate.receipts().filter((r) => r.decision === "allowed").length;
+    const allowed = gate.receipts().slice(turnGateStart).filter((r) => r.decision === "allowed").length;
     const beforePlan = phase !== "composed" && phase !== "recheck";
     if (beforePlan && allowed >= budget.firstPlanDeskCalls) {
       return `the first plan uses at most ${budget.firstPlanDeskCalls} desk calls; the last one is kept for the mid-crisis re-check`;
     }
-    if (allowed >= budget.deskCalls) return `all ${budget.deskCalls} desk calls of this session are used`;
+    if (allowed >= budget.deskCalls) return `all ${budget.deskCalls} desk calls of this turn are used`;
     return null;
+  }
+
+  /**
+   * Start the next visitor message. Its desk calls, agent calls and time budget start again, as
+   * they do for each message in the browser runtime. The facts and the plan from earlier messages
+   * stay in place, so a re-check in this message adds to them. Sentences from the last message
+   * that were never sent are dropped.
+   * @returns {{turn: number}}
+   */
+  function beginTurn() {
+    turn += 1;
+    ledger.deskCalls = 0;
+    ledger.agentCalls = 0;
+    startedAt = now();
+    turnGateStart = gate.receipts().length;
+    gate.clear();
+    recheckResult = null;
+    phase = "turn_started";
+    return { turn };
   }
 
   /**
@@ -268,10 +291,10 @@ export function createSession(options) {
       if (got.ok) {
         facts[type] = got.facts;
         accepted.push(type);
-        rows.push({ desk: type, capability: INTENT[type].capability, decision: "received", sentence: null, fields: [], reason: null, injectionFlags: got.injectionFlags.length });
+        rows.push({ turn, desk: type, capability: INTENT[type].capability, decision: "received", sentence: null, fields: [], reason: null, injectionFlags: got.injectionFlags.length });
       } else {
         refused.push({ desk: type, reason: got.problems[0] });
-        rows.push({ desk: type, capability: INTENT[type].capability, decision: "refused", sentence: null, fields: [], reason: got.problems[0], injectionFlags: 0 });
+        rows.push({ turn, desk: type, capability: INTENT[type].capability, decision: "refused", sentence: null, fields: [], reason: got.problems[0], injectionFlags: 0 });
       }
     }
     return { accepted, refused };
@@ -324,7 +347,7 @@ export function createSession(options) {
       if (got) facts[/** @type {"hazard" | "shelter" | "care"} */ (call.destinationType)] = got;
     }
     for (const call of [...sensorCalls, ...chosen.deferred]) {
-      rows.push({ desk: call.destinationType, capability: call.capability, decision: "deferred", sentence: null, fields: [], reason: call.destinationType === "sensor" ? "fetched on the mid-crisis re-check and in watch refreshes; no sensor desk is connected yet" : `held back: the first plan uses at most ${budget.firstPlanDeskCalls} desk calls`, injectionFlags: 0 });
+      rows.push({ turn, desk: call.destinationType, capability: call.capability, decision: "deferred", sentence: null, fields: [], reason: call.destinationType === "sensor" ? "fetched on the mid-crisis re-check and in watch refreshes; no sensor desk is connected yet" : `held back: the first plan uses at most ${budget.firstPlanDeskCalls} desk calls`, injectionFlags: 0 });
     }
     const text = rebuild(opts.modelText);
     return { ok: true, text, plan };
@@ -371,6 +394,8 @@ export function createSession(options) {
       drill: drill ? { label: "DRILL", scenario: drill } : null,
       triage: triage ? { types: triage.types, urgency: triage.urgency, lifeThreat: triage.lifeThreat, capabilities: triage.capabilities } : null,
       budget: {
+        scope: "visitor message",
+        turn,
         seconds: budget.seconds,
         elapsedMs: now() - startedAt,
         deskCallsUsed: ledger.deskCalls,
@@ -427,5 +452,5 @@ export function createSession(options) {
     },
   };
 
-  return { ok: true, mode, vault, gate, firstPlan, recheck, prepareRequests, composeFromFacts, modelContext, snapshot, actions };
+  return { ok: true, mode, vault, gate, beginTurn, firstPlan, recheck, prepareRequests, composeFromFacts, modelContext, snapshot, actions };
 }

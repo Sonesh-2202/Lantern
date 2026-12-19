@@ -6,7 +6,7 @@
 //        - without it (deterministic): the page calls each desk's public read directly;
 //   4. starts a drill on request: index.html?drill=flood&start=1 runs the drill once loaded.
 
-import { createSession, drillSituation, DRILL_SCENARIOS } from "./lib/index.js";
+import { createSession, describeMode, drillSituation, DRILL_SCENARIOS } from "./lib/index.js";
 import { approvals, session, setSession } from "./hub-session.js";
 import { askVisitor } from "./hub-card.js";
 
@@ -68,18 +68,16 @@ async function directTransport({ desk, request }) {
  * Create the hub session for the current household, mode and drill, and wire the runtime to it.
  */
 function makeSession() {
-  const engineKey = state.engine ? state.engine.byokKey : "";
-  const hasKey = !!engineKey && engineKey !== "demo";
-  const live = state.llm.state === "live";
+  const shown = currentMode();
   const next = createSession({
     household: state.household,
     desks: state.config.desks,
     transport: directTransport,
     ask: (view) => askVisitor(view),
     confirm: (ask) => approvals.runtime === true || window.confirm(ask.summary),
-    requestedMode: hasKey ? "byok" : live ? "demo_proxy" : "deterministic",
-    hasKey,
-    proxyLive: live,
+    requestedMode: shown.mode === "byok" || shown.mode === "demo_proxy" ? shown.mode : "deterministic",
+    hasKey: shown.mode === "byok",
+    proxyLive: shown.mode === "demo_proxy",
     region: state.config.region,
     drill: state.drill,
   });
@@ -91,16 +89,32 @@ function makeSession() {
   return next;
 }
 
-/** Show the state flag the front end must show. */
+/**
+ * The mode the page shows, read from the real state: the visitor's key and the runtime's router
+ * (from the running engine), and the demo proxy's state (from the last status read). Every label
+ * about the model on this page comes from this one function, and core's describeMode does the rest.
+ * A test harness that uses a scripted router sets window.LANTERN_ROUTER_SCRIPTED before the page loads.
+ * @returns {ReturnType<typeof describeMode>}
+ */
+function currentMode() {
+  const engine = state.engine;
+  const key = engine ? String(engine.byokKey || "") : "";
+  return describeMode({
+    hasKey: key !== "" && key !== "demo",
+    proxyState: state.llm ? state.llm.state : null,
+    proxyReason: state.llm ? state.llm.reason : null,
+    scripted: (!!engine && engine.mockLLM === true) || window.LANTERN_ROUTER_SCRIPTED === true,
+  });
+}
+
+/** Show the mode the visitor is in. */
 function renderStatus() {
   const el = $("#hub-status");
   if (!el || !state.llm) return;
-  const live = state.llm.state === "live";
-  el.textContent = live
-    ? "Mode: demo model (Otari, through the Lantern proxy)."
-    : `Mode: deterministic. ${state.llm.reason} The plan is built by rules, with no model call.`;
+  const shown = currentMode();
+  el.textContent = `Model mode: ${shown.label}`;
   el.dataset.state = state.llm.state;
-  el.dataset.mode = live ? "demo_proxy" : "deterministic";
+  el.dataset.mode = shown.mode;
 }
 
 /** @param {string} text */
@@ -122,6 +136,8 @@ function renderError(text) {
 async function planDeterministic(situation) {
   renderError("");
   try {
+    // Each press of "Make the plan" is one visitor message, with its own budget.
+    session().beginTurn();
     const out = await session().firstPlan(situation);
     renderPlan(out.text);
   } catch (error) {
@@ -149,6 +165,20 @@ async function refreshStatus() {
 }
 
 /**
+ * Start a new budget for each visitor message the runtime runs. The runtime gives each message its
+ * own limits (90 s, 24 agent calls, one call per partner), so the hub's counts start again too.
+ * @param {any} engine
+ */
+function wrapRuntimeTurns(engine) {
+  const runTurn = engine.runTurn.bind(engine);
+  engine.runTurn = (/** @type {string} */ text, /** @type {any} */ options) => {
+    session().beginTurn();
+    renderStatus(); // a key the visitor set since the last message changes the label now
+    return runTurn(text, options);
+  };
+}
+
+/**
  * Boot the runtime, read the state, and make the first session.
  */
 async function start() {
@@ -166,6 +196,7 @@ async function start() {
       sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href,
     });
     state.engine = booted.engine;
+    wrapRuntimeTurns(state.engine);
   } catch (error) {
     // The page keeps working without the runtime, in deterministic mode.
     console.error("The assistant could not start", error);
@@ -224,6 +255,8 @@ window.lanternHub = {
   modelContext: () => session().modelContext(),
   status: () => state.llm,
   mode: () => session().mode,
+  /** The label the page shows, and the state it was derived from. */
+  label: () => currentMode(),
   /** @param {any} household */
   setHousehold: (household) => { state.household = household; makeSession(); },
   /** Deterministic mode: the page builds the plan itself, one consent card per desk call. */

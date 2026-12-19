@@ -77,6 +77,13 @@ test("docs: ARCHITECTURE.md states the turn budget the code uses", () => {
   assert.match(text, /three modes|three operating modes/i);
 });
 
+test("docs: every page that states the budget says it is per visitor message, not per page session", () => {
+  const rootDoc = (/** @type {string} */ name) => readFileSync(new URL(`../../../${name}`, import.meta.url), "utf8");
+  for (const [name, text] of [["ARCHITECTURE.md", docs("ARCHITECTURE.md")], ["SUBMISSION.md", docs("SUBMISSION.md")], ["README.md", rootDoc("README.md")]]) {
+    assert.doesNotMatch(text, /per page session/, `${name} still says per page session`);
+    assert.match(text, /per visitor message/, `${name} says per visitor message`);
+  }
+});
 test("docs: the freeze is recorded in DECISIONS.md, and later ideas are in AFTER-JAN-11.md", () => {
   assert.match(docs("DECISIONS.md"), /FEATURE FREEZE/);
   assert.match(docs("AFTER-JAN-11.md"), /needs native-speaker review/);

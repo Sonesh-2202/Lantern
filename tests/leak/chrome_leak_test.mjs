@@ -451,7 +451,7 @@ async function main() {
     for (const e of run.timeline.slice(-25)) line(`    ${String(e.ms).padStart(6)} ms  ${e.what}${e.detail ? `: ${String(e.detail).slice(0, 100)}` : ""}`);
 
     step("10. Deterministic mode (the demo model is off): the page calls the desks itself, through the same gate");
-    // A new session: the desk-call budget is per page session, so a second plan needs a fresh one.
+    // A new household makes a new session. Each plan press is a new visitor message with its own budget.
     await run.evaluate(`window.lanternHub.setHousehold(${JSON.stringify(household)})`);
     const beforeDeterministic = run.evidence().requests.length;
     const deterministicCards = [];

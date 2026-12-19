@@ -17,7 +17,7 @@ const DIAGNOSIS_LIKE = /diagnos|condition|disease|illness|medicat|prescri|allerg
 
 const KEYS = {
   household: ["version", "people", "pets", "vehicle", "location", "contacts", "checkin", "preferredLanguage"],
-  person: ["id", "label", "ageBand", "mobility", "needsMainsPowerForMedicalDevice", "needsRefrigeratedMedication", "languages"],
+  person: ["id", "label", "ageBand", "mobility", "needsMainsPowerForMedicalDevice", "needsRefrigeratedMedication"],
   pet: ["kind", "count"],
   vehicle: ["available", "seats"],
   location: ["precise", "geohash", "label"],
@@ -34,7 +34,6 @@ const KEYS = {
  * @property {"full"|"limited"|"wheelchair"|"bedbound"} mobility
  * @property {boolean} needsMainsPowerForMedicalDevice
  * @property {boolean} [needsRefrigeratedMedication]
- * @property {string[]} languages
  *
  * @typedef {object} Household
  * @property {1} version
@@ -112,10 +111,6 @@ export function validateHousehold(input) {
       if (!MOBILITY_LEVELS.includes(/** @type {string} */ (p.mobility))) errors.push({ path: `${path}.mobility`, message: `One of ${MOBILITY_LEVELS.join(", ")}.` });
       if (typeof p.needsMainsPowerForMedicalDevice !== "boolean") errors.push({ path: `${path}.needsMainsPowerForMedicalDevice`, message: "true or false." });
       if (p.needsRefrigeratedMedication !== undefined && typeof p.needsRefrigeratedMedication !== "boolean") errors.push({ path: `${path}.needsRefrigeratedMedication`, message: "true or false." });
-      const langs = Array.isArray(p.languages) ? p.languages : [];
-      if (!Array.isArray(p.languages) || langs.length < 1 || langs.length > 5 || !langs.every((l) => typeof l === "string" && LANGUAGE_RE.test(l))) {
-        errors.push({ path: `${path}.languages`, message: "1 to 5 language codes such as en, ta or pt-BR." });
-      }
       people.push(/** @type {Person} */ ({
         id: p.id,
         ...(p.label !== undefined ? { label: p.label } : {}),
@@ -123,7 +118,6 @@ export function validateHousehold(input) {
         mobility: p.mobility,
         needsMainsPowerForMedicalDevice: p.needsMainsPowerForMedicalDevice,
         needsRefrigeratedMedication: p.needsRefrigeratedMedication === true,
-        languages: [...new Set(langs)],
       }));
     });
   }
@@ -234,7 +228,6 @@ export function validateHousehold(input) {
  * @property {number} petCount
  * @property {boolean | null} vehicle  null = not stated
  * @property {number | null} seats
- * @property {string[]} languages
  * @property {string} preferredLanguage
  */
 
@@ -253,14 +246,12 @@ export function functionalSummary(household) {
   let worst = "full";
   let powerDependent = 0;
   let refrigerated = 0;
-  const languages = new Set();
   for (const p of household.people) {
     ageBands[p.ageBand]++;
     mobility[p.mobility]++;
     if (MOBILITY_RANK[p.mobility] > MOBILITY_RANK[worst]) worst = p.mobility;
     if (p.needsMainsPowerForMedicalDevice) powerDependent++;
     if (p.needsRefrigeratedMedication) refrigerated++;
-    for (const l of p.languages) languages.add(l.split("-")[0]);
   }
   /** @type {Record<string, number>} */
   const pets = {};
@@ -277,7 +268,6 @@ export function functionalSummary(household) {
     petCount,
     vehicle: household.vehicle ? household.vehicle.available : null,
     seats: household.vehicle?.seats ?? null,
-    languages: [...languages].sort(),
     preferredLanguage: household.preferredLanguage,
   };
 }
