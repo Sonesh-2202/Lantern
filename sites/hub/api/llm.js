@@ -198,7 +198,10 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
     res.end(JSON.stringify(body));
   };
-  const path = new URL(req.url || "/", "https://hub.invalid").pathname;
+  const url = new URL(req.url || "/", "https://hub.invalid");
+  // The Vercel rewrite in vercel.json sends /api/llm/<route> here as /api/llm?route=<route>.
+  const route = url.searchParams.get("route");
+  const path = route !== null ? `/api/llm/${route}` : url.pathname;
   const env = /** @type {Record<string, string | undefined>} */ (process.env);
   if (path.endsWith("/status")) {
     if (req.method !== "GET") return send(405, { ok: false, reason: "GET only" });

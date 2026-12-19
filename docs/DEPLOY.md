@@ -1,118 +1,171 @@
-# Deploy
+# Deploy: four Vercel projects
 
-Status: Phase 0 contains only the checked platform limits. The per-site deployment steps
-are written in Phase 7.
+Lantern deploys as four static sites with small serverless APIs: the hub and three desks. Each
+site is its own Vercel project, built from one folder of this repository. No front-end build runs.
+The only build step is `tools/gen-config.mjs`, which writes each site's origins from
+`config/environments/production.json`.
 
-## Vercel limits (checked 2026-12-18)
-
-All values come from Vercel's own docs on that date. Re-check them before relying on
-them, since the pages change often.
-
-### Plan restriction
-
-- **Hobby is for personal or non-commercial use only** (Vercel Terms of Service,
-  section 4, "Hobby Plan", updated 2026-10-19). The hackathon demo fits Hobby.
-  Selling the Resilience Desk template, or running desks for paying organisations,
-  needs Pro or another host.
-  Source: https://vercel.com/legal/terms
-- Hobby teams **cannot connect a project to a Git repository owned by a Git
-  organisation**. Keep the repo under a personal account, or use a Pro team.
-  Source: https://vercel.com/docs/limits
-
-### Cron jobs
-
-| | Jobs per project | Minimum interval | Precision |
-|---|---|---|---|
-| Hobby | 100 | **once per day** (more frequent expressions fail at deploy) | ±59 min |
-| Pro | 100 | once per minute | per minute |
-
-Cron Jobs are now called a legacy feature, to be migrated to "Schedules".
-Consequence for Lantern: on Hobby, the CAP normaliser cannot poll feeds every few
-minutes. It fetches on demand and relies on CDN caching (below). A daily cron is fine for
-refreshing the WMO register snapshot.
-Source: https://vercel.com/docs/cron-jobs/usage-and-pricing (updated 2026-11-05)
-
-### Functions (Fluid compute, default for new projects)
-
-| | Hobby | Pro |
+| Project (suggested name) | Root Directory | Serves |
 |---|---|---|
-| Max duration | 300 s default and max | 300 s default, 800 s max (1800 s beta) |
-| Memory / CPU | 2 GB / 1 vCPU | up to 4 GB / 2 vCPU |
-| Request body | 4.5 MB | 4.5 MB (20 MiB beta) |
-| Response body | 4.5 MB, except streamed responses | same |
-| File descriptors | 1,024 shared across concurrent executions | same |
-| Default region | `iad1` (single region) | multiple regions possible |
-| Runtime logs kept | 1 hour | 1 day |
+| `lantern-hub` | `sites/hub` | the hub page, `/api/llm/*` (the demo model proxy) |
+| `lantern-hazard-desk` | `sites/hazard-desk` | the hazard desk, `/api/alerts` |
+| `lantern-shelter-desk` | `sites/shelter-desk` | the shelter desk, `/api/shelters`, `/api/shelter-actions` |
+| `lantern-care-desk` | `sites/care-desk` | the care desk, `/api/care` |
 
-Node.js versions available: 26.x (default), 24.x, 22.x. Pin with `engines.node` in
-`package.json`.
-Sources: https://vercel.com/docs/functions/limitations (updated 2026-12-11),
-https://vercel.com/docs/functions/runtimes/node-js/node-js-versions,
-https://vercel.com/docs/limits
+Do not change the Root Directory after the first deploy. Each folder's `vercel.json` already has
+the build command, the output directory and the header and rewrite rules.
 
-### Hobby monthly allotments
+## Before you start
 
-| Resource | Hobby included |
+- The repository is on GitHub (see the commands in the hand-off message). The Vercel projects import
+  from it.
+- You have a Vercel account. Vercel's Hobby plan is for non-commercial use. Check its terms before
+  you use it for anything else.
+- You have an Otari API key for the hub (the demo model). Without it the hub runs in deterministic
+  mode, and that is a complete plan.
+- You have an Upstash Redis database for the shelter desk (free tier is enough for the demo). Note its
+  REST URL and REST token.
+- Node 22 or newer on your computer, to run the checks at the end.
+
+## Step 1: create the four projects
+
+For each row in the table above, do this once:
+
+1. In Vercel, choose **Add New... > Project**, then **Import** the Lantern repository.
+2. Set **Project Name** to the suggested name.
+3. Set **Root Directory** to the folder in the table. Click **Edit**, choose the folder, and confirm.
+4. Open **Build and Deployment > Root Directory**, and turn on
+   **Include source files outside of the Root Directory in the Build Step**. The build reads
+   `tools/` and `config/`, which sit outside the folder. (Vercel's monorepo FAQ describes this setting.)
+5. Set **Framework Preset** to **Other**. Leave Build Command and Output Directory empty: `vercel.json`
+   sets both.
+6. Under **Settings > Functions**, leave the default maximum duration (300 seconds with Fluid compute).
+7. Under **Settings > General > Node.js Version**, choose **22.x**.
+8. Add the environment variables for this project in Step 2 before you click **Deploy**.
+9. Click **Deploy**. The first build fails on purpose: `config/environments/production.json` has
+   empty origins, and the build refuses to run with them. The message names each empty origin.
+
+Vercel gives each project a production domain, for example `lantern-hub.vercel.app`. Copy the four
+domains. If a name is taken, Vercel adds a suffix. Use the domain shown on the project's overview page.
+
+## Step 2: environment variables
+
+Set these in each project under **Settings > Environment Variables**, for **Production** and **Preview**.
+
+| Project | Variable | Value |
+|---|---|---|
+| all four | `LANTERN_ENV` | `production` (required: the build stops without it) |
+| `lantern-hub` | `OTARI_API_KEY` | your Otari key. Mark it **Sensitive**. |
+| `lantern-hub` | `OTARI_BASE_URL` | `https://api.otari.ai/api/v1` |
+| `lantern-hub` | `OTARI_MODEL` | `alibaba/qwen3.8-flash` |
+| `lantern-hub` | `OTARI_CREDITS_EXPIRE` | `2027-01-10T23:59:59Z` (the date your credits end) |
+| `lantern-hub` | `LLM_PROXY_MAX_CALLS` | `200` |
+| `lantern-hub` | `LLM_PROXY_DISABLED` | `0` (set to `1` to switch the model off) |
+| `lantern-shelter-desk` | `UPSTASH_REDIS_REST_URL` | the REST URL from your Upstash database. Mark it **Sensitive**. |
+| `lantern-shelter-desk` | `UPSTASH_REDIS_REST_TOKEN` | the REST token. Mark it **Sensitive**. |
+
+The shelter desk without the two Upstash variables still works. Its holds and ground reports then
+live in memory on one server, and every answer says so (`storage: "memory-fallback"`).
+
+`LLM_PROXY_MAX_CALLS` counts calls per function instance, in memory. Vercel can run several instances,
+so this is not a global limit. The real limit on spend is your Otari account's credit. Set the Otari
+budget there too.
+
+## Step 3: the production domains into the config
+
+Edit `config/environments/production.json` on your computer. Set each `origin` to the matching
+domain from Step 1, with `https://` and no trailing slash. For example:
+
+```json
+"hub": { "origin": "https://lantern-hub.vercel.app", "label": "Lantern Hub" },
+```
+
+Set `hub.origin`, `desks.hazard.origin`, `desks.shelter.origin` and `desks.care.origin`. Then check the
+values without writing any file:
+
+```powershell
+node tools/gen-config.mjs --env production --validate
+```
+
+It prints `config (production): valid.` when every origin is set and well formed. It names each
+problem when one is not.
+
+## Step 4: commit and push
+
+Commit only `config/environments/production.json`. Do not commit the generated files: the
+committed files hold local values, and the Vercel build writes the production values into its own
+copy. Push to `main`. Vercel builds all four projects.
+
+```powershell
+git add config/environments/production.json
+git commit -m "config: production origins for the four Vercel projects"
+git push
+```
+
+The build runs `node ../tools/gen-config.mjs --env "$LANTERN_ENV"` in each site's folder. It writes the
+hub's manifest, its partner URLs, its network file, `hub-config.json`, `registry.json` and the
+CORS header in `vercel.json`, from the production origins. The build then publishes the folder.
+
+## Step 5: check the deploy
+
+When all four builds are green, run the checks against the live sites from your computer:
+
+```powershell
+node tools/post-deploy-check.mjs
+```
+
+It reads the production origins from the config and checks, for each site:
+
+- the manifest answers and names its network, and `allowed_peers` is the set of desk origins
+  (hub) or empty (desks);
+- the network file loads and lists its tools (the hub's first tool is `lantern_hub_assistant`);
+- the public manifest sends `Access-Control-Allow-Origin: *`;
+- no published manifest or network file contains `localhost` or `127.0.0.1`.
+
+Then for the desks, it makes a real read for Houston and runs the official readers:
+
+- hazard: `/api/alerts` returns alert facts (this calls the national feeds, so it can take a little
+  while on a cold start);
+- shelter: `/api/shelters?op=find` returns shelter facts;
+- care: `/api/care?op=find` returns care facts.
+
+For the hub, it checks:
+
+- `/api/llm/status` reports a known state, sends `Access-Control-Allow-Origin: *`, and holds no key;
+- `/api/llm/chat/completions` answers `405` to a GET (this proves the rewrite reaches the proxy);
+- `/` loads the page with its mode line;
+- both drill links load: `/?drill=flood&start=1` and `/?drill=cyclone&start=1`.
+
+Finally it runs the official `conformance/check_site.mjs` on each origin (scripted, so no model call),
+and `check_partner.mjs` for each desk as the hub calls it. Those two need the challenge repository next
+to this one (`../agentic-web`), or `--agentic-web <path>`. Use `--skip-official` to run only the HTTP
+checks.
+
+Each line ends PASS or FAIL, with the reason. The script exits with 1 when any check fails.
+
+If a check fails, fix the cause and push again, then run the script again. Typical causes:
+
+| Failure | Cause and fix |
 |---|---|
-| Function invocations | 1,000,000 |
-| Active CPU | 4 CPU-hours |
-| Provisioned memory | 360 GB-hours |
-| Fast Data Transfer | 100 GB |
-| Fast Origin Transfer | 10 GB |
-| CDN requests | 1,000,000 |
-| Global Config (formerly Edge Config) reads / writes | 50,000 / 250 |
+| `answered 401` on any URL | Deployment Protection is on for the production deployment. Turn it off in **Settings > Deployment Protection**. |
+| `a local address is still in a published file` | The config still has a local origin. Check `production.json`. |
+| `Access-Control-Allow-Origin is missing` on a manifest | The file is not in the `vercel.json` list. Add its path in `tools/gen-config.mjs` and regenerate. |
+| `answered 404` on `/api/llm/status` | The hub's rewrite is missing. Check that the hub's `vercel.json` has it. |
+| `the reader refused the answer` | The desk's answer changed shape. Compare with `packages/core/src/facts.js`. |
+| `hub calls ... check_partner` fails | `allowed_peers` does not list that desk. Check the config, then redeploy. |
 
-A Hobby team that exceeds an allotment can be **paused**, usually for 30 days, and does
-not resume on its own. For a life-safety demo this means: cache aggressively and cap the
-LLM proxy so no single resource runs out before judging.
-Sources: https://vercel.com/docs/plans/hobby (updated 2026-11-12),
-https://vercel.com/docs/limits/fair-use-guidelines
+## Step 6: record the result
 
-Other general limits: 200 projects (Hobby), 100 deployments per day, 25 Vercel projects
-per Git repository (Hobby), 2,048 routes per deployment (each `vercel.json` header,
-rewrite or redirect counts), 100 MB CLI upload (Hobby), 15,000 files per CLI deployment.
+Put the output of `node tools/post-deploy-check.mjs` in `docs/SUBMISSION.md`, with the date and the
+four production domains. That is the evidence for the "public URLs" line.
 
-### CDN caching
+## Known limits
 
-- Function responses are cached when they send `Cache-Control` with `s-maxage=N`,
-  optionally `stale-while-revalidate=Z` and `stale-if-error=Z`. Available on all plans.
-- Cacheable only for `GET`/`HEAD` without an `Authorization` header, status 200/404/410/
-  301/302/307/308, under 10 MB, without `Set-Cookie`, without `private`/`no-store`, and
-  without `Vary: Cookie` or `Vary: *`.
-- Without a separate `CDN-Cache-Control`, Vercel strips `s-maxage` and
-  `stale-while-revalidate` before the response reaches the browser.
-- The query string is part of the cache key. Consequence: `/api/alerts` should receive a
-  **coarsened** location (a geohash cell, not raw lat/lon), which both improves the hit
-  rate and keeps precise location away from the desk.
-- Cache entries are per region and best-effort.
-Source: https://vercel.com/docs/caching/cdn-cache (updated 2026-12-16)
-
-### Storage options
-
-| Option | Status on Vercel | Free allowance |
-|---|---|---|
-| Vercel KV | **Discontinued.** Existing stores were moved to Upstash in Dec 2024. | n/a |
-| Redis via Marketplace (for example Upstash) | Install the integration; Vercel injects credentials as env vars. | Upstash free tier: 250 MB, **500K commands per month**, 10 GB bandwidth, 1 database. Adding a payment method moves all free Upstash resources to paid plans. |
-| Vercel Blob | Available on Hobby. | 1 GB storage, 10,000 simple ops, 2,000 advanced ops (uploads, lists), 10 GB transfer per month; 1,200 simple / 1,500 advanced ops per minute. Exceeding blocks Blob for 30 days. |
-| Global Config (formerly Edge Config) | Available. | 50,000 reads, 250 writes per month on Hobby. |
-
-Budget arithmetic for the demo LLM proxy on Upstash free: one request costs about 3–4
-commands (per-IP counter, global counter, expiry, kill-switch read). 500K commands per
-month is about 125K proxied model calls, far above what the ~$10 Otari budget can pay
-for. Redis is not the bottleneck; the dollar cap is.
-Sources: https://vercel.com/docs/redis (updated 2026-12-16),
-https://upstash.com/docs/redis/overall/billing,
-https://vercel.com/docs/vercel-blob/usage-and-pricing (updated 2026-12-16)
-
-### Monorepo and root directories
-
-Each Vercel project has a Root Directory. Files outside it are not served. The build step
-can read files outside it only if "Include source files outside of the Root Directory in
-the Build Step" is enabled.
-Source: https://vercel.com/docs/monorepos/monorepo-faq
-
-Proposed approach (to confirm in Phase 1): `tools/vendor.mjs` copies `packages/core/src`
-and the unchanged runtime into each `sites/<site>/` folder, and the copies are committed.
-Each site is then plain static files plus `api/` functions, deployable with no build step,
-and also publishable on any static host. CI fails if a vendored copy differs from its
-source.
+- The hub's budget counter and the proxy's call cap are per function instance. They are not global.
+  Otari's own credit is the real limit.
+- Vercel's Hobby plan has its own allowances. A team that goes over them can be paused for a time.
+  Keep `/api/alerts` cached (it sends `s-maxage` and `stale-while-revalidate`), and watch the usage page.
+- The local check (`node tools/post-deploy-check.mjs --env local`, with the four local servers running)
+  uses the same checks. The official `check_site` needs `--local-site` there, which the script adds.
+- Preview deployments use the production config, so a preview hub calls the production desks. Use
+  previews only for reading pages, or turn them off.

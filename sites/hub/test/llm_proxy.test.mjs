@@ -154,6 +154,21 @@ test("proxy: the state flag comes out of the status route without the key", asyn
   assert.equal(res.headers["access-control-allow-origin"], "*", "a landing page on another origin can read the state");
 });
 
+test("proxy: the Vercel rewrite form (/api/llm?route=...) reaches the same routes", async () => {
+  resetUsage();
+  const { default: handler } = await import("../api/llm.js");
+  const res = fakeResponse();
+  await handler({ method: "GET", url: "/api/llm?route=status" }, res);
+  assert.equal(res.statusCode, 200);
+  assert.match(res.text, /"state":/);
+  const get = fakeResponse();
+  await handler({ method: "GET", url: "/api/llm?route=chat/completions" }, get);
+  assert.equal(get.statusCode, 405, "the rewritten chat route still refuses GET");
+  const unknown = fakeResponse();
+  await handler({ method: "GET", url: "/api/llm?route=nothing" }, unknown);
+  assert.equal(unknown.statusCode, 404);
+});
+
 test("proxy: wrong method and a body that is not JSON are refused", async () => {
   const { default: handler } = await import("../api/llm.js");
   const get = fakeResponse();
