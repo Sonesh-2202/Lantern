@@ -4,6 +4,7 @@ dist/
 .env.*
 !.env.example
 .vercel/
+.design-skills/
 *.log
 .DS_Store
 Thumbs.db
