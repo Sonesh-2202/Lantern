@@ -222,6 +222,56 @@ test("proxy: wrong method and a body that is not JSON are refused", async () => 
   assert.equal(bad.statusCode, 400);
 });
 
+test("proxy: fails closed with 503 deterministic mode in production when Upstash is missing", async () => {
+  resetUsage();
+  const { calls, fetchImpl } = upstream(200);
+  const prodNoUpstash = { ...LIVE_ENV, LANTERN_ENV: "production" };
+  const s = proxyState(prodNoUpstash, BEFORE_EXPIRY);
+  assert.equal(s.state, "unavailable");
+  assert.equal(s.mode, "deterministic");
+  assert.match(s.reason, /budget store/i);
+
+  const partial = proxyState({ ...prodNoUpstash, UPSTASH_REDIS_REST_URL: "https://redis.example.test" }, BEFORE_EXPIRY);
+  assert.equal(partial.state, "unavailable");
+  assert.equal(partial.mode, "deterministic");
+
+  const refused = await answerChat({ env: prodNoUpstash, body: CHAT, now: BEFORE_EXPIRY, fetchImpl });
+  assert.equal(refused.status, 503);
+  assert.equal(refused.body.mode, "deterministic");
+  assert.equal(calls.length, 0, "must not call Otari without Upstash in production");
+
+  const prodWithUpstash = {
+    ...prodNoUpstash,
+    UPSTASH_REDIS_REST_URL: "https://redis.example.test",
+    UPSTASH_REDIS_REST_TOKEN: "test-token",
+  };
+  assert.equal(proxyState(prodWithUpstash, BEFORE_EXPIRY).state, "live");
+
+  const { default: handler } = await import("../api/llm.js");
+  const prevEnv = {
+    LANTERN_ENV: process.env.LANTERN_ENV,
+    OTARI_API_KEY: process.env.OTARI_API_KEY,
+    UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
+    UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+  };
+  process.env.LANTERN_ENV = "production";
+  process.env.OTARI_API_KEY = KEY;
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  try {
+    const res = fakeResponse();
+    await handler({ method: "POST", url: "/api/llm/chat/completions", headers: { "content-type": "application/json" }, [Symbol.asyncIterator]: async function* () { yield JSON.stringify(CHAT); } }, res);
+    assert.equal(res.statusCode, 503);
+    assert.match(res.headers["content-type"], /^text\/plain/);
+    assert.match(res.text, /budget store/i);
+  } finally {
+    for (const [k, v] of Object.entries(prevEnv)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});
+
 /** A minimal response object for the handler. */
 function fakeResponse() {
   return {

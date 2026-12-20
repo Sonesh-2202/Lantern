@@ -119,3 +119,18 @@ test("vercel: the committed vercel.json files are the ones the generator writes"
     assert.deepEqual(JSON.parse(readRepo(rel)), files.get(rel).value, rel);
   }
 });
+
+test("config: placeholder production origins and custom cors.publicRead propagate to all generated files", async () => {
+  const custom = {
+    ...PRODUCTION,
+    cors: { publicRead: PRODUCTION.hub.origin },
+  };
+  const files = await generatedFiles(custom, readRepo);
+  assert.equal(files.size, 9);
+  for (const site of Object.keys(SITES)) {
+    const config = files.get(`${SITES[site]}/vercel.json`).value;
+    const corsHeaders = config.headers.flatMap((h) => h.headers.filter((x) => x.key === "Access-Control-Allow-Origin"));
+    assert.ok(corsHeaders.length >= 5, `${site}: expected >= 5 CORS rules`);
+    assert.ok(corsHeaders.every((x) => x.value === PRODUCTION.hub.origin), `${site}: custom cors.publicRead must propagate`);
+  }
+});

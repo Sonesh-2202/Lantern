@@ -1,87 +1,107 @@
 # Submission: deliverables and status
 
-Status at the Phase 4 gate (18 Dec 2026). Nothing is committed or pushed yet.
+Updated during the pre-deploy pass (20 Dec 2026). Latest committed HEAD before this pass: `742f48b` (`chore(dev): add single-command npm run dev to start hub and all three desks`).
 
-The DevPost form's own wording is not in this repository. This list is built from the challenge
-README's "Check your submission" section (the conformance check every site must pass), and from the
-deliverables the owner set in the phase plan. Check each line against the DevPost form before submitting.
+The Devpost form's exact field wording is not stored in this repository. The table below maps every requirement from the challenge README (`agentic-web/README.md`, "What" / "Key principles" / "Check your submission") and the project deliverables to live files and verified evidence. Check each line against the Devpost form before submitting.
 
-Status words: **Done** (built and checked here), **Done, local only** (works on this machine; not yet on a
-public address), **Partial**, **Not run** (written, but the check needs something not available here),
-**Not started**, **Owner decision** (waiting for the owner).
+Status words: **Done** (built and verified), **Done, local only** (verified on this machine; not yet on a public URL), **Partial**, **Not run** (script ready; needs key or public URL), **Owner action** (manual step remaining), **Owner decision** (intentionally deferred/excluded).
 
-## Agentic website and conformance
+## Recent commits (HEAD `742f48b`)
 
-| Deliverable | Where | Status | Evidence, and what is missing |
+| Commit | Date | Summary |
+|---|---|---|
+| `742f48b` | 2026-12-20 | `chore(dev)`: single-command `npm run dev` to start hub and all three desks |
+| `e62169f` | 2026-12-20 | `docs(submission)`: timed 110-second demo script and recording checklist ([`docs/DEMO-SCRIPT.md`](DEMO-SCRIPT.md)) |
+| `524ae92` | 2026-12-20 | `fix(frontend)`: polish Ledger, schematic, runtime WCAG contrast, and EGM cold-read copy |
+| `c49df96` | 2026-12-20 | `feat(frontend)`: React 19 + Lenis + GSAP Harbour Signal UI and restyled desks |
+| `32393d5` | 2026-12-20 | `docs(design)`: `DESIGN.md` and three light/dark style tiles for Phase F1 gate |
+| `9cd57e8` | 2026-12-20 | `docs(design)`: audited project-local design skills and conflict order |
+| `6f97fea` | 2026-12-20 | `feat(hub)`: redact `compose_plan` text from model and split hub into two internal agents |
+| `5a17c0c` | 2026-12-20 | `feat`: initialize lantern core, sites, and documentation workspace |
+
+Full history continues through Phase 0–7 (`be152a7` .. `7d98cbc`).
+
+## Devpost & challenge requirements
+
+| Requirement | Where | Status | Evidence / what is missing |
 |---|---|---|---|
-| Hub: an open agentic website (network, page, runtime) | `sites/hub/` | Done, local only | Serves on `127.0.0.1:8794`. Not on a public address. |
-| Hazard desk: an open agentic website | `sites/hazard-desk/` | Done, local only | `check_site` passes locally. |
-| Shelter desk: an open agentic website | `sites/shelter-desk/` | Done, local only | `check_site` passes locally. |
-| Care desk: an open agentic website | `sites/care-desk/` | Done, local only | `check_site` passes locally. |
-| Conformance (`check_site`, scripted) for each site | gate step 6 | Done, local only | PASS for hub, hazard, shelter, care and desk-template. It skips the real model request (`--scripted-only`). |
-| Partner calls checked (`check_partner`) | gate step 6 | Done, local only | The hub calls each desk; each desk passes `check_partner` from the hub's origin. |
-| Real-model conformance (the request the checker skips) | `check_site` without `--scripted-only` | Not run | Needs a key, and the public URLs. |
-| Public URLs for the hub and the desks | `docs/DEPLOY.md` | Owner action | Four Vercel projects to create (docs/DEPLOY.md, steps 1 to 4). The output of `tools/post-deploy-check.mjs` against those URLs goes here. |
-| Persistence for shelter holds and ground reports | `sites/shelter-desk/server/store.js` | Done, needs the Upstash variables on deploy | Upstash Redis over REST, with an expiry on each record (holds 2 h, reports 6 h). Without the variables, an in-memory fallback that every answer flags. Tests: `sites/shelter-desk/test/store.test.mjs`. |
+| Public agent network `.json` describing capabilities | [`sites/hub/lantern_hub.network.json`](../sites/hub/lantern_hub.network.json), [`sites/hazard-desk/hazard_desk.network.json`](../sites/hazard-desk/hazard_desk.network.json), [`sites/shelter-desk/shelter_desk.network.json`](../sites/shelter-desk/shelter_desk.network.json), [`sites/care-desk/care_desk.network.json`](../sites/care-desk/care_desk.network.json) | Done, local only | Generated origins verified via `node tools/gen-config.mjs --env local --check` (`build_network --check passed`). |
+| Browser runtime executing the network | `sites/*/runtime/` | Done, local only | Vendored unchanged from `agentic-web`; lazy-loaded by hub after paint. |
+| Interactive user interface (Hub + 3 desks) | [`frontend/src/`](../frontend/src/), [`sites/hub/app/hub.js`](../sites/hub/app/hub.js), [`sites/hub/app/hub.css`](../sites/hub/app/hub.css), `sites/*-desk/index.html` | Done, local only | React 19 + Vite + Lenis + GSAP Harbour Signal UI across Hub and all three desks. Audit: [`docs/DESIGN-AUDIT.md`](DESIGN-AUDIT.md). |
+| User LLM / BYOK configuration interface | `sites/hub/runtime/` (`#agent-app`), [`sites/hub/agent-manifest.json`](../sites/hub/agent-manifest.json) | Done, local only | Runtime BYOK UI mounted inside `#agent-app`; `byok_router` points to Otari; publisher-funded proxy handles demo mode. |
+| Inter-site linking (hub calls independent desks) | [`sites/hub/lantern_hub.hocon`](../sites/hub/lantern_hub.hocon), [`sites/hub/agent-manifest.json`](../sites/hub/agent-manifest.json) | Done, local only | Hub calls Hazard, Shelter, and Care desks only after exact-sentence consent; `allowed_peers` generated from `config/environments/<env>.json`. |
+| Conformance (`check_site`, scripted) | [`tools/gate.mjs`](../tools/gate.mjs) step 6 | Done, local only | Local gate passes for hub, hazard, shelter, care, and desk-template (`--scripted-only`). |
+| Partner calls (`check_partner`) | [`tools/gate.mjs`](../tools/gate.mjs) step 6 | Done, local only | Hub passes `check_partner` against each desk from the hub's origin. |
+| Real-model conformance (`check_site` without `--scripted-only`) | [`tools/post-deploy-check.mjs`](../tools/post-deploy-check.mjs) | Not run | Needs `OTARI_API_KEY` and public Vercel URLs. |
+| Public HTTPS URLs with CORS | [`docs/GO-LIVE-CHECKLIST.md`](GO-LIVE-CHECKLIST.md), [`docs/DEPLOY.md`](DEPLOY.md), [`config/environments/production.json`](../config/environments/production.json) | Owner action | Four Vercel projects to create. Placeholder URL test passes for all 9 generated files; `production.json` currently has empty origins. |
+| Open-source repository & licence | [`LICENSE`](../LICENSE), [`README.md`](../README.md) | Done | MIT licence (Copyright 2026 Sonesh SK); vendored runtime retains Apache-2.0 (`runtime/LICENSE.txt`). Push final commits to GitHub before submitting. |
+| Demo video | [`docs/DEMO-SCRIPT.md`](DEMO-SCRIPT.md) | Owner action | Timed 110-second shot list and pre-recording checklist written; video file not yet recorded. |
+| Screenshots | [`dist/devpost-screens/`](../dist/devpost-screens/) | Done | 11 PNG captures + [`qa-report.json`](../dist/devpost-screens/qa-report.json) (see table below). |
+| Otari API usage & email match | [`tests/hub/otari_smoke.mjs`](../tests/hub/otari_smoke.mjs) | Not run | No `OTARI_API_KEY` in this environment. Run `npm run otari:smoke` after adding key to `.env`. Credits expire `2027-01-10T23:59:59Z`. |
+
+## Front-end & pre-deploy audit (20 Dec 2026)
+
+| Check | Result | Measured / evidence |
+|---|---|---|
+| Landing app JS (`app/hub.js`) | Measured | `446,460 B` raw (`446.5 KB`), `145,660 B` gzip (`145.7 KB` / `142.2 KiB`). Soft target `≤ 140 KB` gzip in [`docs/DESIGN-AUDIT.md`](DESIGN-AUDIT.md) is exceeded by `~5.7 KB` decimal (`~2.2 KiB`). |
+| Landing CSS (`app/hub.css`) | PASS | `20,350 B` raw, `4,590 B` gzip (`20,561 B` transferred uncompressed). |
+| Cold-load uncompressed JS breakdown (local `serve-local`) | Measured | App JS (`4 files`): `455,245 B`; core `/lib/*` (`37 files`): `352,690 B`; deferred `/runtime/*` (`32 files` post-paint): `406,586 B`. (`sites/hub/runtime/` total on disk: `2,016,478 B` across 39 files.) |
+| Self-hosted fonts (`sites/hub/fonts/`) | PASS | On disk: `119,040 B` (7 `.woff2` files). Cold English load: **2 files, `25,218 B`** (`Atkinson Hyperlegible Next` 400+700 only). Tamil and Devanagari load lazily only when selected (`ta` / `hi`). |
+| External host requests | PASS | 0 requests outside our 4 origins (`127.0.0.1:8794`, `localhost:8790`, `localhost:8792`, `localhost:8793`); 0 console errors. |
+| Lenis + GSAP keyboard-only use | PASS | First Tab stop is `Skip to main content`; `14/14` sampled Tab stops show `3px solid` focus outline; `PageDown` scrolls (`scrollY 0 -> 640`) with Lenis active. |
+| Find-in-page | PASS | 0 hidden/inert/`opacity:0`/`user-select:none` sections; `ariaHiddenSections: 0`; native `scrollIntoView` stays at `scrollY=2808` after `600 ms` with Lenis active. |
+| `prefers-reduced-motion: reduce` | PASS | Lenis smooth class removed (`htmlClass: ""`), hero elements immediately `opacity: 1` / `transform: none`, `transition-duration: 1e-05s`, `scroll-behavior: auto`, anchor jump instant (`scrollY=2808`). |
+| DOM canary scan (`richHousehold` via UI) | PASS | `0` canary hits across `#plan`, `#hub-cards`, `#ledger`, `document.body.innerText`, `receipts()`, and `modelContext()`. |
+| Cold-start headless Chrome check (no key, no cookies) | PASS | [`tools/cold-start-check.mjs`](../tools/cold-start-check.mjs) `--env local`: landing clean (`keys=["lantern-theme"]`), flood drill 2 cards + `DRILL`, cyclone drill 3 cards + `DRILL`, simulated `/api/llm/*` `503` falls back to `sessionMode=deterministic` / `displayMode=unavailable` / `state=unreachable` and flood drill completes. |
+| `axe-core` WCAG 2.2 AA | PASS | [`dist/devpost-screens/qa-report.json`](../dist/devpost-screens/qa-report.json): `0` violations across `desktopLight`, `desktopDark`, `hazard-desk`, `shelter-desk`, and `care-desk`. |
+| Responsive overflow | PASS | `360/360` at `360 px`, `753/768` at `768 px` ([`qa-report.json`](../dist/devpost-screens/qa-report.json)). |
+| Config generation from `production.json` | Partial (see note) | All 9 generated files (`agent-manifest.json`, `lantern_hub.hocon`, `lantern_hub.network.json`, `hub-config.json`, `config/registry.json`, 4× `vercel.json`) pass placeholder `https://` + custom `cors.publicRead` test ([`tools/test/gen-config.test.mjs`](../tools/test/gen-config.test.mjs)). **Gap:** `sites/hub/api/llm.js` and the three desk `api/*.js` handlers still emit hardcoded `Access-Control-Allow-Origin: "*"` in code, and `POST /api/llm/chat/completions` checks `Origin` against `Host` instead of a generated allowlist. |
+
+## Devpost screenshots (`dist/devpost-screens/`)
+
+All captures were produced by [`tests/browser/frontend_qa.mjs`](../tests/browser/frontend_qa.mjs) and verified against [`qa-report.json`](../dist/devpost-screens/qa-report.json).
+
+| File | Size | Shows |
+|---|---|---|
+| [`01-landing-desktop-light.png`](../dist/devpost-screens/01-landing-desktop-light.png) | 107.8 KB | Desktop light hero, one-tap drill CTAs, local SVG schematic |
+| [`01b-landing-desktop-light-full.png`](../dist/devpost-screens/01b-landing-desktop-light-full.png) | 403.2 KB | Full desktop light flow (landing, hub, ledger) |
+| [`02-landing-desktop-dark.png`](../dist/devpost-screens/02-landing-desktop-dark.png) | 105.0 KB | Night / low-battery dark mode landing |
+| [`03-landing-tablet-768.png`](../dist/devpost-screens/03-landing-tablet-768.png) | 99.6 KB | Tablet responsive check (`768 px`, no overflow) |
+| [`04-landing-mobile-360.png`](../dist/devpost-screens/04-landing-mobile-360.png) | 52.6 KB | Mobile responsive check (`360 px`, no overflow) |
+| [`05-consent-card.png`](../dist/devpost-screens/05-consent-card.png) | 102.9 KB | Full-sentence consent card (`Allow once` / `Decline`) |
+| [`06-hub-plan-schematic.png`](../dist/devpost-screens/06-hub-plan-schematic.png) | 163.2 KB | Generated `DRILL` plan with `DEMO DATA` badges and local distance schematic |
+| [`07-ledger.png`](../dist/devpost-screens/07-ledger.png) | 91.5 KB | Outbound ledger (`"What left your device"`) with timestamps & fields |
+| [`08-hazard-desk.png`](../dist/devpost-screens/08-hazard-desk.png) | 91.8 KB | Restyled Lantern Hazard Desk |
+| [`08-shelter-desk.png`](../dist/devpost-screens/08-shelter-desk.png) | 100.5 KB | Restyled Lantern Shelter Desk |
+| [`08-care-desk.png`](../dist/devpost-screens/08-care-desk.png) | 102.4 KB | Restyled Lantern Care Desk |
 
 ## Lantern's own requirements
 
-| Deliverable | Where | Status | Evidence, and what is missing |
+| Deliverable | Where | Status | Evidence / what is missing |
 |---|---|---|---|
-| Consent before any partner call | `packages/core/src/consent.js`, `sites/hub/hub-card.js` | Done | Chrome leak test: every call has a card and a receipt; 0 calls without one. |
-| No household value in a desk request, a model context, a receipt or the plan | `tests/leak/`, `tests/leak/chrome_leak_test.mjs` | Done | Node transcript and Chrome run both: 0 canary hits in each of the four channels. |
-| Malicious desk refused | `tests/leak/fixtures/malicious-shelter-desk` | Done | Three attempts refused: two by the gate, one by the runtime's chain rule. |
-| Every real network request of the page recorded | `dist/leak-chrome/network.json` | Done | 261 requests; all to the hub, the three desks or the scripted model; no key outside the router's `Authorization`. |
-| Shelter card: each field kept only if it changes the result | `packages/core/src/disclosure.js` | Done | `vehicle` and `languages` are not sent to the shelter desk. `person.languages` is removed from the profile, the policy and the tests. |
-| Drill mode, one click, cyclone and flood | `packages/core/src/drill.js`, `sites/hub/site.js`, `docs/FRONTEND-CONTRACT.md` | Done | `tests/hub/drill_start_check.mjs` passes for both: cards asked, plan marked DRILL. |
-| Landing page data contract | `docs/FRONTEND-CONTRACT.md` | Done (contract) | The landing page is not in this repo. |
-| 60-second guided tour data | `docs/FRONTEND-CONTRACT.md`, section 4 | Done (contract) | Six steps, 60 seconds, one drill action. |
-| Translations: en, de, es, ta, hi | `packages/core/src/strings/` | Done | de, es, ta, hi are flagged unreviewed. Owner: native-speaker review. |
-| Printable plan and offline pack | `packages/core/src/pack.js`, hub "Save the plan as a file" | Done | Core tested. The download is not tested in Chrome. |
-| Posters and QR codes | `sites/desk-template/tools/make-poster.mjs` | Done | Moved into the desk template. Tests decode every QR code. |
-| Browser validator for community desk files | `tools/validator/` | Done | Browser checks pass. |
-| Sensor desk | — | Owner decision | Not built, as the owner decided. |
-
-## Model use (Otari)
-
-| Deliverable | Where | Status | Evidence, and what is missing |
-|---|---|---|---|
-| Demo proxy, Otari only, one provider | `sites/hub/api/llm.js` | Done, local only | 16 proxy tests pass with a fake upstream (incl. SSE streaming, CSRF, OPTIONS, text/plain 503). No real call has been made. |
-| Degrades to deterministic with a state flag | `sites/hub/api/llm.js`, `GET /api/llm/status` | Done | States: `live`, `disabled`, `expired`, `budget_refused`, `unavailable`. |
-| One real-model smoke test, sanitised context only | `tests/hub/otari_smoke.mjs` | Not run | No `OTARI_API_KEY` in this environment, and no `.env`. The context check passes (0 canary values). Run `npm run otari:smoke`. |
-| Agent-call count, latency and cost of the real call | `npm run otari:smoke` | Not run | The script prints them. Cost is not in the API response; read it on the Otari usage page. |
-| Otari usage matches the submission's email | — | Not run | Needs real calls on the account. |
-| Otari friction log | `docs/OTARI-LOG.md` | Partial | Seven Otari rows plus two runtime rows (nine total). None reproduced yet, because no live call has been made. |
-| Top-up of Otari credits (credits expire 10 Jan 2027) | `OTARI_CREDITS_EXPIRE` in `.env.example` | Owner decision | The proxy turns to deterministic mode on the date. |
-
-## Public repository
-
-| Deliverable | Where | Status | Evidence, and what is missing |
-|---|---|---|---|
-| MIT licence | `LICENSE` | Done | Copyright (c) 2026 Sonesh SK. The vendored runtime keeps its Apache-2.0 licence (`runtime/LICENSE.txt`), credited in the README. |
-| README with a five-minute local run and an architecture overview | `README.md` | Done | The run steps were written from the commands that work here. |
-| Secret scan that fails on a finding (history and working tree) | `tools/check-secrets.mjs`, `npm run secrets` | Done | Clean at this gate. Proven to fire on planted fakes in a temp repo. |
-| Secret scan in the gate | `tools/gate.mjs` | Done | Step 7. |
-| Git commit and push | — | Owner action | Committed locally in logical chunks. Push to a new private repository: commands in the hand-off message. |
-| Demo video or screenshots | — | Not started | Not in this repository. Check whether the DevPost form asks for one. |
-| Deployment steps | `docs/DEPLOY.md` | Done | Written: one Vercel project per site, root directories, environment variables, the checks. Not yet run against real URLs. |
+| Consent before any partner call | [`packages/core/src/consent.js`](../packages/core/src/consent.js), [`frontend/src/components/ConsentCard.jsx`](../frontend/src/components/ConsentCard.jsx) | Done | Chrome leak test + cold-start check: every call has a card and receipt; 0 calls without one. |
+| No household value in desk request, model context, receipt, plan, or DOM | [`tests/leak/`](../tests/leak/), [`tests/leak/chrome_leak_test.mjs`](../tests/leak/chrome_leak_test.mjs) | Done | Node transcript, Chrome leak test, and pre-deploy DOM canary scan: 0 hits across all channels. |
+| Malicious desk refused | [`tests/leak/fixtures/malicious-shelter-desk`](../tests/leak/fixtures/malicious-shelter-desk) | Done | Three attempts refused: two by the gate, one by runtime chain rule. |
+| Shelter card minimal disclosure | [`packages/core/src/disclosure.js`](../packages/core/src/disclosure.js) | Done | `vehicle` and `person.languages` are not sent to the shelter desk (`person.languages` removed from profile). |
+| Drill mode, one click (`flood`, `cyclone`) | [`packages/core/src/drill.js`](../packages/core/src/drill.js), [`tests/hub/drill_start_check.mjs`](../tests/hub/drill_start_check.mjs), [`tools/cold-start-check.mjs`](../tools/cold-start-check.mjs) | Done | Flood asks 2 cards, cyclone asks 3; both plans marked `DRILL`. |
+| Redact `compose_plan` local distances from model + 2 internal hub agents | [`sites/hub/site-actions.js`](../sites/hub/site-actions.js), [`sites/hub/lantern_hub.hocon`](../sites/hub/lantern_hub.hocon) | Done | Commit `6f97fea`; `safeComposeResult` redacts plan text; `lantern_coordinator` + `plan_writer` split verified. |
+| Turn budget per visitor message (4 desk, 24 agent, 90 s) | [`packages/core/src/hub.js`](../packages/core/src/hub.js) | Done | Covered by [`packages/core/test/hub.test.mjs`](../packages/core/test/hub.test.mjs). |
+| One mode label from real state | [`packages/core/src/mode.js`](../packages/core/src/mode.js) | Done | Covered by [`packages/core/test/mode.test.mjs`](../packages/core/test/mode.test.mjs). |
+| Demo proxy (Otari only) with deterministic 503 fallback | [`sites/hub/api/llm.js`](../sites/hub/api/llm.js), [`sites/hub/test/llm_proxy.test.mjs`](../sites/hub/test/llm_proxy.test.mjs) | Done, local only | 17 proxy tests pass (SSE, CSRF, OPTIONS, text/plain 503, fail-closed in production without Upstash); live `503` fallback verified in Chrome via `tools/cold-start-check.mjs`. No real Otari call made yet. |
+| Shelter persistence (Upstash Redis with expiry) | [`sites/shelter-desk/server/store.js`](../sites/shelter-desk/server/store.js) | Done, needs env vars on deploy | Holds 2 h, reports 6 h; flagged `memory-fallback` without Upstash env vars. |
+| Translations: `en`, `de`, `es`, `ta`, `hi` | [`packages/core/src/strings/`](../packages/core/src/strings/), [`frontend/src/i18n/`](../frontend/src/i18n/) | Done | `de`, `es`, `ta`, `hi` flagged **Unreviewed translation**; native-speaker review pending. |
+| Printable plan and offline pack | [`packages/core/src/pack.js`](../packages/core/src/pack.js) | Done | Core tested; actual browser file download not yet manually verified in Chrome. |
+| Desk template with poster & QR generator | [`sites/desk-template/`](../sites/desk-template/) | Done, local only | `validate-shelters`, `check-desk-privacy`, QR decode tests pass. |
+| Browser validator for community desk files | [`tools/validator/`](../tools/validator/) | Done | Schema parity vs `ajv` and browser checks pass. |
+| Secret scan (working tree + git history) | [`tools/check-secrets.mjs`](../tools/check-secrets.mjs) | Done | `npm run secrets` run in gate step 7. |
+| Go-live & post-deploy scripts | [`docs/GO-LIVE-CHECKLIST.md`](GO-LIVE-CHECKLIST.md), [`tools/post-deploy-check.mjs`](../tools/post-deploy-check.mjs), [`tools/cold-start-check.mjs`](../tools/cold-start-check.mjs) | Ready | Ready to run immediately after Vercel projects and `production.json` are filled. |
+| Sensor desk | — | Owner decision | Intentionally not built. |
 
 ## Known limits to state in the submission
 
-- The hub's budget (desk calls, agent calls and 90 s) is per visitor message, as the runtime's own limits are.
-- Local runs use `localhost` for the desks and `127.0.0.1` for the hub, from `config/environments/local.json`. Production origins are set in `config/environments/production.json` once the Vercel projects exist. The hub runs on `127.0.0.1` locally so
-  that the runtime's key cookie is not sent to the desks (`docs/DECISIONS.md`).
-- The plan's care and shelter results come from DEMO data inside the showcase areas, and from live
-  OpenStreetMap data elsewhere (unverified, and labelled).
-- A live hazard read depends on the national feeds being reachable from the desk's server.
-
-## Added at the owner's gate review
-
-| Deliverable | Where | Status | Evidence, and what is missing |
-|---|---|---|---|
-| Turn budget per visitor message (4 desk calls, 24 agent calls, 90 s) | `packages/core/src/hub.js` (`beginTurn`) | Done | `packages/core/test/hub.test.mjs`, budget tests, including a second message after a full first plan that re-checks. |
-| One mode label, from the real state, never "real" when the router is scripted | `packages/core/src/mode.js`, `sites/hub/site.js` | Done | `packages/core/test/mode.test.mjs` checks every combination of inputs. |
-| One origin file per environment; generated manifests, allowed_peers, registry and CORS | `config/environments/`, `tools/gen-config.mjs` | Done | `npm run config:check`; `tools/test/gen-config.test.mjs`. Test fixtures still type local ports. |
-| Desk template for one demo organisation, with the poster tool | `sites/desk-template/` | Done, local only | `validate-shelters`, `check-desk-privacy`, the poster tool, and the template's tests all pass. Not in the registry. Sensor desk not built. |
-| Deploy skeleton and post-deploy check | `docs/DEPLOY.md`, `tools/post-deploy-check.mjs`, `vercel.json` in each site | Done, not run on real URLs | The check passes against local servers (31 of 31). It runs on the live URLs once the owner has created the projects. |
-| Model and hub budget in the page's state | `sites/hub/site.js` | Done | The page starts a new budget at each message. |
+- Turn budget (4 desk calls, 24 agent calls, 90 s) is per visitor message, matching the runtime.
+- `LLM_PROXY_MAX_CALLS` is per serverless function instance (in-memory); Otari's account credit is the real spend cap.
+- `sites/hub/api/llm.js` (`GET /api/llm/status`) and desk `api/*.js` public read handlers emit `Access-Control-Allow-Origin: "*"` in code; `POST /api/llm/chat/completions` checks `Origin` against the request `Host` header rather than a generated allowlist.
+- Non-English translations (`de`, `es`, `ta`, `hi`) are unreviewed and flagged in the UI and exported plan packs.
+- Curated shelter/care records inside showcase areas (Houston, Cologne, Chennai) are `DEMO DATA`; records outside are unverified live OpenStreetMap data (ODbL attributed).
+- `sites/hub/api/llm.js` fails closed (`503` deterministic mode) in production when `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` are missing; the call counter itself is still per-instance in-memory, so an Otari dashboard spend cap is mandatory.

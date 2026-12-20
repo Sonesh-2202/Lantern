@@ -134,7 +134,7 @@
 }
 
 :root {
-  --font-sans: "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -172,6 +172,14 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+}
+
+html[lang="hi"] {
+  --font-sans: "Atkinson Hyperlegible Next", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+}
+
+html[lang="ta"] {
+  --font-sans: "Atkinson Hyperlegible Next", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
 }
 
 html[lang="ta"] body,
@@ -325,8 +333,13 @@ p {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
+  font-family: system-ui, -apple-system, sans-serif;
   font-size: 0.9375rem;
   font-weight: 600;
+}
+
+.lang-select option {
+  font-family: system-ui, -apple-system, sans-serif;
 }
 
 .icon-btn {

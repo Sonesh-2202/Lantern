@@ -7,9 +7,9 @@ const SAMPLE_SENTENCE =
   "Find open shelters near geohash area tf346 for 2 people; needs: power for a medical device.";
 
 export function LandingSection({ desks, replayData, onStartDrill, onNavigate, t }) {
-  const hazardHref = desks?.hazard?.origin || "http://localhost:8790";
-  const shelterHref = desks?.shelter?.origin || "http://localhost:8792";
-  const careHref = desks?.care?.origin || "http://localhost:8793";
+  const hazardHref = desks?.hazard?.origin || null;
+  const shelterHref = desks?.shelter?.origin || null;
+  const careHref = desks?.care?.origin || null;
 
   return (
     <>
@@ -87,23 +87,29 @@ export function LandingSection({ desks, replayData, onStartDrill, onNavigate, t 
             <div className="desk-row">
               <h3>{t("desk.hazard.name")}</h3>
               <p className="muted">{t("desk.hazard.desc")}</p>
-              <a className="btn btn-secondary" href={hazardHref}>
-                {t("desk.open")}
-              </a>
+              {hazardHref && (
+                <a className="btn btn-secondary" href={hazardHref}>
+                  {t("desk.open")}
+                </a>
+              )}
             </div>
             <div className="desk-row">
               <h3>{t("desk.shelter.name")}</h3>
               <p className="muted">{t("desk.shelter.desc")}</p>
-              <a className="btn btn-secondary" href={shelterHref}>
-                {t("desk.open")}
-              </a>
+              {shelterHref && (
+                <a className="btn btn-secondary" href={shelterHref}>
+                  {t("desk.open")}
+                </a>
+              )}
             </div>
             <div className="desk-row">
               <h3>{t("desk.care.name")}</h3>
               <p className="muted">{t("desk.care.desc")}</p>
-              <a className="btn btn-secondary" href={careHref}>
-                {t("desk.open")}
-              </a>
+              {careHref && (
+                <a className="btn btn-secondary" href={careHref}>
+                  {t("desk.open")}
+                </a>
+              )}
             </div>
           </div>
         </div>
