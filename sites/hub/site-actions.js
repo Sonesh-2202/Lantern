@@ -2,7 +2,7 @@
 // runtime calls registerActions. The name and the effect of each action come from core's
 // effects.js (ACTION_EFFECTS), so the registered effect cannot drift from the table.
 import { effectOf } from "./lib/effects.js";
-import { approvals, session } from "./hub-session.js";
+import { approvals, notifyPlan, session } from "./hub-session.js";
 
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
 const PLAN_INPUT = {
@@ -61,16 +61,18 @@ async function confirmedByRuntime(run) {
 }
 
 /**
- * Redact exact local distances (computed from precise home coordinates) and raw PII before
- * returning a tool result back to the LLM provider.
+ * Redact plan text and exact local distances (computed from precise home coordinates) and raw PII
+ * before returning a tool result back to the LLM provider. Plan text with local distances is
+ * rendered only in the page by the hub.
  * @param {any} out
  */
-function safeComposeResult(out) {
+export function safeComposeResult(out) {
   if (!out || !out.ok) return out;
   const p = out.plan;
   return {
     ok: true,
-    text: out.text,
+    renderedLocally: true,
+    note: "The plan (including local distances computed on this device) is rendered directly on the hub page. Do not invent, repeat or estimate distances.",
     accepted: out.accepted,
     refused: out.refused,
     planSummary: p ? {
@@ -111,9 +113,13 @@ export function registerActions(actions) {
     NO_INPUT, [], () => session().actions.get_disclosure_view()));
 
   actions.register(define("compose_plan",
-    "Build the household's plan from the desk answers received in this turn, for the situation given.",
+    "Build the household's plan from the desk answers received in this turn, for the situation given. The rendered plan with local distances is shown directly on the page and never returned to the model.",
     PLAN_INPUT, ["hazard_facts", "shelter_facts", "care_facts"],
-    (args, context) => safeComposeResult(session().actions.compose_plan({ situation: String(args && args.situation ? args.situation : ""), slyFacts: factsFrom(context) }))));
+    async (args, context) => {
+      const out = await session().actions.compose_plan({ situation: String(args && args.situation ? args.situation : ""), slyFacts: factsFrom(context) });
+      if (out && out.ok && typeof out.text === "string") notifyPlan(out.text, out.plan);
+      return safeComposeResult(out);
+    }));
 
   actions.register(define("save_plan",
     "Keep the current plan in this browser.",

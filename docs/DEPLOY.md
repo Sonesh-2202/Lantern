@@ -120,7 +120,7 @@ It reads the production origins from the config and checks, for each site:
 
 - the manifest answers and names its network, and `allowed_peers` is the set of desk origins
   (hub) or empty (desks);
-- the network file loads and lists its tools (the hub's first tool is `lantern_hub_assistant`);
+- the network file loads and lists its tools (the hub's first tool is `lantern_coordinator`);
 - the public manifest sends `Access-Control-Allow-Origin: *`;
 - no published manifest or network file contains `localhost` or `127.0.0.1`.
 

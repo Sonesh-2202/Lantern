@@ -4,6 +4,9 @@
 /** The current session, from createSession in packages/core. */
 let current = null;
 
+/** Listener that renders the full local plan text (with local distances) directly in the page. */
+let planListener = null;
+
 /**
  * Set by the action wrapper while the runtime's own confirmation is what the visitor saw. The
  * core's export and check-in functions then need no second prompt.
@@ -15,6 +18,23 @@ export const approvals = { runtime: false };
  */
 export function setSession(next) {
   current = next;
+}
+
+/**
+ * Register the page-only callback that receives rendered plan text (including local distances).
+ * @param {((text: string, plan: any) => void) | null} listener
+ */
+export function setPlanListener(listener) {
+  planListener = listener;
+}
+
+/**
+ * Render the plan inside the page only; never return the text to the model.
+ * @param {string} text
+ * @param {any} plan
+ */
+export function notifyPlan(text, plan) {
+  if (typeof planListener === "function") planListener(text, plan);
 }
 
 /**
