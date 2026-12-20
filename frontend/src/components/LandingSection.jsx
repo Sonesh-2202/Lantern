@@ -26,15 +26,8 @@ export function LandingSection({ desks, replayData, onStartDrill, onNavigate, t 
               >
                 {t("hero.cta.drill")}
               </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => onStartDrill("cyclone")}
-              >
-                {t("hero.cta.cyclone")}
-              </button>
               <a
-                className="btn btn-quiet"
+                className="btn btn-secondary"
                 href="#hub"
                 onClick={(e) => {
                   e.preventDefault();
@@ -43,6 +36,13 @@ export function LandingSection({ desks, replayData, onStartDrill, onNavigate, t 
               >
                 {t("hero.cta.openHub")}
               </a>
+              <button
+                type="button"
+                className="btn btn-quiet"
+                onClick={() => onStartDrill("cyclone")}
+              >
+                {t("hero.cta.cyclone")}
+              </button>
             </div>
             <p className="hero-note">{t("hero.drillNote")}</p>
           </div>
@@ -53,6 +53,7 @@ export function LandingSection({ desks, replayData, onStartDrill, onNavigate, t 
               <Badge variant="demo">{t("badge.demo")}</Badge>
             </div>
             <DistanceSchematic
+              stacked
               destination={{ name: "DEMO DATA: Community Hall Adyar", distanceKm: 1.4 }}
               alternatives={[
                 { id: "alt-1", distanceKm: 2.1 },

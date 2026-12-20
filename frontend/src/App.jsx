@@ -195,9 +195,12 @@ export default function App() {
 
   const syncUi = useCallback(() => {
     const shown = currentMode();
+    // Deduplicate any repeated sentence inside describeMode() when proxy reason mirrors the prefix.
+    const parts = shown.label.split(/(?<=\.)\s+/).map((s) => s.trim()).filter(Boolean);
+    const cleanLabel = [...new Set(parts)].join(" ");
     setModeInfo({
       mode: shown.mode,
-      label: shown.label,
+      label: cleanLabel,
       state: coreRef.current.llm ? coreRef.current.llm.state : "unknown",
     });
     try {
@@ -555,7 +558,7 @@ export default function App() {
               aria-label={theme === "dark" ? t("nav.theme.light") : t("nav.theme.dark")}
               onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
             >
-              {theme === "dark" ? "Light" : "Dark"}
+              {theme === "dark" ? "Light mode" : "Dark mode"}
             </button>
           </div>
         </div>

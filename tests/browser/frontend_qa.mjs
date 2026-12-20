@@ -102,17 +102,18 @@ async function main() {
     await client.send("Network.enable", {}, sessionId);
     await client.send("Runtime.enable", {}, sessionId);
 
-    client.on("Network.requestWillBeSent", (evt) => {
-      try {
-        const u = new URL(evt.request.url);
-        if (u.protocol === "http:" || u.protocol === "https:") hostsSeen.add(u.host);
-        report.requests += 1;
-      } catch {
-        /* ignore data: / blob: */
+    client.onEvent((msg) => {
+      if (msg.method === "Network.requestWillBeSent") {
+        try {
+          const u = new URL(msg.params.request.url);
+          if (u.protocol === "http:" || u.protocol === "https:") hostsSeen.add(u.host);
+          report.requests += 1;
+        } catch {
+          /* ignore data: / blob: */
+        }
+      } else if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") {
+        consoleErrors.push((msg.params.args || []).map((a) => a.value || a.description || "").join(" "));
       }
-    });
-    client.on("Runtime.consoleAPICalled", (evt) => {
-      if (evt.type === "error") consoleErrors.push(evt.args.map((a) => a.value || a.description || "").join(" "));
     });
 
     console.log("== 1. Landing & Hub responsive + theme + reduced motion");
@@ -121,7 +122,9 @@ async function main() {
     await waitForExpr(client, sessionId, "Boolean(window.lanternHub && window.lanternHub.ready())", 15000);
     await CdpClient.sleep(700);
 
-    // Check fonts loaded
+    // Wait for fonts & initial runtime idle boot, then check fonts
+    await waitForExpr(client, sessionId, "Boolean(document.querySelector('#ns-newchat'))", 10000).catch(() => undefined);
+    await CdpClient.sleep(400);
     const loadedFonts = await evalJson(
       client,
       sessionId,
@@ -172,9 +175,9 @@ async function main() {
     check(over360.scroll <= over360.inner + 1, "no horizontal overflow at 360 px", `${over360.scroll}/${over360.inner}`);
     await shot(client, sessionId, "04-landing-mobile-360.png", false);
 
-    // Reset to 1280 light for E2E drills
+    // Reset to 1280 light with reduced motion off? Keep instant scroll for crisp screenshot framing!
     await client.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 820, deviceScaleFactor: 1, mobile: false }, sessionId);
-    await client.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }, { name: "prefers-color-scheme", value: "light" }] }, sessionId);
+    await client.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }, { name: "prefers-color-scheme", value: "light" }] }, sessionId);
 
     console.log("\n== 2. Flood drill E2E (?drill=flood&start=1)");
     await client.send("Page.navigate", { url: "http://127.0.0.1:8794/?drill=flood&start=1" }, sessionId);
@@ -186,7 +189,7 @@ async function main() {
       const hasPending = await evalJson(client, sessionId, `Boolean(document.querySelector('[data-testid="consent-card"]:not([data-decision])'))`);
       if (hasPending) {
         floodCards += 1;
-        await evalJson(client, sessionId, `document.querySelector('[data-testid="consent-card"]:not([data-decision])').scrollIntoView({ block: 'center' }); true;`);
+        await evalJson(client, sessionId, `(() => { const el = document.querySelector('[data-testid="consent-card"]:not([data-decision])'); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 120; window.scrollTo(0, Math.max(0, y)); } return true; })()`);
         await CdpClient.sleep(250);
         if (floodCards === 1) await shot(client, sessionId, "05-consent-card.png", false);
         await evalJson(client, sessionId, `document.querySelector('[data-testid="consent-card"]:not([data-decision]) [data-testid="consent-allow"]').click(); true;`);
@@ -200,10 +203,10 @@ async function main() {
     const floodPlan = await evalJson(client, sessionId, `document.querySelector('#plan')?.textContent || ''`);
     check(floodCards === 2, "flood drill showed 2 consent cards", `${floodCards}`);
     check(/DRILL/.test(floodPlan), "flood drill plan carries DRILL marker");
-    await evalJson(client, sessionId, `document.querySelector('#plan-heading')?.scrollIntoView({ block: 'start' }); true;`);
-    await CdpClient.sleep(300);
+    await evalJson(client, sessionId, `(() => { const el = document.querySelector('#plan-heading'); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 100)); return true; })()`);
+    await CdpClient.sleep(250);
     await shot(client, sessionId, "06-hub-plan-schematic.png", false);
-    await evalJson(client, sessionId, `document.querySelector('#ledger')?.scrollIntoView({ block: 'start' }); true;`);
+    await evalJson(client, sessionId, `(() => { const el = document.querySelector('#ledger'); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 80)); return true; })()`);
     await CdpClient.sleep(250);
     await shot(client, sessionId, "07-ledger.png", false);
 

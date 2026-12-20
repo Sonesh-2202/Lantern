@@ -125,3 +125,12 @@ p { margin: 0; max-width: 68ch; }
   font-weight: 600;
 }
 .assistant-panels { display: grid; gap: 0.75rem; }
+
+/* Harmonise vendored read-only runtime DOM (#agent-app) for WCAG 2.2 AA contrast & 44px targets */
+#agent-app { color: var(--ink); }
+#agent-app button, #agent-app select, #agent-app input[type="text"], #agent-app input[type="password"], #agent-app input[type="url"] { min-height: 44px; }
+#agent-app .ns-title, #agent-app .ns-agents > h3, #agent-app .ns-action-status > summary, #agent-app .ns-arole, #agent-app .ns-aname, #agent-app .ns-msg, #agent-app label { color: var(--ink) !important; }
+#agent-app #ns-newchat, #agent-app #ns-devtoggle, #agent-app .ns-btn { color: var(--ink) !important; background: var(--surface-alt) !important; border-color: var(--border-strong) !important; }
+#agent-app .ns-anode, #agent-app .ns-panel, #agent-app .ns-card, #agent-app .ns-settings, #agent-app .ns-action-status { background: var(--bg) !important; border-color: var(--border) !important; color: var(--ink) !important; }
+#agent-app .ns-muted, #agent-app .ns-sub, #agent-app .ns-hint, #agent-app .ns-ameta, #agent-app .ns-stat, #agent-app small { color: var(--ink-muted) !important; }
+#agent-app input, #agent-app select, #agent-app textarea { background: var(--surface) !important; color: var(--ink) !important; border-color: var(--border-strong) !important; }

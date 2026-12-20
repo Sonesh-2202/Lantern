@@ -1,6 +1,6 @@
 import React from "react";
 
-export function DistanceSchematic({ destination, alternatives = [], cell = "tf346", title, note }) {
+export function DistanceSchematic({ destination, alternatives = [], cell = "tf346", title, note, stacked = false }) {
   const destKm = typeof destination?.distanceKm === "number" ? destination.distanceKm : null;
   const maxKm = Math.max(
     2,
@@ -11,23 +11,12 @@ export function DistanceSchematic({ destination, alternatives = [], cell = "tf34
   const destX = 72 + scale(destKm ?? 1.2);
 
   return (
-    <div className="schematic-card">
-      <div>
-        <h3>{title}</h3>
-        <p className="muted" style={{ fontSize: "0.875rem", marginTop: "4px" }}>
-          {note}
-        </p>
-        {destination && (
-          <p className="tabular" style={{ fontWeight: 700, marginTop: "8px", fontSize: "0.95rem" }}>
-            {destination.name}
-            {destKm !== null ? ` (${destKm.toFixed(1)} km)` : ""}
-          </p>
-        )}
-      </div>
+    <div className={`schematic-card${stacked ? " schematic-card-stacked" : ""}`}>
       <svg
-        width="280"
-        height="112"
+        width="100%"
+        height="116"
         viewBox="0 0 280 112"
+        preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label={destination ? `Schematic distance from area ${cell} to ${destination.name}` : `Coarse area cell ${cell}`}
       >
@@ -63,6 +52,18 @@ export function DistanceSchematic({ destination, alternatives = [], cell = "tf34
         })}
         <circle cx="72" cy="60" r="6" fill="var(--ink)" />
       </svg>
+      <div>
+        <h3>{title}</h3>
+        <p className="muted" style={{ fontSize: "0.875rem", marginTop: "4px" }}>
+          {note}
+        </p>
+        {destination && (
+          <p className="tabular" style={{ fontWeight: 700, marginTop: "8px", fontSize: "0.95rem" }}>
+            {destination.name}
+            {destKm !== null ? ` (${destKm.toFixed(1)} km)` : ""}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

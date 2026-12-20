@@ -33,7 +33,7 @@ export function ReceiptReplay({ data, t }) {
         <div className="btn-row">
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-secondary"
             onClick={() => {
               if (visibleCount >= events.length) setVisibleCount(1);
               setPlaying((p) => !p);

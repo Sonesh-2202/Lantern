@@ -28,11 +28,18 @@ export function LedgerSection({ receipts, t }) {
               </thead>
               <tbody>
                 {receipts.map((r, idx) => {
-                  const when = r.at ? new Date(r.at).toLocaleTimeString("en-GB", { hour12: false }) : "—";
+                  const rawTime = r.at || r.timestamp || r.decidedAt || r.createdAt;
+                  const when = rawTime
+                    ? new Date(rawTime).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })
+                    : "—";
                   const variant =
                     r.decision === "allowed" ? "ok" : r.decision === "auto_declined" ? "extreme" : "severe";
+                  const sharedLabels = Array.isArray(r.fields)
+                    ? r.fields.map((f) => (typeof f === "string" ? f : f?.name || f?.field || "")).filter(Boolean)
+                    : [];
+                  const keptCount = Array.isArray(r.withheld) ? r.withheld.length : 0;
                   return (
-                    <tr key={`${r.at || idx}-${idx}`}>
+                    <tr key={`${rawTime || idx}-${idx}`}>
                       <td className="tabular">{when}</td>
                       <td>
                         <strong>{r.destinationLabel || "(unknown)"}</strong>
@@ -43,16 +50,16 @@ export function LedgerSection({ receipts, t }) {
                       </td>
                       <td>{r.exactSentence ? `“${r.exactSentence}”` : r.reason || "—"}</td>
                       <td style={{ fontSize: "0.82rem" }}>
-                        {Array.isArray(r.fields) && r.fields.length > 0 && (
+                        {sharedLabels.length > 0 && (
                           <div>
                             <strong>Shared: </strong>
-                            {r.fields.join(", ")}
+                            {sharedLabels.join(", ")}
                           </div>
                         )}
-                        {Array.isArray(r.withheld) && r.withheld.length > 0 && (
+                        {keptCount > 0 && (
                           <div className="muted">
                             <strong>Kept: </strong>
-                            {r.withheld.length} field(s)
+                            {`${keptCount} field(s)`}
                           </div>
                         )}
                       </td>
