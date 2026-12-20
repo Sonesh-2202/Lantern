@@ -114,8 +114,8 @@ async function main() {
       const r = await get(url);
       const network = parseJson(r, url);
       if (!Array.isArray(network.tools) || network.tools.length === 0) throw new Error("the network file lists no tools");
-      if (site.key === undefined && network.tools[0]?.name !== "lantern_hub_assistant") {
-        throw new Error(`the hub's first tool is "${network.tools[0]?.name}", not lantern_hub_assistant`);
+      if (site.key === undefined && network.tools[0]?.name !== "lantern_coordinator") {
+        throw new Error(`the hub's first tool is "${network.tools[0]?.name}", not lantern_coordinator`);
       }
       if (site.key === undefined) {
         for (const k of DESK_KEYS) {

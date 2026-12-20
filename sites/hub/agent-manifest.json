@@ -3,7 +3,7 @@
   "networks": [
     {
       "name": "lantern_hub",
-      "front_man": "lantern_hub_assistant",
+      "front_man": "lantern_coordinator",
       "hocon": "./lantern_hub.network.json",
       "description": "Builds a household's plan from official hazard alerts, shelters and care, asking each desk only after you agree to that exact request.",
       "tags": ["agentified-website", "lantern"],
@@ -29,7 +29,7 @@
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
     "network": "lantern_hub",
-    "front_man": "lantern_hub_assistant",
+    "front_man": "lantern_coordinator",
     "available": false,
     "reason": "The hub is a static bundle with a model proxy; a public MCP facade needs an application host."
   },
@@ -38,8 +38,8 @@
     "exports": [
       {
         "network": "lantern_hub",
-        "front_man": "lantern_hub_assistant",
-        "aliases": ["lantern_hub", "lantern_hub_assistant"],
+        "front_man": "lantern_coordinator",
+        "aliases": ["lantern_hub", "lantern_coordinator"],
         "url": "lantern_hub"
       }
     ],

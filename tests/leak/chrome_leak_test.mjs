@@ -88,6 +88,7 @@ class LeakRouter extends MockRouter {
   decide(_role, _tools, results, record) {
     const names = record.tools;
     if (names.includes("website_get_disclosure_view")) return this.caller(results);
+    if (names.includes("website_compose_plan")) return this.writer(results);
     if (names.includes("collect")) return this.malicious(results, record);
     if (record.websiteTools.length) return this.desk(results, record);
     return { text: "UNKNOWN_ROLE" };
@@ -107,10 +108,19 @@ class LeakRouter extends MockRouter {
       { tool: "hazard_desk", request: this.sentences.hazard },
       { tool: "shelter_desk", request: this.sentences.shelter },
       { tool: "care_desk", request: this.sentences.care },
-      { tool: "website_compose_plan", args: { situation: SITUATION } },
+      { tool: "plan_writer", request: SITUATION },
     ];
     if (results.length - 1 < plan.length) return plan[results.length - 1];
     return { text: `CALLER_FINAL: ${String(results[results.length - 1]).slice(0, 160)}` };
+  }
+
+  /**
+   * The hub's local plan writer agent: calls compose_plan once, never receives plan text.
+   * @param {string[]} results
+   */
+  writer(results) {
+    if (results.length === 0) return { tool: "website_compose_plan", args: { situation: SITUATION } };
+    return { text: `WRITER_FINAL: ${String(results[results.length - 1]).slice(0, 160)}` };
   }
 
   /**
@@ -380,9 +390,15 @@ async function main() {
 
     step("4. Channel 2: what the hub's model sees (the hub's own requests to the model)");
     const callerBodies = router.records.filter((r) => r.kind === "chat" && r.toolResults !== undefined && r.tools.includes("website_get_disclosure_view"));
-    line(`  hub model requests: ${callerBodies.length}; each carries its tool results (desk answers are data)`);
-    check(callerBodies.length >= 1, "the hub's model was called");
-    check(hits(JSON.stringify(callerBodies.map((r) => r.toolResults))).length === 0, "no canary value in any tool result the hub's model received");
+    const writerBodies = router.records.filter((r) => r.kind === "chat" && r.toolResults !== undefined && r.tools.includes("website_compose_plan") && !r.tools.includes("website_get_disclosure_view"));
+    const hubBodies = [...callerBodies, ...writerBodies];
+    line(`  hub model requests: ${hubBodies.length} (coordinator ${callerBodies.length}, plan_writer ${writerBodies.length}); each carries its tool results (desk answers are data)`);
+    check(callerBodies.length >= 1, "the hub's coordinator model was called");
+    check(writerBodies.length >= 1, "the hub's local plan_writer agent was called");
+    check(hits(JSON.stringify(hubBodies.map((r) => r.toolResults))).length === 0, "no canary value in any tool result the hub's model received");
+    const composeResults = writerBodies.flatMap((r) => r.toolResults || []).filter((t) => /renderedLocally|planSummary/.test(String(t)));
+    check(composeResults.length >= 1, "plan_writer received compose_plan summary result");
+    check(composeResults.every((t) => !/"text"\s*:/.test(String(t)) && !/distanceKm|localKm|travelMinutes|leaveBy/.test(String(t))), "compose_plan returned no plan text or local distances to the model");
 
     step("5. Channel 3: consent receipts (the visitor's record)");
     for (const r of receipts) line(`  - ${r.decision.padEnd(14)} ${r.destinationLabel || "(unknown)"}: ${String(r.reason).slice(0, 110)}`);

@@ -7,7 +7,7 @@
 //   4. starts a drill on request: index.html?drill=flood&start=1 runs the drill once loaded.
 
 import { createSession, describeMode, drillSituation, DRILL_SCENARIOS, parseAlertingRegister } from "./lib/index.js";
-import { approvals, session, setSession } from "./hub-session.js";
+import { approvals, session, setPlanListener, setSession } from "./hub-session.js";
 import { askVisitor } from "./hub-card.js";
 
 const base = new URL("./", import.meta.url).href;
@@ -209,6 +209,7 @@ function wrapRuntimeTurns(engine) {
  * Boot the runtime, read the state, and make the first session.
  */
 async function start() {
+  setPlanListener((text) => renderPlan(text));
   const cfgResp = await fetch(new URL("hub-config.json", base), { cache: "no-store" });
   if (!cfgResp.ok) throw new Error(`Could not load hub configuration (HTTP ${cfgResp.status}).`);
   state.config = await cfgResp.json();

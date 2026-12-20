@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lantern Style Tile B — Safety Card</title>
+  <style>
+    :root, [data-theme="light"] {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-alt: #eff2f6;
+      --border: #c4ccd6;
+      --border-strong: #1d2430;
+      --ink: #15181c;
+      --ink-muted: #3b4350;
+      --accent: #174b87;
+      --accent-ink: #ffffff;
+      --accent-soft: #e9f0f8;
+      --highlight: #8f5400;
+      --sev-extreme: #8f1d14;
+      --sev-extreme-bg: #fcebe9;
+      --sev-severe: #944000;
+      --sev-severe-bg: #fdf0e3;
+      --sev-moderate: #6e5200;
+      --sev-moderate-bg: #faf3d4;
+      --sev-minor: #174b87;
+      --sev-minor-bg: #e9f0f8;
+      --drill-fg: #543a00;
+      --drill-bg: #ffefc2;
+      --drill-bd: #1d2430;
+      --demo-fg: #262c34;
+      --demo-bg: #eceff2;
+      --demo-bd: #4c5664;
+    }
+    [data-theme="dark"] {
+      --bg: #161618;
+      --surface: #202124;
+      --surface-alt: #292b2f;
+      --border: #42464f;
+      --border-strong: #8d939e;
+      --ink: #f1f2f4;
+      --ink-muted: #b8bdc7;
+      --accent: #7fb1ec;
+      --accent-ink: #0f1620;
+      --accent-soft: #1d2836;
+      --highlight: #e2a944;
+      --sev-extreme: #f39d96;
+      --sev-extreme-bg: #321b19;
+      --sev-severe: #f2b066;
+      --sev-severe-bg: #302214;
+      --sev-moderate: #e8ca5c;
+      --sev-moderate-bg: #2c2712;
+      --sev-minor: #7fb1ec;
+      --sev-minor-bg: #1b2735;
+      --drill-fg: #f7d97e;
+      --drill-bg: #2d2511;
+      --drill-bd: #d8b245;
+      --demo-fg: #d1d5db;
+      --demo-bg: #282a2e;
+      --demo-bd: #8a9099;
+    }
+    * { box-sizing: border-box; }
+    /* avoid-ai-design-ignore: T7 (offline style-tile preview; subsetted OFL woff2 ships in Phase F2) */
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", "Bahnschrift", "Segoe UI", "Nirmala UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      padding: 28px;
+    }
+    .tile { max-width: 1180px; margin: 0 auto; display: grid; gap: 20px; }
+    .masthead {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px;
+      border-top: 4px solid var(--border-strong); border-bottom: 2px solid var(--border-strong); padding: 14px 0;
+    }
+    .masthead h1 { margin: 0; font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
+    .masthead p { margin: 0; color: var(--ink-muted); font-size: 0.95rem; }
+    .grid-main { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+    @media (max-width: 820px) { .grid-main { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 2px solid var(--border-strong); border-radius: 2px; padding: 18px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 700; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .swatch { border: 1.5px solid var(--border-strong); border-radius: 2px; overflow: hidden; }
+    .swatch-color { height: 48px; }
+    .swatch-meta { padding: 6px 8px; font-size: 0.8rem; background: var(--surface); }
+    .swatch-meta strong { display: block; color: var(--ink); font-weight: 700; }
+    .swatch-meta span { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .type-spec { display: grid; gap: 10px; }
+    .type-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .t-h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+    .t-body { font-size: 1rem; }
+    .t-num { font-size: 1.08rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .t-indic { font-size: 1rem; line-height: 1.6; }
+    .t-note { font-size: 0.8rem; color: var(--ink-muted); white-space: nowrap; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 2px;
+      font-size: 0.85rem; font-weight: 700; border: 1.5px solid transparent; line-height: 1.2;
+    }
+    .chip-extreme { color: var(--sev-extreme); background: var(--sev-extreme-bg); border-color: var(--sev-extreme); }
+    .chip-severe { color: var(--sev-severe); background: var(--sev-severe-bg); border-color: var(--sev-severe); }
+    .chip-moderate { color: var(--sev-moderate); background: var(--sev-moderate-bg); border-color: var(--sev-moderate); }
+    .chip-minor { color: var(--sev-minor); background: var(--sev-minor-bg); border-color: var(--sev-minor); }
+    .chip-drill { color: var(--drill-fg); background: var(--drill-bg); border: 2px solid var(--drill-bd); }
+    .chip-demo { color: var(--demo-fg); background: var(--demo-bg); border: 1.5px dashed var(--demo-bd); }
+    .consent-card {
+      border: 2px solid var(--border-strong); border-radius: 2px; padding: 16px; background: var(--surface);
+      display: grid; gap: 12px;
+    }
+    .consent-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1.5px solid var(--border); padding-bottom: 8px; }
+    .consent-head h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .consent-quote {
+      margin: 0; padding: 12px; background: var(--surface-alt); border: 1px solid var(--border-strong);
+      border-radius: 2px; font-size: 0.96rem;
+    }
+    .consent-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.88rem; }
+    .consent-cols h4 { margin: 0 0 6px; font-size: 0.88rem; font-weight: 700; }
+    .consent-cols ul { margin: 0; padding-left: 18px; color: var(--ink-muted); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      min-height: 44px; min-width: 112px; padding: 10px 18px; border-radius: 2px;
+      font: inherit; font-weight: 700; cursor: pointer; border: 2px solid transparent;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--accent); border-color: var(--accent); }
+    .steps { display: grid; gap: 8px; margin-top: 12px; }
+    .step-item { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--surface);
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex: 0 0 auto;
+    }
+    .fit { font-size: 0.92rem; color: var(--ink-muted); margin: 0; }
+    .fit strong { color: var(--ink); }
+    .footer-note { font-size: 0.8rem; color: var(--ink-muted); border-top: 2px solid var(--border); padding-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="tile">
+    <header class="masthead">
+      <div>
+        <h1>Direction B: Safety Card</h1>
+        <p>Airline seat-pocket manual and station placard. Neutral white stock, bold 2px frames, international cobalt blue.</p>
+      </div>
+      <div class="chips">
+        <span class="chip chip-drill"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"/><line x1="2" y1="12" x2="12" y2="2" stroke="currentColor" stroke-width="1.5"/></svg>DRILL</span>
+        <span class="chip chip-demo"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2"/></svg>DEMO DATA</span>
+      </div>
+    </header>
+
+    <div class="grid-main">
+      <section class="panel">
+        <h2>Palette &amp; Contrast Roles</h2>
+        <div class="swatches">
+          <div class="swatch"><div class="swatch-color" style="background:var(--bg);border-bottom:1.5px solid var(--border-strong)"></div><div class="swatch-meta"><strong>Cardstock</strong><span>#FAFAFA / #161618</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:var(--surface-alt);border-bottom:1.5px solid var(--border-strong)"></div><div class="swatch-meta"><strong>Inset Band</strong><span>#EFF2F6 / #292B2F</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:var(--ink)"></div><div class="swatch-meta"><strong>Placard Ink</strong><span>#15181C / #F1F2F4</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:var(--accent)"></div><div class="swatch-meta"><strong>Action Blue</strong><span>#174B87 / #7FB1EC</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:var(--highlight)"></div><div class="swatch-meta"><strong>Safety Ochre</strong><span>#8F5400 / #E2A944</span></div></div>
+          <div class="swatch"><div class="swatch-color" style="background:var(--sev-extreme)"></div><div class="swatch-meta"><strong>Extreme Alert</strong><span>#8F1D14 / #F39D96</span></div></div>
+        </div>
+        <h2 style="margin-top:16px">Colour-Blind-Safe Severity</h2>
+        <div class="chips">
+          <span class="chip chip-extreme"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><polygon points="4.2,1 9.8,1 13,4.2 13,9.8 9.8,13 4.2,13 1,9.8 1,4.2" fill="currentColor"/></svg>Extreme</span>
+          <span class="chip chip-severe"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><polygon points="7,1.5 13,12.5 1,12.5" fill="currentColor"/></svg>Severe</span>
+          <span class="chip chip-moderate"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><polygon points="7,1 13,7 7,13 1,7" fill="currentColor"/></svg>Moderate</span>
+          <span class="chip chip-minor"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="currentColor"/></svg>Minor</span>
+        </div>
+        <h2 style="margin-top:16px">Ordered Sequence (real steps only)</h2>
+        <div class="steps">
+          <div class="step-item"><span class="step-num">1</span><span>Read the exact request sentence on the card.</span></div>
+          <div class="step-item"><span class="step-num">2</span><span>Choose Allow once or Decline for each desk.</span></div>
+          <div class="step-item"><span class="step-num">3</span><span>Save the A4 printable pack for offline use.</span></div>
+        </div>
+      </section>
+
+      <section class="panel" style="display:grid;gap:16px">
+        <div>
+          <h2>Type Pair (OFL, self-hosted in F2)</h2>
+          <div class="type-spec">
+            <div class="type-row"><span class="t-h1">Run a 30-second drill</span><span class="t-note">IBM Plex Sans 700</span></div>
+            <div class="type-row"><span class="t-body">Official alerts are the source of truth. Each desk asks once before sending anything.</span><span class="t-note">IBM Plex Sans 400</span></div>
+            <div class="type-row"><span class="t-num">14:05 IST &nbsp; 1.4 km &nbsp; tf346</span><span class="t-note">Tabular figures</span></div>
+            <div class="type-row"><span class="t-indic" lang="hi">आधिकारिक चेतावनी सर्वोपरि है।</span><span class="t-note">IBM Plex Devanagari</span></div>
+            <div class="type-row"><span class="t-indic" lang="ta">அதிகாரப்பூர்வ எச்சரிக்கையே முதன்மையானது.</span><span class="t-note">Noto Sans Tamil</span></div>
+          </div>
+        </div>
+
+        <div class="consent-card">
+          <div class="consent-head">
+            <h3>Send this request to Lantern Shelter Desk?</h3>
+            <span class="chip chip-minor">shelter_match</span>
+          </div>
+          <p class="consent-quote">“Find open shelters near geohash area tf346 for 2 people; needs: step-free access, power for a medical device.”</p>
+          <div class="consent-cols">
+            <div>
+              <h4>Desk receives</h4>
+              <ul><li>Area cell tf346 (~5 km)</li><li>Party size: 2</li><li>Step-free &amp; power need</li></ul>
+            </div>
+            <div>
+              <h4>Stays on device</h4>
+              <ul><li>Names &amp; contacts</li><li>Exact home address</li><li>Vehicle status</li></ul>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button">Allow once</button>
+            <button class="btn btn-secondary" type="button">Decline</button>
+            <button class="btn btn-ghost" type="button">View ledger</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="fit"><strong>Why it fits Lantern:</strong> Instantly reads as a safety document, not a startup site. Heavy 2px frames print sharply on black-and-white A4 printers for the offline pack and school or factory posters.</p>
+    <footer class="footer-note">
+      <span>Preview rendered offline with local fallback fonts (subsetted OFL woff2 added in F2)</span>
+      <span>WCAG 2.2 AA+, targets ≥ 44 px, zero gradients, zero shadows</span>
+    </footer>
+  </div>
+</body>
+</html>

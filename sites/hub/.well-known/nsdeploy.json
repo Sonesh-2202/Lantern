@@ -3,10 +3,10 @@
   "exports": [
     {
       "network": "lantern_hub",
-      "front_man": "lantern_hub_assistant",
+      "front_man": "lantern_coordinator",
       "aliases": [
         "lantern_hub",
-        "lantern_hub_assistant"
+        "lantern_coordinator"
       ],
       "url": "lantern_hub"
     }
