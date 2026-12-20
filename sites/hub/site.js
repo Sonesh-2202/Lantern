@@ -6,15 +6,15 @@
 //        - without it (deterministic): the page calls each desk's public read directly;
 //   4. starts a drill on request: index.html?drill=flood&start=1 runs the drill once loaded.
 
-import { createSession, describeMode, drillSituation, DRILL_SCENARIOS } from "./lib/index.js";
+import { createSession, describeMode, drillSituation, DRILL_SCENARIOS, parseAlertingRegister } from "./lib/index.js";
 import { approvals, session, setSession } from "./hub-session.js";
 import { askVisitor } from "./hub-card.js";
 
 const base = new URL("./", import.meta.url).href;
 const $ = (/** @type {string} */ selector) => document.querySelector(selector);
 
-/** @type {{config: any, llm: any, engine: any, household: any, drill: string | null}} */
-const state = { config: null, llm: null, engine: null, household: null, drill: null };
+/** @type {{config: any, llm: any, engine: any, household: any, drill: string | null, register: any[]}} */
+const state = { config: null, llm: null, engine: null, household: null, drill: null, register: [] };
 
 /**
  * Read the demo model's state flag from the proxy.
@@ -65,6 +65,22 @@ async function directTransport({ desk, request }) {
 }
 
 /**
+ * Load the bundled WMO alerting authority register so live alerts can be verified in the browser.
+ * @returns {Promise<any[]>}
+ */
+async function loadWmoRegister() {
+  try {
+    const response = await fetch(new URL("data/wmo-register.rss.xml", base), { cache: "no-store" });
+    if (!response.ok) return [];
+    const xml = await response.text();
+    const parsed = parseAlertingRegister(xml);
+    return parsed.ok ? parsed.authorities : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Create the hub session for the current household, mode and drill, and wire the runtime to it.
  */
 function makeSession() {
@@ -74,17 +90,28 @@ function makeSession() {
     desks: state.config.desks,
     transport: directTransport,
     ask: (view) => askVisitor(view),
-    confirm: (ask) => approvals.runtime === true || window.confirm(ask.summary),
+    confirm: (ask) => {
+      if (approvals.runtime === true) { approvals.runtime = false; return true; }
+      return window.confirm(ask.summary);
+    },
     requestedMode: shown.mode === "byok" || shown.mode === "demo_proxy" ? shown.mode : "deterministic",
     hasKey: shown.mode === "byok",
     proxyLive: shown.mode === "demo_proxy",
+    register: state.register,
     region: state.config.region,
     drill: state.drill,
   });
   if (!next.ok) throw new Error(`The household profile is not valid: ${next.errors[0].path} ${next.errors[0].message}`);
   setSession(next);
-  // The runtime asks through engine.onConsent before any partner call. The gate decides.
-  if (state.engine) state.engine.onConsent = (/** @type {any} */ info) => next.gate.onConsent(info);
+  // Clear prior runtime private context and history when switching sessions/drills.
+  if (state.engine) {
+    if (state.engine.slyData && typeof state.engine.slyData === "object") {
+      for (const key of Object.keys(state.engine.slyData)) delete state.engine.slyData[key];
+    }
+    if (Array.isArray(state.engine.history)) state.engine.history.length = 0;
+    // The runtime asks through engine.onConsent before any partner call. The gate decides.
+    state.engine.onConsent = (/** @type {any} */ info) => next.gate.onConsent(info);
+  }
   renderStatus();
   return next;
 }
@@ -137,7 +164,7 @@ async function planDeterministic(situation) {
   renderError("");
   try {
     // Each press of "Make the plan" is one visitor message, with its own budget.
-    session().beginTurn();
+    session().beginTurn(situation);
     const out = await session().firstPlan(situation);
     renderPlan(out.text);
   } catch (error) {
@@ -172,7 +199,7 @@ async function refreshStatus() {
 function wrapRuntimeTurns(engine) {
   const runTurn = engine.runTurn.bind(engine);
   engine.runTurn = (/** @type {string} */ text, /** @type {any} */ options) => {
-    session().beginTurn();
+    session().beginTurn(text);
     renderStatus(); // a key the visitor set since the last message changes the label now
     return runTurn(text, options);
   };
@@ -182,8 +209,11 @@ function wrapRuntimeTurns(engine) {
  * Boot the runtime, read the state, and make the first session.
  */
 async function start() {
-  state.config = await (await fetch(new URL("hub-config.json", base), { cache: "no-store" })).json();
+  const cfgResp = await fetch(new URL("hub-config.json", base), { cache: "no-store" });
+  if (!cfgResp.ok) throw new Error(`Could not load hub configuration (HTTP ${cfgResp.status}).`);
+  state.config = await cfgResp.json();
   state.household = state.config.sampleHousehold;
+  state.register = await loadWmoRegister();
   state.llm = await readLlmState(state.config);
   renderStatus();
   const url = drillFromUrl();
@@ -232,24 +262,39 @@ function download(name, type, text) {
 
 $("#make-plan")?.addEventListener("click", () => planDeterministic(String($("#situation").value || "")));
 $("#run-drill")?.addEventListener("click", () => {
-  const scenario = String($("#drill").value || "");
-  if (DRILL_SCENARIOS.includes(scenario)) runDrill(scenario);
+  try {
+    const scenario = String($("#drill").value || "");
+    if (DRILL_SCENARIOS.includes(scenario)) {
+      runDrill(scenario);
+    } else {
+      // Exit drill mode when "No drill" is chosen.
+      state.drill = null;
+      renderPlan("");
+      renderError("");
+      makeSession();
+    }
+  } catch (error) {
+    renderError(/** @type {Error} */ (error).message);
+  }
 });
 $("#save-pack")?.addEventListener("click", async () => {
-  const out = await session().actions.export_plan_pack();
-  if (out.ok) {
-    download("lantern-plan.json", "application/json", out.json);
-    download("lantern-plan.html", "text/html", out.html);
-  } else renderError(out.reason);
+  try {
+    const out = await session().actions.export_plan_pack();
+    if (out.ok) {
+      download("lantern-plan.json", "application/json", out.json);
+      download("lantern-plan.html", "text/html", out.html);
+    } else renderError(out.reason);
+  } catch (error) {
+    renderError(/** @type {Error} */ (error).message);
+  }
 });
 
 /**
- * A small surface for the leak test and for debugging. Reads and the household setter only;
- * nothing here sends anything.
+ * A small read-mostly surface for the leak test and diagnostics.
+ * Raw session/vault internals are not exposed on window.
  */
 window.lanternHub = {
   ready: () => state.llm !== null,
-  session: () => session(),
   snapshot: () => session().snapshot(),
   receipts: () => session().gate.receipts(),
   modelContext: () => session().modelContext(),
@@ -258,9 +303,16 @@ window.lanternHub = {
   /** The label the page shows, and the state it was derived from. */
   label: () => currentMode(),
   /** @param {any} household */
-  setHousehold: (household) => { state.household = household; makeSession(); },
+  setHousehold: (household) => {
+    const prev = state.household;
+    state.household = household;
+    try { makeSession(); } catch (error) { state.household = prev; throw error; }
+  },
   /** Deterministic mode: the page builds the plan itself, one consent card per desk call. */
   plan: (/** @type {string} */ situation) => planDeterministic(situation),
 };
 
-start();
+start().catch((error) => {
+  console.error("Lantern hub failed to start", error);
+  renderError(/** @type {Error} */ (error).message || "The hub could not start.");
+});

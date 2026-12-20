@@ -56,18 +56,48 @@ function localName(qname) {
 function parseAttrs(src) {
   /** @type {Record<string, string>} */
   const attrs = Object.create(null);
-  const re = /\s*([A-Za-z_][\w.:-]*)\s*=\s*("([^"]*)"|'([^']*)')/y;
+  const re = /([A-Za-z_][\w.:-]*)\s*=\s*("([^"]*)"|'([^']*)')/y;
   let i = 0;
+  let sawFirst = false;
   while (i < src.length) {
-    if (/\s/.test(src[i])) { i++; continue; }
+    let ws = 0;
+    while (i < src.length && /\s/.test(src[i])) { i++; ws++; }
+    if (i >= src.length) break;
+    if (sawFirst && ws === 0) return null;
     re.lastIndex = i;
     const m = re.exec(src);
     if (!m) return null;
-    const key = localName(m[1]);
-    if (key !== "__proto__") attrs[key] = decodeEntities(m[3] ?? m[4] ?? "");
+    const rawName = m[1];
+    const isPrefixed = rawName.includes(":");
+    const key = localName(rawName);
+    // Do not let a namespace-prefixed attribute (e.g. x:href) overwrite an unprefixed one.
+    if (key !== "__proto__" && !(isPrefixed && Object.hasOwn(attrs, key))) {
+      attrs[key] = decodeEntities(m[3] ?? m[4] ?? "");
+    }
+    sawFirst = true;
     i = re.lastIndex;
   }
   return attrs;
+}
+
+/**
+ * Find the closing '>' of a tag, ignoring '>' inside quoted attribute values.
+ * @param {string} src
+ * @param {number} from
+ */
+function findTagEnd(src, from) {
+  let quote = "";
+  for (let i = from; i < src.length; i++) {
+    const ch = src[i];
+    if (quote) {
+      if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === ">") {
+      return i;
+    }
+  }
+  return -1;
 }
 
 /**
@@ -128,7 +158,7 @@ export function parseXml(input, limits = {}) {
     }
     if (src.startsWith("<!", lt)) return { ok: false, error: "DOCTYPE and other declarations are not allowed" };
 
-    const gt = src.indexOf(">", lt + 1);
+    const gt = findTagEnd(src, lt + 1);
     if (gt < 0) return { ok: false, error: "unterminated tag" };
     const inner = src.slice(lt + 1, gt);
 

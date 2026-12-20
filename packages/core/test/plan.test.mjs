@@ -144,7 +144,7 @@ test("verify: catches missing names, extra places, invented numbers and times, a
   const good = [
     "DEMO DATA: this is a practice alert. Go to Riverside School, about 1.0 km away.",
     "Ward 12 Power Point has backup power for the medical device. Government General Hospital and Night Pharmacy are the nearest care points.",
-    "Follow Lantern demo fixture (not an official authority) instructions.",
+    "Follow Lantern demo fixture (not an official authority) instructions. © OpenStreetMap contributors (ODbL).",
   ].join(" ");
   const ok = verifyText(good, plan);
   assert.deepEqual(ok.problems, []);

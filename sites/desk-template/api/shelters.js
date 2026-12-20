@@ -1,4 +1,4 @@
-// GET /api/shelters?op=find&cell=<geohash>[&partySize=&wheelchair=&stepFree=&medicalPower=&refrigeration=&pets=&maxDistanceKm=]
+﻿// GET /api/shelters?op=find&cell=<geohash>[&partySize=&wheelchair=&stepFree=&medicalPower=&refrigeration=&pets=&maxDistanceKm=]
 // GET /api/shelters?op=get&id=<shelter id>
 //
 // Inside one of the curated areas, the answer comes from data/shelters.json (DEMO DATA for the
@@ -15,7 +15,7 @@ import { defaultStore, heldPlaces, STORAGE_MEMORY } from "../server/store.js";
 
 // The primary Overpass server is tried first; its public mirror is the second. The primary timed out from the build machine in the Phase 3 live check.
 const OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
-const USER_AGENT = "lantern-desk-template/0.3 (+https://github.com/Sonesh-2202/Lantern)";
+const USER_AGENT = "lantern-shelter-desk/0.3 (+https://github.com/Sonesh-2202/Lantern)";
 const TIMEOUT_MS = 12000;
 const MAX_CHARS = 3_000_000;
 const CACHE_OK = { "Cache-Control": "public, max-age=30", "CDN-Cache-Control": "public, s-maxage=120, stale-while-revalidate=300" };
@@ -135,7 +135,7 @@ async function overpass(fetchImpl, query) {
  * @param {number} originUncertaintyKm
  */
 export function constraintsFrom(q, origin, originUncertaintyKm) {
-  const flag = (k) => (q[k] === undefined ? undefined : q[k] === "1" || q[k] === "true");
+  const flag = (k) => (q[k] === undefined ? undefined : q[k] === "1" || q[k] === "true" || q[k] === "yes");
   const int = (k, min, max, fallback) => {
     const n = Number(q[k]);
     return q[k] !== undefined && Number.isInteger(n) && n >= min && n <= max ? n : fallback;
@@ -204,8 +204,9 @@ export async function buildFind({ cell, q, now = Date.now(), fetchImpl = fetch, 
     const extra = notes.get(m.shelter.id);
     if (extra && extra.length) m.flags = [...m.flags, ...extra];
   }
-  const facts = toShelterFacts({ fetchedAt: now, coverage, matches });
-  return { status: 200, body: facts, headers: { ...CACHE_OK, "X-Lantern-Demo-Store": store.kind } };
+  const facts = { ...toShelterFacts({ fetchedAt: now, coverage, matches }), storage: store.kind };
+  const headers = coverage.status === "none" ? { "Cache-Control": "public, max-age=15", "CDN-Cache-Control": "public, s-maxage=15", "X-Lantern-Demo-Store": store.kind } : { ...CACHE_OK, "X-Lantern-Demo-Store": store.kind };
+  return { status: 200, body: facts, headers };
 }
 
 /**
@@ -236,7 +237,7 @@ export async function buildGet({ id, now = Date.now(), data, store = defaultStor
     unknowns: [],
     explanation: `Requested by id: ${shelter.name}.`,
   };
-  return { status: 200, body: toShelterFacts({ fetchedAt: now, coverage: { status: "demo", note: "This desk's own record (DEMO DATA)." }, matches: [match] }), headers: CACHE_OK };
+  return { status: 200, body: { ...toShelterFacts({ fetchedAt: now, coverage: { status: shelter.source === "community" ? "curated" : "demo", note: `This desk's own record${shelter.source === "demo" ? " (DEMO DATA)" : ""}.` }, matches: [match] }), storage: store.kind }, headers: { ...CACHE_OK, "X-Lantern-Demo-Store": store.kind } };
 }
 
 /**

@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node ../tools/gen-config.mjs --env \"${LANTERN_ENV:?set LANTERN_ENV to production}\"",
+  "buildCommand": "node ../../tools/gen-config.mjs --env \"${LANTERN_ENV:?set LANTERN_ENV to production}\"",
   "outputDirectory": ".",
   "headers": [
     {

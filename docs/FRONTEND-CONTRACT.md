@@ -36,7 +36,7 @@ Rules for the links:
 3. Before each desk call the page shows one consent card with the exact sentence to be sent, what
    the desk receives, and what stays on the device. The visitor presses **Allow once** or **Decline**.
    The drill does not run without these answers. The landing page must say so.
-4. The plan appears in `#plan`, starting with the line `DRILL: practice only, not a real emergency.`
+4. The plan appears in `#plan`, with the plan title on line 1 and `DRILL: practice only, not a real emergency.` on line 2.
 
 Checked: flood asks 2 cards, cyclone asks 3, and both plans carry the DRILL marker.
 
@@ -49,16 +49,22 @@ Checked: flood asks 2 cards, cyclone asks 3, and both plans carry the DRILL mark
 { "state": "live", "mode": "demo_proxy", "reason": "The demo model is answering.", "model": "alibaba/qwen3.8-flash" }
 ```
 
-| `state` | `mode` | Meaning | Show the visitor |
+| `state` | API `mode` | Display `mode` (`describeMode`) | Show the visitor (`describeMode` in `packages/core/src/mode.js`) |
 |---|---|---|---|
-| `live` | `demo_proxy` | The model answers. | "Demo model on" |
-| `disabled` | `deterministic` | The operator switched the model off. | "Plans are built by rules. No model call." |
-| `expired` | `deterministic` | The Otari credits have expired. | The same wording as `disabled`. |
-| `budget_refused` | `deterministic` | The model's budget is used up for now. | The same wording as `disabled`. |
-| `unavailable` | `deterministic` | The model is not reachable right now. | The same wording as `disabled`. |
+| `live` | `demo_proxy` | `demo_proxy` | "Demo model on: Otari, through the Lantern proxy." |
+| `disabled` | `deterministic` | `deterministic` | "Plans are built by rules, with no model call." (plus reason) |
+| `expired` | `deterministic` | `deterministic` | The same wording as `disabled`. |
+| `budget_refused` | `deterministic` | `deterministic` | The same wording as `disabled`. |
+| `unavailable` | `deterministic` | `unavailable` | "The demo model is not reachable right now. Plans are built by rules, with no model call." (plus reason) |
+| `unreachable` (client-only) | — | `unavailable` | Same wording as `unavailable`. |
 
-Deterministic mode is complete. It is a full plan, not a reduced one. Use `reason` only as the
-text for an unknown state; the states above have English reasons in the response.
+Deterministic mode is complete. It is a full plan, not a reduced one. The hub appends `reason` from
+`/api/llm/status` when present; landing pages may display their own plain copy for known states.
+
+`POST HUB_ORIGIN/api/llm/chat/completions` rejects cross-origin `Origin` (when present and not
+matching `Host`) and non-`application/json` `Content-Type` (when present), streams SSE
+(`text/event-stream`) when `stream: true`, and returns `503` degraded refusals as
+`text/plain; charset=utf-8` so the runtime displays them cleanly.
 
 ## 4. The 60-second tour
 
@@ -91,7 +97,7 @@ Rules for `tour.json`:
 ## 5. Privacy and labels
 
 - The landing page sends no household data and no plan text to any analytics service.
-- A drill plan says DRILL in English in every language. The page may translate the rest.
+- A drill plan keeps `DRILL DATA` in English in every language (`plan.drillIncluded`, `src.badge.drill`, `step.prefix.drill`). Currently `drill.banner` and `pack.drill` translate `DRILL:` (`ÜBUNG:`, `SIMULACRO:`, `பயிற்சி:`, `अभ्यास:`); keeping English `DRILL` in those banners is tracked in `docs/AFTER-JAN-11.md`. The page may translate the rest.
 - Records are labelled DEMO DATA. A plan that uses them says so, and the landing page must not
   hide the label.
 - Consent decisions are made in the hub. The landing page must not pre-check or auto-answer a card.

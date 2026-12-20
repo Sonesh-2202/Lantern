@@ -64,9 +64,9 @@ export function createVault(householdInput) {
       /** Counts and functional flags only. */
       summary: () => functionalSummary(household),
       /** For the plan builder. The plan holds no names, contacts or coordinates. */
-      householdForPlan: () => household,
+      householdForPlan: () => structuredClone(household),
       /** For the two actions that the visitor confirms first. */
-      householdForExport: () => household,
+      householdForExport: () => structuredClone(household),
     }),
   };
 }
@@ -121,9 +121,19 @@ export function createSession(options) {
   const mode = resolveMode({ requested: options.requestedMode ?? "deterministic", hasKey: !!options.hasKey, proxyLive: !!options.proxyLive });
   const drill = options.drill ?? null;
   const desks = options.desks || {};
+  let inFlightConsents = 0;
+  let turnUserMessage = "";
+  const wrappedAsk = async (/** @type {any} */ view) => {
+    inFlightConsents += 1;
+    try {
+      return await options.ask(view);
+    } finally {
+      inFlightConsents = Math.max(0, inFlightConsents - 1);
+    }
+  };
   const gate = createConsentGate({
     desks: Object.entries(desks).filter(([, d]) => !!d).map(([type, d]) => ({ origin: /** @type {any} */ (d).origin, type, label: /** @type {any} */ (d).label })),
-    ask: options.ask,
+    ask: wrappedAsk,
     now,
     limit: () => partnerLimit(),
   });
@@ -187,7 +197,7 @@ export function createSession(options) {
 
     const again = limit();
     if (again) { row.decision = "not_called"; row.reason = again; return null; }
-    if (!mayCallDesk(ledger.deskCalls)) { row.decision = "not_called"; row.reason = `all ${budget.deskCalls} desk calls of this turn are used`; return null; }
+    if (!mayCallDesk(ledger.deskCalls, budget)) { row.decision = "not_called"; row.reason = `all ${budget.deskCalls} desk calls of this turn are used`; return null; }
     ledger.deskCalls += 1;
     let response;
     try {
@@ -201,7 +211,7 @@ export function createSession(options) {
     if (!response || !response.ok) { row.reason = `the ${type} desk answered with an error`; return null; }
     const read = type === "hazard"
       ? readHazardFacts(response.body, { register: options.register || [], allowDrill: drill !== null })
-      : type === "shelter" ? readShelterFacts(response.body) : readCareFacts(response.body);
+      : type === "shelter" ? readShelterFacts(response.body, { now: now() }) : readCareFacts(response.body, { now: now() });
     if (!read.ok) { row.reason = read.problems[0]; return null; }
     row.injectionFlags = read.injectionFlags.length;
     return read.facts;
@@ -214,7 +224,7 @@ export function createSession(options) {
    * @returns {string | null}
    */
   function partnerLimit() {
-    const allowed = gate.receipts().slice(turnGateStart).filter((r) => r.decision === "allowed").length;
+    const allowed = gate.receipts().slice(turnGateStart).filter((r) => r.decision === "allowed").length + inFlightConsents;
     const beforePlan = phase !== "composed" && phase !== "recheck";
     if (beforePlan && allowed >= budget.firstPlanDeskCalls) {
       return `the first plan uses at most ${budget.firstPlanDeskCalls} desk calls; the last one is kept for the mid-crisis re-check`;
@@ -228,14 +238,17 @@ export function createSession(options) {
    * they do for each message in the browser runtime. The facts and the plan from earlier messages
    * stay in place, so a re-check in this message adds to them. Sentences from the last message
    * that were never sent are dropped.
+   * @param {string} [userMessage]
    * @returns {{turn: number}}
    */
-  function beginTurn() {
+  function beginTurn(userMessage = "") {
     turn += 1;
     ledger.deskCalls = 0;
     ledger.agentCalls = 0;
+    inFlightConsents = 0;
     startedAt = now();
     turnGateStart = gate.receipts().length;
+    turnUserMessage = typeof userMessage === "string" ? userMessage : "";
     gate.clear();
     recheckResult = null;
     phase = "turn_started";
@@ -306,7 +319,9 @@ export function createSession(options) {
    */
   function composeFromFacts({ situation, modelText, slyFacts }) {
     const got = acceptFacts(slyFacts);
-    triage = classifySituation(String(situation || ""), vault.summary());
+    // The model's situation string may add context, never lower the urgency floor set by the visitor's own message.
+    const combined = turnUserMessage && situation ? `${turnUserMessage}\n${String(situation)}` : (turnUserMessage || String(situation || ""));
+    triage = classifySituation(combined, vault.summary());
     const text = rebuild(modelText);
     return { ok: true, text, plan, accepted: got.accepted, refused: got.refused };
   }
@@ -319,14 +334,13 @@ export function createSession(options) {
       hazards: facts.hazard, shelters: facts.shelter, care: facts.care,
       region: options.region || null, drillMode: drill !== null,
     });
-    const text = templateText(plan);
     if (typeof modelText === "string") {
       const chosen = chooseText(modelText, plan, templateText);
       wording = { source: chosen.source, problems: chosen.problems.map((p) => p.kind) };
-    } else {
-      wording = { source: "template", problems: [] };
+      return chosen.source === "model" ? chosen.text.trim() : chosen.text;
     }
-    return text;
+    wording = { source: "template", problems: [] };
+    return templateText(plan);
   }
 
   /**
@@ -337,7 +351,7 @@ export function createSession(options) {
   async function firstPlan(situation, opts = {}) {
     phase = "first_plan";
     triage = classifySituation(situation, vault.summary());
-    const chosen = chooseFirstPlanDesks(triage);
+    const chosen = chooseFirstPlanDesks(triage, budget);
     // The sensor reading is not part of the first plan. It is fetched on the reserved call of the
     // mid-crisis re-check and in watch refreshes (confirmed by the owner).
     const sensorCalls = chosen.now.filter((c) => c.destinationType === "sensor");
@@ -357,7 +371,7 @@ export function createSession(options) {
   async function recheck() {
     if (!triage) return { ok: false, reason: "make a first plan before a re-check" };
     phase = "recheck";
-    if (!mayCallDesk(ledger.deskCalls)) {
+    if (!mayCallDesk(ledger.deskCalls, budget)) {
       recheckResult = { ran: false, reason: `all ${budget.deskCalls} desk calls of this turn are used` };
       return recheckResult;
     }

@@ -84,12 +84,22 @@ export function createStore(options = {}) {
       /** @param {Hold} hold */
       async addHold(hold) {
         const key = keyFor("holds", hold.shelterId);
-        await pipeline([["ZADD", key, String(hold.expiresAt), JSON.stringify(hold)], ["EXPIRE", key, String(Math.ceil(HOLD_MS / 1000))]]);
+        const now = clock();
+        await pipeline([
+          ["ZREMRANGEBYSCORE", key, "-inf", String(now)],
+          ["ZADD", key, String(hold.expiresAt), JSON.stringify(hold)],
+          ["EXPIRE", key, String(Math.ceil(HOLD_MS / 1000))],
+        ]);
       },
       /** @param {Report} report */
       async addReport(report) {
         const key = keyFor("reports", report.shelterId);
-        await pipeline([["ZADD", key, String(report.expiresAt), JSON.stringify(report)], ["EXPIRE", key, String(Math.ceil(REPORT_MS / 1000))]]);
+        const now = clock();
+        await pipeline([
+          ["ZREMRANGEBYSCORE", key, "-inf", String(now)],
+          ["ZADD", key, String(report.expiresAt), JSON.stringify(report)],
+          ["EXPIRE", key, String(Math.ceil(REPORT_MS / 1000))],
+        ]);
       },
       /**
        * The live records for several shelters, in one request.
@@ -125,14 +135,18 @@ export function createStore(options = {}) {
     /** @param {Hold} hold */
     async addHold(hold) {
       const list = slot(hold.shelterId).holds;
-      list.push(hold);
-      if (list.length > MAX_MEMORY_ENTRIES) list.splice(0, list.length - MAX_MEMORY_ENTRIES);
+      const now = clock();
+      const kept = list.filter((h) => h.expiresAt > now);
+      kept.push(hold);
+      slot(hold.shelterId).holds = kept.length > MAX_MEMORY_ENTRIES ? kept.slice(kept.length - MAX_MEMORY_ENTRIES) : kept;
     },
     /** @param {Report} report */
     async addReport(report) {
       const list = slot(report.shelterId).reports;
-      list.push(report);
-      if (list.length > MAX_MEMORY_ENTRIES) list.splice(0, list.length - MAX_MEMORY_ENTRIES);
+      const now = clock();
+      const kept = list.filter((r) => r.expiresAt > now);
+      kept.push(report);
+      slot(report.shelterId).reports = kept.length > MAX_MEMORY_ENTRIES ? kept.slice(kept.length - MAX_MEMORY_ENTRIES) : kept;
     },
     /**
      * @param {string[]} shelterIds

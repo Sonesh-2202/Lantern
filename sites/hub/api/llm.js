@@ -55,8 +55,11 @@ export function proxyState(env, now = Date.now()) {
   const model = env.OTARI_MODEL || DEFAULT_MODEL;
   const pick = (state) => ({ state, mode: state === "live" ? "demo_proxy" : "deterministic", reason: REASONS[state], model });
   if (env.LLM_PROXY_DISABLED === "1") return pick("disabled");
-  const expires = env.OTARI_CREDITS_EXPIRE ? Date.parse(env.OTARI_CREDITS_EXPIRE) : NaN;
-  if (Number.isFinite(expires) && now >= expires) return pick("expired");
+  if (env.OTARI_CREDITS_EXPIRE) {
+    const expires = Date.parse(env.OTARI_CREDITS_EXPIRE);
+    // Fail closed on malformed expiry date.
+    if (!Number.isFinite(expires) || now >= expires) return pick("expired");
+  }
   if (usage.calls >= maxCalls(env)) return pick("budget_refused");
   if (!env.OTARI_API_KEY) return pick("unavailable");
   return pick("live");
@@ -67,8 +70,10 @@ export function proxyState(env, now = Date.now()) {
  * @returns {number}
  */
 function maxCalls(env) {
+  if (env.LLM_PROXY_MAX_CALLS === undefined || env.LLM_PROXY_MAX_CALLS === "") return DEFAULT_MAX_CALLS;
   const n = Number(env.LLM_PROXY_MAX_CALLS);
-  return Number.isInteger(n) && n >= 0 ? n : DEFAULT_MAX_CALLS;
+  // Fail closed (0 calls allowed) on invalid or negative explicit values.
+  return Number.isInteger(n) && n >= 0 ? n : 0;
 }
 
 /**
@@ -103,7 +108,34 @@ export function cleanRequest(body) {
   if (request.tools && (body.tool_choice === "auto" || body.tool_choice === "none" || body.tool_choice === "required")) {
     request.tool_choice = body.tool_choice;
   }
+  if (body.stream === true) request.stream = true;
   return { ok: true, request };
+}
+
+/**
+ * Wrap a non-streaming OpenAI chat completion JSON object as a valid SSE payload so the
+ * vendored browser runtime (_readSse) parses content, tool_calls and finish_reason identically.
+ * @param {any} data
+ * @returns {string}
+ */
+export function jsonCompletionToSse(data) {
+  const choice = Array.isArray(data?.choices) ? data.choices[0] : null;
+  const msg = choice?.message || {};
+  /** @type {any} */
+  const delta = {};
+  if (typeof msg.role === "string") delta.role = msg.role;
+  if (typeof msg.content === "string") delta.content = msg.content;
+  if (Array.isArray(msg.tool_calls)) {
+    delta.tool_calls = msg.tool_calls.map((tc, index) => ({ index, ...tc }));
+  }
+  const chunk = {
+    id: data?.id,
+    object: "chat.completion.chunk",
+    created: data?.created,
+    model: data?.model,
+    choices: [{ index: choice?.index ?? 0, delta, finish_reason: choice?.finish_reason ?? null }],
+  };
+  return `data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`;
 }
 
 /**
@@ -132,35 +164,56 @@ export async function answerChat({ env, body, now = Date.now(), fetchImpl = fetc
   if (state.state !== "live") return degraded(state.state, state.reason);
   const cleaned = cleanRequest(body);
   if (!cleaned.ok) return { status: 400, state: "live", body: { ok: false, reason: cleaned.reason } };
+  const wantsStream = cleaned.request.stream === true;
   usage.calls += 1;
   const base = (env.OTARI_BASE_URL || DEFAULT_BASE).replace(/\/$/, "");
   const upstreamBody = { ...cleaned.request, model: state.model, max_tokens: MAX_TOKENS, temperature: 0.2 };
+  if (!wantsStream) delete upstreamBody.stream;
   let response;
   try {
     response = await fetchImpl(`${base}/chat/completions`, {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json", authorization: `Bearer ${env.OTARI_API_KEY}` },
+      headers: { "content-type": "application/json", accept: wantsStream ? "text/event-stream, application/json" : "application/json", authorization: `Bearer ${env.OTARI_API_KEY}` },
       body: JSON.stringify(upstreamBody),
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
   } catch {
+    usage.calls = Math.max(0, usage.calls - 1);
     return degraded("unavailable", REASONS.unavailable);
   }
   if (!response.ok) {
     const text = await response.text().catch(() => "");
-    const expired = Number.isFinite(Date.parse(env.OTARI_CREDITS_EXPIRE || "")) && now >= Date.parse(env.OTARI_CREDITS_EXPIRE);
+    const expiredMs = env.OTARI_CREDITS_EXPIRE ? Date.parse(env.OTARI_CREDITS_EXPIRE) : NaN;
+    const expired = Number.isFinite(expiredMs) && now >= expiredMs;
     const next = stateForUpstream(response.status, text, expired);
+    if (next === "unavailable") usage.calls = Math.max(0, usage.calls - 1);
     return degraded(next, REASONS[next]);
+  }
+  const ctype = String(response.headers?.get?.("content-type") || "").toLowerCase();
+  if (wantsStream && ctype.includes("text/event-stream")) {
+    const sseText = await response.text().catch(() => "");
+    if (!sseText.includes("data:")) {
+      usage.calls = Math.max(0, usage.calls - 1);
+      return degraded("unavailable", REASONS.unavailable);
+    }
+    return { status: 200, state: "live", contentType: "text/event-stream; charset=utf-8", body: sseText };
   }
   let data;
   try {
     data = await response.json();
   } catch {
+    usage.calls = Math.max(0, usage.calls - 1);
     return degraded("unavailable", REASONS.unavailable);
   }
-  if (!data || !Array.isArray(data.choices)) return degraded("unavailable", REASONS.unavailable);
+  if (!data || !Array.isArray(data.choices)) {
+    usage.calls = Math.max(0, usage.calls - 1);
+    return degraded("unavailable", REASONS.unavailable);
+  }
   // Only the fields a chat client reads. Nothing else from Otari is passed on.
   const out = { id: data.id, object: data.object, created: data.created, model: data.model, choices: data.choices, usage: data.usage };
+  if (wantsStream) {
+    return { status: 200, state: "live", contentType: "text/event-stream; charset=utf-8", body: jsonCompletionToSse(out) };
+  }
   return { status: 200, state: "live", body: out };
 }
 
@@ -178,12 +231,28 @@ function degraded(state, reason) {
  * @returns {Promise<string>}
  */
 async function readBody(req) {
-  let text = "";
+  /** @type {Buffer[]} */
+  const chunks = [];
+  let bytes = 0;
   for await (const chunk of req) {
-    text += chunk;
-    if (text.length > MAX_BODY_CHARS) throw new RangeError("too large");
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), "utf8");
+    bytes += buf.byteLength;
+    if (bytes > MAX_BODY_CHARS) throw new RangeError("too large");
+    chunks.push(buf);
   }
-  return text;
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+/**
+ * True when an Origin header is absent (same-origin/non-browser) or matches the Host header.
+ * @param {any} req
+ */
+function isSameOriginPost(req) {
+  const origin = req.headers?.origin || req.headers?.Origin;
+  if (!origin) return true;
+  const host = req.headers?.host || req.headers?.Host;
+  if (!host) return false;
+  try { return new URL(String(origin)).host === String(host); } catch { return false; }
 }
 
 /**
@@ -192,26 +261,33 @@ async function readBody(req) {
  * @param {any} res
  */
 export default async function handler(req, res) {
-  const send = (/** @type {number} */ status, /** @type {unknown} */ body) => {
+  const send = (/** @type {number} */ status, /** @type {unknown} */ body, contentType = "application/json; charset=utf-8") => {
     res.statusCode = status;
-    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Content-Type", contentType);
     res.setHeader("Cache-Control", "no-store");
-    res.end(JSON.stringify(body));
+    res.end(typeof body === "string" ? body : JSON.stringify(body));
   };
   const url = new URL(req.url || "/", "https://hub.invalid");
   // The Vercel rewrite in vercel.json sends /api/llm/<route> here as /api/llm?route=<route>.
   const route = url.searchParams.get("route");
   const path = route !== null ? `/api/llm/${route}` : url.pathname;
   const env = /** @type {Record<string, string | undefined>} */ (process.env);
-  if (path.endsWith("/status")) {
+  if (path === "/api/llm/status") {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+    if (req.method === "OPTIONS") { res.statusCode = 204; return res.end(""); }
     if (req.method !== "GET") return send(405, { ok: false, reason: "GET only" });
     // The state holds no secret, and a landing page on another origin reads it.
-    res.setHeader("Access-Control-Allow-Origin", "*");
     const s = proxyState(env);
     return send(200, { state: s.state, mode: s.mode, reason: s.reason, model: s.model });
   }
-  if (path.endsWith("/chat/completions")) {
+  if (path === "/api/llm/chat/completions") {
     if (req.method !== "POST") return send(405, { ok: false, reason: "POST only" });
+    if (!isSameOriginPost(req)) return send(403, { ok: false, reason: "Cross-origin requests are not allowed." });
+    const ct = String(req.headers?.["content-type"] || req.headers?.["Content-Type"] || "");
+    if (ct && !ct.toLowerCase().includes("application/json")) {
+      return send(415, { ok: false, reason: "Content-Type must be application/json." });
+    }
     let body;
     try {
       const text = await readBody(req);
@@ -221,6 +297,13 @@ export default async function handler(req, res) {
       return send(tooLarge ? 413 : 400, { ok: false, reason: tooLarge ? "The request is too large." : "The request is not JSON." });
     }
     const answer = await answerChat({ env, body });
+    if (answer.status === 503 && answer.body && typeof answer.body === "object" && "reason" in answer.body) {
+      // runtime/llm.js displays plain-text refusals directly on publisher-funded routers.
+      return send(503, String(answer.body.reason), "text/plain; charset=utf-8");
+    }
+    if (answer.contentType) {
+      return send(answer.status, answer.body, answer.contentType);
+    }
     return send(answer.status, answer.body);
   }
   return send(404, { ok: false, reason: "Not found" });

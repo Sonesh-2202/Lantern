@@ -140,3 +140,22 @@ test("shelters: a DEMO store that cannot be read is reported as not shown, never
   assert.equal(refused.status, 503);
   assert.match(refused.body.reason, /no hold was recorded/);
 });
+
+test("shelters: concurrent holds on the same shelter cannot overbook capacity", async () => {
+  const store = memoryStore();
+  // demo-chennai-mandapam-hall has 15 free places.
+  const [a, b] = await Promise.all([
+    buildAction({ body: { op: "hold", shelterId: "demo-chennai-mandapam-hall", partySize: 10 }, now: NOW, data, store }),
+    buildAction({ body: { op: "hold", shelterId: "demo-chennai-mandapam-hall", partySize: 10 }, now: NOW, data, store }),
+  ]);
+  const statuses = [a.status, b.status].sort();
+  assert.deepEqual(statuses, [200, 409]);
+});
+
+test("shelters: storage field is included on find and get responses", async () => {
+  const store = memoryStore();
+  const find = await buildFind({ cell: HOUSTON, q: {}, now: NOW, data, store });
+  assert.equal(find.body.storage, "memory-fallback");
+  const get = await buildGet({ id: "demo-chennai-community-hall-adyar", now: NOW, data, store });
+  assert.equal(get.body.storage, "memory-fallback");
+});

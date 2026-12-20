@@ -26,24 +26,24 @@ const TYPE_RULES = [
   ["heatwave", /\b(heat ?wave|heatstroke|heat stroke|extreme heat|too hot|hitzewelle|ola de calor)\b|வெப்ப அலை|लू/i],
   ["cold", /\b(cold wave|freezing|blizzard|snow ?storm|hypothermia|frost|kältewelle)\b|शीत लहर/i],
   ["power_outage", /\b(power (cut|outage|failure|is out|went out|died|is off|off)|blackout|no (power|electricity)|electricity (is )?(out|gone|off)|stromausfall|apag[oó]n)\b|மின்வெட்டு|बिजली (गुल|नहीं)/i],
-  ["medical", /\b(medical|medicine|oxygen|ventilator|dialysis|insulin|injur\w*|bleeding|unconscious|not breathing|can'?t breathe|heart attack|stroke)\b/i],
+  ["medical", /\b(medical|medicine|oxygen|ventilator|dialysis|insulin|injur\w*|bleeding|unconscious|not breathing|can'?t breathe|cannot breathe|heart attack|stroke)\b|nicht atmen|no puedo respirar|மூச்சு விட முடியவில்லை|सांस नहीं ले/i],
   ["chemical", /\b(chemical|gas leak|toxic|fumes|spill|hazmat|ammonia|chlorine|gasleck)\b/i],
   ["structural", /\b(collaps\w*|crack(ed|s)? in (the )?(wall|building)|building (is )?unsafe|roof (fell|caved)|einsturz)\b/i],
   ["air_quality", /\b(air quality|smog|haze|aqi|pollution)\b/i],
   ["missing_person", /\b(missing|can'?t (find|reach|contact)|lost contact|stranded|separated from|haven'?t heard)\b/i],
 ];
 
-const IMMEDIATE = /\b(trapped|right now|immediately|rising fast|coming in|inside the house|on fire|can'?t breathe|not breathing|unconscious|bleeding|collaps\w*|help me|sos)\b/i;
-const URGENT = /\b(soon|tonight|within (an|the next|\d+) hours?|evacuat\w*|warning|order|getting worse|worsening|approaching)\b/i;
-const LIFE_THREAT = /\b(trapped|can'?t breathe|not breathing|unconscious|severe bleeding|bleeding heavily|heart attack|stroke|on fire|drowning|chest pain)\b/i;
+const IMMEDIATE = /\b(trapped|right now|immediately|rising fast|coming in|inside the house|on fire|can'?t breathe|cannot breathe|not breathing|unconscious|bleeding|collaps\w*|help me|sos|eingeschlossen|sofort|nicht atmen|bewusstlos|atrapad[oa]|de inmediato|no puedo respirar|inconsciente)\b|சிக்கிக்கொண்ட|மூச்சு விட முடியவில்லை|உடனடியாக|फंस गया|फंसी हुई|सांस नहीं ले|तुरंत|बेहोश/i;
+const URGENT = /\b(soon|tonight|within (an|the next|\d+) hours?|evacuat\w*|warning|order|getting worse|worsening|approaching|evakuier\w*|warnung|evacuar|alerta|empeora)\b|வெளியேற|எச்சரிக்கை|खाली करें|चेतावनी/i;
+const LIFE_THREAT = /\b(trapped|can'?t breathe|cannot breathe|not breathing|unconscious|severe bleeding|bleeding heavily|heart attack|stroke|on fire|drowning|chest pain|eingeschlossen|kann nicht atmen|atme[tn]? nicht|bewusstlos|herzinfarkt|schlaganfall|atrapad[oa]|no puedo respirar|no respira|inconsciente|infarto|derrame)\b|சிக்கிக்கொண்ட|மூச்சு விட முடியவில்லை|மயக்கம்|நெஞ்சுவலி|फंस गया|फंसी हुई|सांस नहीं ले|बेहोश|दिल का दौरा/i;
 
 const CONSTRAINT_RULES = [
-  ["roadBlocked", /\b(road|street|bridge|route|way) (is |was )?(blocked|closed|flooded|washed out|impassable)|blocked road\b/i, true],
-  ["powerOut", /\b(power|electricity) (just )?(died|went out|is out|is off|cut)|blackout|no (power|electricity)\b/i, true],
-  ["limitedMobility", /\b(can'?t walk (far|much|long)|cannot walk (far|much)|difficulty walking|walk slowly|on crutches)\b/i, true],
-  ["noVehicle", /\b(no car|don'?t have a car|without a car|no vehicle|car (is )?(broken|flooded|won'?t start))\b/i, true],
-  ["shelterFull", /\b(shelter (is )?full|no space at the shelter|turned away)\b/i, true],
-  ["phoneBatteryLow", /\b(battery (is )?(low|dying)|phone (is )?dying)\b/i, true],
+  ["roadBlocked", /\b(road|street|bridge|route|way) (is |was )?(blocked|closed|flooded|washed out|impassable)|blocked road|straße (ist )?(gesperrt|überflutet)|calle (está )?(inundada|cortada|bloqueada)\b|சாலை (மூட|வெள்ளம்)|सड़क (बंद|डूब)/i, true],
+  ["powerOut", /\b(power|electricity) (just )?(died|went out|is out|is off|cut)|blackout|no (power|electricity)|stromausfall|kein strom|apag[oó]n|sin luz\b|மின்வெட்டு|बिजली (गुल|नहीं|बंद)/i, true],
+  ["limitedMobility", /\b(can'?t walk (far|much|long)|cannot walk (far|much)|difficulty walking|walk slowly|on crutches|nicht weit laufen|no puedo caminar lejos)\b|நடக்க முடியவில்லை|चल नहीं सक/i, true],
+  ["noVehicle", /\b(no car|don'?t have a car|without a car|no vehicle|car (is )?(broken|flooded|won'?t start)|kein auto|sin coche|sin carro)\b|வாகனம் இல்லை|गाड़ी नहीं/i, true],
+  ["shelterFull", /\b(shelter (is )?full|no space at the shelter|turned away|notaufnahme voll|unterkunft voll|refugio lleno)\b|முகாம் நிரம்பி|आश्रय भरा/i, true],
+  ["phoneBatteryLow", /\b(battery (is )?(low|dying)|phone (is )?dying|akku leer|batería baja)\b|பேட்டரி குறை|बैटरी कम/i, true],
 ];
 
 /**

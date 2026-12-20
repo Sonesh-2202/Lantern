@@ -44,9 +44,18 @@ export function prepareCheckin(input) {
     need_help: `We need help. Please call us. If you cannot reach us, call ${plan.emergencyNumber}.`,
   }[/** @type {"leaving"} */ (status)];
   const alert = plan.warnings.find((w) => w.code === "official_alert");
+  const isDrill = Boolean(plan.drill || plan.includesDrillData);
+  const marker = isDrill ? "DRILL: " : plan.includesDemoData ? "DEMO DATA: " : "";
   const reason = alert ? ` Reason: ${alert.params.demo ? "DEMO DATA practice alert" : `${alert.params.event} from ${alert.params.authority}`}.` : "";
   let message = `${head} ${body}${reason}`;
-  if (message.length > MAX_MESSAGE) message = `${head} ${body}`.slice(0, MAX_MESSAGE);
+  // Preserve DRILL / DEMO DATA even when the full message exceeds MAX_MESSAGE.
+  if (message.length > MAX_MESSAGE) {
+    const keep = `${head} ${marker}`.trimEnd();
+    const room = Math.max(0, MAX_MESSAGE - keep.length - 1);
+    message = `${keep} ${body.slice(0, Math.max(0, room - 1)).trimEnd()}…`.slice(0, MAX_MESSAGE);
+  } else if (isDrill && !message.includes("DRILL")) {
+    message = `${head} DRILL: ${body}${reason}`.slice(0, MAX_MESSAGE);
+  }
 
   const payloads = [];
   const skipped = [];
@@ -59,7 +68,7 @@ export function prepareCheckin(input) {
       payloads.push({ contactId: id, channel: /** @type {const} */ ("sms"), href: `sms:${phone}?body=${encodeURIComponent(message)}` });
     } else {
       if (!EMAIL_RE.test(c.value)) { skipped.push({ contactId: id, reason: "not a valid email address" }); continue; }
-      payloads.push({ contactId: id, channel: /** @type {const} */ ("email"), href: `mailto:${c.value}?subject=${encodeURIComponent("Lantern check-in")}&body=${encodeURIComponent(message)}` });
+      payloads.push({ contactId: id, channel: /** @type {const} */ ("email"), href: `mailto:${encodeURIComponent(c.value).replace(/%40/g, "@")}?subject=${encodeURIComponent("Lantern check-in")}&body=${encodeURIComponent(message)}` });
     }
   }
   return { ok: true, message, payloads, share: { title: "Lantern check-in", text: message }, skipped };

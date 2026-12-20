@@ -95,7 +95,10 @@ test("vercel: every site's vercel.json carries the CORS value from the config an
     const cors = config.headers[0].headers[0];
     assert.equal(cors.key, "Access-Control-Allow-Origin");
     assert.equal(cors.value, "*");
-    assert.match(config.buildCommand, /gen-config\.mjs --env "\$\{LANTERN_ENV:\?/, "the build fails when LANTERN_ENV is unset");
+    assert.match(config.buildCommand, /^node \.\.\/\.\.\/tools\/gen-config\.mjs --env "\$\{LANTERN_ENV:\?/, "buildCommand resolves from sites/<name> to repo root tools/gen-config.mjs");
+    assert.ok(config.headers.some((h) => h.source === "/runtime/sandbox-worker.js" && h.headers.some((x) => x.key === "Content-Security-Policy")), `${site}: sandbox-worker CSP`);
+    assert.ok(config.headers.some((h) => h.source === "/" && h.headers.some((x) => x.key === "Content-Security-Policy" && /frame-ancestors 'none'/.test(x.value))), `${site}: top-level frame-ancestors`);
+    assert.ok(!config.headers.some((h) => h.source.includes("bridge") && h.headers.some((x) => x.key === "X-Frame-Options" || /frame-ancestors/.test(x.value))), `${site}: bridge stays frameable`);
     assert.equal(config.outputDirectory, ".");
   }
   for (const site of Object.keys(SITES)) {

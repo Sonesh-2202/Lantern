@@ -65,7 +65,9 @@ Set these in each project under **Settings > Environment Variables**, for **Prod
 | `lantern-shelter-desk` | `UPSTASH_REDIS_REST_TOKEN` | the REST token. Mark it **Sensitive**. |
 
 The shelter desk without the two Upstash variables still works. Its holds and ground reports then
-live in memory on one server, and every answer says so (`storage: "memory-fallback"`).
+live in memory on one server, and successful `op=find`, `op=get`, and `POST /api/shelter-actions`
+answers include `storage: "memory-fallback"` and header `X-Lantern-Demo-Store: memory-fallback`
+(error responses omit both).
 
 `LLM_PROXY_MAX_CALLS` counts calls per function instance, in memory. Vercel can run several instances,
 so this is not a global limit. The real limit on spend is your Otari account's credit. Set the Otari
@@ -102,9 +104,9 @@ git commit -m "config: production origins for the four Vercel projects"
 git push
 ```
 
-The build runs `node ../tools/gen-config.mjs --env "$LANTERN_ENV"` in each site's folder. It writes the
+The build runs `node ../../tools/gen-config.mjs --env "$LANTERN_ENV"` in each site's folder. It writes the
 hub's manifest, its partner URLs, its network file, `hub-config.json`, `registry.json` and the
-CORS header in `vercel.json`, from the production origins. The build then publishes the folder.
+CORS and security headers in `vercel.json`, from the production origins. The build then publishes the folder.
 
 ## Step 5: check the deploy
 
@@ -141,7 +143,7 @@ and `check_partner.mjs` for each desk as the hub calls it. Those two need the ch
 to this one (`../agentic-web`), or `--agentic-web <path>`. Use `--skip-official` to run only the HTTP
 checks.
 
-Each line ends PASS or FAIL, with the reason. The script exits with 1 when any check fails.
+Each line starts with `PASS` or `FAIL`, with the reason. The script exits with 1 when any check fails.
 
 If a check fails, fix the cause and push again, then run the script again. Typical causes:
 
@@ -164,7 +166,7 @@ four production domains. That is the evidence for the "public URLs" line.
 - The hub's budget counter and the proxy's call cap are per function instance. They are not global.
   Otari's own credit is the real limit.
 - Vercel's Hobby plan has its own allowances. A team that goes over them can be paused for a time.
-  Keep `/api/alerts` cached (it sends `s-maxage` and `stale-while-revalidate`), and watch the usage page.
+  Keep `/api/alerts` cached (complete responses send `s-maxage` and `stale-while-revalidate`; partial responses send `s-maxage=60`), and watch the usage page.
 - The local check (`node tools/post-deploy-check.mjs --env local`, with the four local servers running)
   uses the same checks. The official `check_site` needs `--local-site` there, which the script adds.
 - Preview deployments use the production config, so a preview hub calls the production desks. Use

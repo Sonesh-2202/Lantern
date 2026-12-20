@@ -45,7 +45,7 @@ const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\]|::1)$/;
  */
 export function originProblems(name, value, { strict }) {
   if (typeof value !== "string" || value.trim() === "") {
-    return [strict ? `${name} is empty. Set it to the https address of the Vercel project (docs/DEPLOY.md, step 4).` : `${name} is empty.`];
+    return [strict ? `${name} is empty. Set it to the https address of the Vercel project (docs/DEPLOY.md, step 3).` : `${name} is empty.`];
   }
   let url;
   try { url = new URL(value); } catch { return [`${name} is not a URL: ${value}`]; }
@@ -130,13 +130,24 @@ export function vercelConfig(site, env) {
   ];
   const config = {
     $schema: "https://openapi.vercel.sh/vercel.json",
-    // Runs in this site's folder on Vercel. It needs LANTERN_ENV, and the source files outside the
-    // root directory (see docs/DEPLOY.md, step 5). The ${VAR:?} form stops the build if it is unset.
-    buildCommand: "node ../tools/gen-config.mjs --env \"${LANTERN_ENV:?set LANTERN_ENV to production}\"",
+    // Runs in this site's folder (sites/<name>) on Vercel. It needs LANTERN_ENV, and the source files
+    // outside the root directory (see docs/DEPLOY.md, step 1 item 4). The ${VAR:?} form stops the build if it is unset.
+    buildCommand: "node ../../tools/gen-config.mjs --env \"${LANTERN_ENV:?set LANTERN_ENV to production}\"",
     outputDirectory: ".",
     headers: [
       { source: "/.well-known/:file", headers: [{ key: "Access-Control-Allow-Origin", value: env.cors.publicRead }] },
       ...publicFiles.map((source) => ({ source, headers: [{ key: "Access-Control-Allow-Origin", value: env.cors.publicRead }] })),
+      { source: "/runtime/sandbox-worker.js", headers: [
+        { key: "Content-Security-Policy", value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" },
+      ] },
+      { source: "/", headers: [
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+      ] },
+      { source: "/index.html", headers: [
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+      ] },
       { source: "/:path*", headers: [
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

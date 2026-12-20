@@ -133,3 +133,15 @@ test("desk: the demo alert appears only when asked, and is labelled DEMO DATA", 
   assert.ok(demo, "a demo alert is present");
   assert.match(demo.event, /^DEMO DATA: /);
 });
+
+test("desk: NWS non-FeatureCollection body and 100%-failed RSS index are not marked connected", async () => {
+  const nwsBad = await buildFacts({ cell: HOUSTON, fetchImpl: stub(allRoutes({ "api.weather.gov": JSON.stringify({ status: 429, title: "Rate limited" }) })), now: NOW, config });
+  const nwsFacts = /** @type {any} */ (nwsBad.body);
+  assert.equal(nwsFacts.coverage.feeds.length, 0);
+  assert.ok(nwsFacts.errors.some((e) => /FeatureCollection/i.test(e.message)));
+
+  const dwdFail = await buildFacts({ cell: COLOGNE, fetchImpl: stub(allRoutes({ "dwd.de": null })), now: NOW, config });
+  const dwdFacts = /** @type {any} */ (dwdFail.body);
+  assert.equal(dwdFacts.coverage.feeds.length, 0);
+  assert.ok(dwdFacts.errors.length >= 1);
+});

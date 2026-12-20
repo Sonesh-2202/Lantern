@@ -75,7 +75,7 @@ export async function buildFind({ cell, q, now = Date.now(), fetchImpl = fetch, 
   if (!isGeohash(cell) || cell.length < 4 || cell.length > 6) {
     return { status: 400, body: { ok: false, reason: "cell must be a geohash of 4 to 6 characters" }, headers: CACHE_NONE };
   }
-  const kinds = String(q.kinds || "").split(",").filter((k) => CARE_KINDS.includes(k));
+  const kinds = [...new Set(String(q.kinds || "").split(",").filter((k) => CARE_KINDS.includes(k)))];
   if (!kinds.length) return { status: 400, body: { ok: false, reason: `kinds must name at least one of ${CARE_KINDS.join(", ")}` }, headers: CACHE_NONE };
   const point = geohashDecode(cell);
   const origin = { lat: point.lat, lon: point.lon };
@@ -111,7 +111,8 @@ export async function buildFind({ cell, q, now = Date.now(), fetchImpl = fetch, 
   }
   const result = matchCare(needs, resources, { now });
   const missingKinds = [...new Set([...result.missingKinds, ...extraMissing])];
-  return { status: 200, body: toCareFacts({ fetchedAt: now, coverage, byKind: result.byKind, missingKinds }), headers: CACHE_OK };
+  const headers = coverage.status === "none" ? { "Cache-Control": "public, max-age=15", "CDN-Cache-Control": "public, s-maxage=15" } : CACHE_OK;
+  return { status: 200, body: toCareFacts({ fetchedAt: now, coverage, byKind: result.byKind, missingKinds }), headers };
 }
 
 /**

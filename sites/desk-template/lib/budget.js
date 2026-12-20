@@ -25,19 +25,21 @@ export const DESK_PRIORITY = Object.freeze(["hazard", "shelter", "care", "sensor
  * @param {import("./classify.js").Triage} triage
  * @returns {{now: {destinationType: string, capability: string}[], deferred: {destinationType: string, capability: string}[], reserved: number}}
  */
-export function chooseFirstPlanDesks(triage) {
+export function chooseFirstPlanDesks(triage, budget = TURN_BUDGET) {
+  const firstLimit = Math.max(0, budget.firstPlanDeskCalls);
   const calls = deskCalls(triage)
     .slice()
     .sort((a, b) => DESK_PRIORITY.indexOf(a.destinationType) - DESK_PRIORITY.indexOf(b.destinationType));
-  const now = calls.slice(0, TURN_BUDGET.firstPlanDeskCalls);
-  const deferred = calls.slice(TURN_BUDGET.firstPlanDeskCalls);
-  return { now, deferred, reserved: TURN_BUDGET.deskCalls - now.length };
+  const now = calls.slice(0, firstLimit);
+  const deferred = calls.slice(firstLimit);
+  return { now, deferred, reserved: Math.max(0, budget.deskCalls - now.length) };
 }
 
 /**
  * Whether one more desk call may run in this turn. The reserved call is for a re-check.
  * @param {number} deskCallsUsed
+ * @param {typeof TURN_BUDGET} [budget]
  */
-export function mayCallDesk(deskCallsUsed) {
-  return deskCallsUsed < TURN_BUDGET.deskCalls;
+export function mayCallDesk(deskCallsUsed, budget = TURN_BUDGET) {
+  return deskCallsUsed < budget.deskCalls;
 }

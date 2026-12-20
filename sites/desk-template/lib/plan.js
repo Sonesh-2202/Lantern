@@ -52,8 +52,9 @@ export const DRILL_MARKER = "DRILL";
  * @property {{names: string[], numbers: string[], times: string[], otherNames: string[]}} facts  For verify.js.
  */
 
-/** Format a distance the way every text uses it. */
-export const fmtKm = (/** @type {number} */ km) => (Math.round(km * 10) / 10).toFixed(1);
+/** Format a distance the way every text uses it. Returns "?" when unknown. */
+export const fmtKm = (/** @type {number | null | undefined} */ km) =>
+  typeof km === "number" && Number.isFinite(km) ? (Math.round(km * 10) / 10).toFixed(1) : "?";
 
 /**
  * "14:05" in the plan's time zone. Always 24-hour digits.
@@ -94,7 +95,8 @@ export function buildPlan(input) {
   const { now, household, triage } = input;
   // Drill data is refused unless the caller has turned drill mode on. The hub checks this
   // too, by reading the facts with allowDrill; this check keeps the plan safe on its own.
-  if (input.hazards && input.hazards.drill && input.drillMode !== true) throw new Error("drill data refused: drill mode is off");
+  const hasDrillAlert = Array.isArray(input.hazards?.alerts) && input.hazards.alerts.some((/** @type {any} */ a) => a && a.drill === true);
+  if (input.hazards && (input.hazards.drill || hasDrillAlert) && input.drillMode !== true) throw new Error("drill data refused: drill mode is off");
   const summary = functionalSummary(household);
   const timeZone = input.region?.timeZone || "UTC";
   const emergencyNumber = input.region?.emergencyNumber || "your local emergency number";
@@ -170,7 +172,7 @@ export function buildPlan(input) {
     for (const a of alerts.filter((x) => (x.instruction || x.instructionWithheld) && severityRank(x.severity) >= 2).slice(0, 5)) {
       steps.push({ code: "follow_official_instruction", params: { authority: a.authority?.name || a.senderName, event: a.event, instruction: a.instructionWithheld ? null : a.instruction, withheld: a.instructionWithheld === true, verified: a.verified, demo: a.demo, drill: !!a.drill }, sourceIds: [`alert:${a.id}`] });
     }
-    if (hz.coverage.status === "none") {
+    if (hz.coverage.status === "none" || !Array.isArray(hz.coverage.feeds) || hz.coverage.feeds.length === 0) {
       warnings.push({ code: "no_cap_coverage", level: "warning", params: { note: hz.coverage.note }, sourceId: null });
       lower("low", "reason.noFeed");
     } else {
@@ -183,11 +185,13 @@ export function buildPlan(input) {
       sources.push({ id: "flood_model", kind: "flood_model", name: hz.flood.label, fetchedAt: hz.fetchedAt, verified: null, url: null });
       if (hz.flood.level === "elevated" || hz.flood.level === "high") {
         warnings.push({ code: "flood_model", level: hz.flood.level === "high" ? "danger" : "warning", params: { level: hz.flood.level, ratio: hz.flood.peak?.ratio ?? null, date: hz.flood.peak?.date ?? null }, sourceId: "flood_model" });
+      } else if (hz.flood.status === "unknown" || hz.flood.level === "unknown") {
+        warnings.push({ code: "source_error", level: "warning", params: { source: hz.flood.label || "flood model" }, sourceId: "flood_model" });
       }
     }
     if (hz.quakes.length) sources.push({ id: "usgs", kind: "earthquakes", name: "USGS earthquakes", fetchedAt: hz.fetchedAt, verified: null, url: null });
-    for (const q of hz.quakes.filter((/** @type {any} */ q) => q.magnitude >= 4.5 && (q.distanceKm ?? 1e9) <= 150).slice(0, 3)) {
-      warnings.push({ code: "earthquake", level: q.magnitude >= 6 ? "danger" : "warning", params: { magnitude: q.magnitude, distanceKm: q.distanceKm, time: q.time, tsunamiFlag: q.tsunamiFlag }, sourceId: "usgs" });
+    for (const q of hz.quakes.filter((/** @type {any} */ q) => q.tsunamiFlag === true || (q.magnitude >= 4.5 && (q.distanceKm ?? 1e9) <= 150)).slice(0, 3)) {
+      warnings.push({ code: "earthquake", level: q.tsunamiFlag || q.magnitude >= 6 ? "danger" : "warning", params: { magnitude: q.magnitude, distanceKm: q.distanceKm, time: q.time, tsunamiFlag: q.tsunamiFlag }, sourceId: "usgs" });
     }
   }
   if (input.injectionFlagged || alerts.some((a) => a.flagged?.length)) warnings.push({ code: "injection_flagged", level: "info", params: {}, sourceId: null });
@@ -202,10 +206,14 @@ export function buildPlan(input) {
   if (wantsShelter && !input.shelters) warnings.push({ code: "shelter_not_checked", level: "warning", params: { number: emergencyNumber }, sourceId: null });
   if (triage.capabilities.includes("care_find") && !input.care) warnings.push({ code: "care_not_checked", level: "warning", params: { number: emergencyNumber }, sourceId: null });
   if (wantsShelter && input.shelters) {
-    const ranked = input.shelters.matches.map((/** @type {any} */ m) => ({
+    if (input.shelters.coverage?.note && /could not|error|not shown|unavailable|memory-fallback/i.test(input.shelters.coverage.note)) {
+      warnings.push({ code: "source_error", level: "warning", params: { source: input.shelters.coverage.note }, sourceId: null });
+    }
+    const allRanked = input.shelters.matches.map((/** @type {any} */ m) => ({
       ...m,
       localKm: origin && isLatLon(m.location) ? Math.round(haversineKm(origin, m.location) * 10) / 10 : m.distanceKm,
     }));
+    const ranked = allRanked.filter((/** @type {any} */ m) => m.status !== "closed" && m.status !== "full");
     const [best, ...rest] = ranked;
     if (best) {
       sources.push({ id: `shelter:${best.id}`, kind: best.source === "osm" ? "osm" : best.source === "demo" ? "demo" : "shelter_desk", name: best.publisher, fetchedAt: input.shelters.fetchedAt, verified: null, url: null });
@@ -220,6 +228,7 @@ export function buildPlan(input) {
       if (mode === "walk" && best.localKm !== null && best.localKm > walkingRangeKm) flags.push(`about ${fmtKm(best.localKm)} km, which is far on foot for this household`);
       destination = { id: best.id, name: best.name, distanceKm: best.localKm, flags };
       alternatives = rest.slice(0, 2).map((/** @type {any} */ m) => ({ id: m.id, name: m.name, distanceKm: m.localKm, source: m.source }));
+      if (alternatives.some((a) => a.source === "demo")) includesDemoData = true;
       if (best.freshness !== "fresh") lower("medium", "reason.shelterStale", { name: best.name });
       if (best.source === "osm") lower("medium", "reason.osmPlace", { name: best.name });
       route = estimateTimeToLeave({
@@ -239,8 +248,15 @@ export function buildPlan(input) {
 
   // ---- Care and power.
   if (input.care) {
+    if (input.care.coverage?.note && /could not|error|unavailable/i.test(input.care.coverage.note)) {
+      warnings.push({ code: "source_error", level: "warning", params: { source: input.care.coverage.note }, sourceId: null });
+    }
+    if (Array.isArray(input.care.missingKinds) && input.care.missingKinds.length > 0) {
+      warnings.push({ code: "missing_care", level: "warning", params: { kinds: input.care.missingKinds }, sourceId: null });
+    }
     const byKind = new Map();
     for (const raw of input.care.matches) {
+      if (raw.status === "closed") continue;
       const m = { ...raw, distanceKm: origin && isLatLon(raw.location) ? Math.round(haversineKm(origin, raw.location) * 10) / 10 : raw.distanceKm };
       if (!byKind.has(m.kind)) byKind.set(m.kind, m);
     }
@@ -379,11 +395,12 @@ export function templateText(plan, lang = plan.textLanguage || "en") {
   const tz = plan.timeZone;
   const t = (/** @type {string} */ iso) => `${fmtDay(iso, tz, L)} ${fmtTime(iso, tz)}`;
   const lines = [T("plan.title", { when: t(plan.createdAt), zone: tz, disclaimer: T("plan.disclaimer") })];
-  if (plan.drill) {
+  if (plan.drill || plan.includesDrillData) {
     lines.push(T("drill.banner"));
     lines.push(T("plan.drillIncluded"));
   }
   if (plan.includesDemoData) lines.push(T("plan.demoIncluded"));
+  if (plan.textReview && plan.textReview.status === "unreviewed") lines.push(T("review.unreviewed"));
   lines.push("", T("sec.warnings"));
   for (const w of plan.warnings) lines.push(`- ${warningText(w, plan, L)}`);
   if (!plan.warnings.length) lines.push(`- ${T("warn.none")}`);
@@ -459,6 +476,7 @@ function warningText(w, plan, L) {
       magnitude: p.magnitude, km: fmtKm(p.distanceKm), time: t(p.time),
       tsunami: p.tsunamiFlag ? T("warn.quakeTsunami") : "",
     });
+    case "missing_care": return `No nearby ${Array.isArray(p.kinds) ? p.kinds.map((/** @type {unknown} */ k) => String(k).replace(/_/g, " ")).join(", ") : "care resource"} found.`;
     case "no_shelter_found": return T("warn.noShelter");
     case "needs_transport": return T("warn.needsTransport", { number: p.number });
     case "injection_flagged": return T("warn.injection");
@@ -489,13 +507,20 @@ function stepText(s, plan, L) {
     case "go_to_shelter": {
       const when = p.routeStatus === "late" ? T("step.leaveSoon") : p.leaveBy ? T("step.leaveBy", { time: fmtTime(p.leaveBy, tz) }) : T("step.leaveIfAdvised");
       const time = p.travelMinutes ? T("step.travelTime", { low: p.travelMinutes.low, high: p.travelMinutes.high }) : "";
-      return T("step.goShelter", { name: p.name, km: fmtKm(p.distanceKm), when, time, flags: flagText(p.flags) });
+      const rawLine = T("step.goShelter", { name: p.name, km: fmtKm(p.distanceKm), when, time, flags: flagText(p.flags) });
+      return typeof p.distanceKm === "number" ? rawLine : rawLine.replace(/,\s*\?\s*km[^.,;]*/i, "");
     }
     case "report_field_update": return T("step.report", { what: T(p.reportType === "road_blocked" ? "report.road" : "report.full") });
     case "secure_power": return p.id
-      ? T("step.powerHere", { name: p.name, km: fmtKm(p.distanceKm), phone: p.phone ? T("step.phone", { phone: p.phone }) : "", flags: flagText(p.flags) })
+      ? (() => {
+        const line = T("step.powerHere", { name: p.name, km: fmtKm(p.distanceKm), phone: p.phone ? T("step.phone", { phone: p.phone }) : "", flags: flagText(p.flags) });
+        return typeof p.distanceKm === "number" ? line : line.replace(/,\s*\?\s*km/i, "");
+      })()
       : T("step.powerNone");
-    case "nearest_care": return T("step.nearest", { kind: T(`kind.${p.kind}`), name: p.name, km: fmtKm(p.distanceKm), phone: p.phone ? T("step.phone", { phone: p.phone }) : "", flags: flagText(p.flags) });
+    case "nearest_care": {
+      const line = T("step.nearest", { kind: T(`kind.${p.kind}`), name: p.name, km: fmtKm(p.distanceKm), phone: p.phone ? T("step.phone", { phone: p.phone }) : "", flags: flagText(p.flags) });
+      return typeof p.distanceKm === "number" ? line : line.replace(/,\s*\?\s*km/i, "");
+    }
     case "prepare_go_bag": return T("step.packBag");
     case "check_in": return p.contacts
       ? (p.contacts === 1 ? T("step.checkinOne") : T("step.checkinMany", { count: p.contacts }))

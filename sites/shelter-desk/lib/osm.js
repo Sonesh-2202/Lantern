@@ -59,6 +59,9 @@ function kindOf(tags) {
  */
 export function normaliseOverpass(response) {
   const r = /** @type {any} */ (response);
+  if (r && typeof r.remark === "string" && /runtime error|timed out|out of memory/i.test(r.remark)) {
+    throw new Error(`Overpass runtime error: ${r.remark.slice(0, 160)}`);
+  }
   const shelters = [];
   const care = [];
   let skipped = 0;

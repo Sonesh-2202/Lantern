@@ -30,6 +30,12 @@ function fakeUpstash(opt = {}) {
     if (opt.status) return new Response("nope", { status: opt.status });
     if (auth !== `Bearer ${TOKEN}`) return new Response("denied", { status: 401 });
     const out = commands.map(([name, key, ...args]) => {
+      if (name === "ZREMRANGEBYSCORE") {
+        const [, max] = args;
+        const limit = max === "-inf" ? -Infinity : max === "+inf" ? Infinity : Number(max);
+        sets.set(key, (sets.get(key) || []).filter((e) => e.score > limit));
+        return { result: 0 };
+      }
       if (name === "ZADD") {
         const [score, member] = args;
         const list = sets.get(key) || [];
@@ -57,7 +63,7 @@ function fakeUpstash(opt = {}) {
 
 test("store: with both Upstash variables set, holds and reports go to Redis with a key expiry of their window", async () => {
   const fake = fakeUpstash();
-  const store = createStore({ env: UPSTASH_ENV, fetchImpl: fake.fetchImpl });
+  const store = createStore({ env: UPSTASH_ENV, fetchImpl: fake.fetchImpl, now: () => NOW });
   assert.equal(store.kind, STORAGE_UPSTASH);
   assert.equal(store.warning, null);
   await store.addHold({ id: "h1", shelterId: "s-1", partySize: 3, createdAt: NOW, expiresAt: NOW + HOLD_MS });
@@ -72,7 +78,7 @@ test("store: with both Upstash variables set, holds and reports go to Redis with
 
 test("store: readDemo returns only live records, in one request for all shelters", async () => {
   const fake = fakeUpstash();
-  const store = createStore({ env: UPSTASH_ENV, fetchImpl: fake.fetchImpl });
+  const store = createStore({ env: UPSTASH_ENV, fetchImpl: fake.fetchImpl, now: () => NOW });
   await store.addHold({ id: "live", shelterId: "s-1", partySize: 2, createdAt: NOW, expiresAt: NOW + HOLD_MS });
   await store.addHold({ id: "gone", shelterId: "s-1", partySize: 9, createdAt: 0, expiresAt: NOW - 1 });
   await store.addReport({ id: "r-live", shelterId: "s-2", reportType: "road_blocked", at: NOW, expiresAt: NOW + REPORT_MS });
@@ -86,7 +92,7 @@ test("store: readDemo returns only live records, in one request for all shelters
 
 test("store: a member that does not parse is dropped, not guessed at", async () => {
   const fake = fakeUpstash();
-  const store = createStore({ env: UPSTASH_ENV, fetchImpl: fake.fetchImpl });
+  const store = createStore({ env: UPSTASH_ENV, fetchImpl: fake.fetchImpl, now: () => NOW });
   fake.sets.set("lantern:demo:holds:s-9", [{ score: NOW + HOLD_MS, member: "{not json" }, { score: NOW + HOLD_MS, member: JSON.stringify({ id: "ok", shelterId: "s-9", partySize: 1, expiresAt: NOW + HOLD_MS }) }]);
   const read = await store.readDemo(["s-9"], NOW);
   assert.deepEqual(read.get("s-9").holds.map((h) => h.id), ["ok"]);

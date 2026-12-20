@@ -5,7 +5,7 @@
 // like an instruction is flagged. plan.js only ever sees the output of read*.
 
 import { sanitizeDeep, cleanText, safeId, safeUrl, detectInjection } from "./sanitize.js";
-import { toIso } from "./freshness.js";
+import { toIso, freshness } from "./freshness.js";
 import { isLatLon, isGeohash } from "./geo.js";
 import { SEVERITIES, URGENCIES, CERTAINTIES } from "./cap.js";
 import { CARE_KINDS } from "./disclosure.js";
@@ -194,10 +194,16 @@ export function readHazardFacts(input, options = {}) {
   // Drill data carries the DRILL marker on the facts and on each alert. Any marker makes the
   // whole object drill data. It is refused unless drill mode is on, and it never mixes with
   // live alerts: a drill alert without the facts-level marker is refused outright.
-  const drillMarked = !!raw.drill && typeof raw.drill === "object" && raw.drill.label === DRILL_LABEL;
-  const alertDrillMarked = (Array.isArray(raw.alerts) ? raw.alerts : []).some((/** @type {any} */ a) => !!a && a.drill === true);
-  if ((drillMarked || alertDrillMarked || !!raw.drill) && !options.allowDrill) return { ok: false, problems: ["drill data refused: drill mode is off"] };
+  const hasDrillObj = raw.drill !== null && raw.drill !== undefined;
+  const drillMarked = hasDrillObj && typeof raw.drill === "object" && raw.drill.label === DRILL_LABEL;
+  const alertList = Array.isArray(raw.alerts) ? raw.alerts : [];
+  const alertDrillMarked = alertList.some((/** @type {any} */ a) => !!a && a.drill === true);
+  if ((drillMarked || alertDrillMarked || hasDrillObj) && !options.allowDrill) return { ok: false, problems: ["drill data refused: drill mode is off"] };
+  if (hasDrillObj && !drillMarked) return { ok: false, problems: ["malformed drill marker, refused"] };
   if (alertDrillMarked && !drillMarked) return { ok: false, problems: ["drill alert without the DRILL marker, refused"] };
+  if (drillMarked && alertList.some((/** @type {any} */ a) => !!a && a.drill === false)) {
+    return { ok: false, problems: ["live alert mixed into drill facts, refused"] };
+  }
   /** @type {{label: "DRILL", scenario: string, title: string, note: string} | null} */
   const drill = drillMarked
     ? { label: DRILL_LABEL, scenario: oneOf(raw.drill.scenario, DRILL_SCENARIOS, "unknown"), title: text(raw.drill.title, 80), note: "Practice data only. Not a real warning." }
@@ -251,7 +257,12 @@ export function readHazardFacts(input, options = {}) {
     label: drillMarked ? "DRILL fixture, not a river measurement" : "Model estimate (GloFAS via Open-Meteo), not a measurement",
     unit: "m³/s",
     peak: f.peak && num(f.peak.discharge, 0, 1e7) !== null ? { date: text(f.peak.date, 10), discharge: num(f.peak.discharge, 0, 1e7), ratio: num(f.peak.ratio, 0, 1e4) } : null,
-    notes: (Array.isArray(f.notes) ? f.notes : []).slice(0, 5).map((/** @type {unknown} */ n) => text(n, 200)),
+    notes: (Array.isArray(f.notes) ? f.notes : []).slice(0, 5).map((/** @type {unknown} */ n, /** @type {number} */ idx) => {
+      const s = text(n, 200);
+      const flags = detectInjection(s);
+      if (flags.length) { injectionFlags.push({ path: `flood.notes[${idx}]`, flags }); return "(note withheld)"; }
+      return s;
+    }),
     gridPoint: isLatLon(f.gridPoint) ? { lat: f.gridPoint.lat, lon: f.gridPoint.lon } : null,
   } : null;
   const quakes = [];
@@ -274,14 +285,21 @@ export function readHazardFacts(input, options = {}) {
 /**
  * Read shelter_facts from a desk.
  * @param {unknown} input
+ * @param {{now?: number}} [options]
  * @returns {ReadResult}
  */
-export function readShelterFacts(input) {
+export function readShelterFacts(input, options = {}) {
   const raw = /** @type {any} */ (sanitizeDeep(input));
   if (!raw || raw.v !== FACTS_VERSION) return { ok: false, problems: ["shelter_facts missing or wrong version"] };
   const problems = [];
   /** @type {InjectionFlag[]} */
   const injectionFlags = [];
+  const cov = coverageOf(raw.coverage);
+  if (cov.note) {
+    const cf = detectInjection(cov.note);
+    if (cf.length) { injectionFlags.push({ path: "coverage.note", flags: cf }); cov.note = null; }
+  }
+  const refNow = Number.isFinite(options.now) ? /** @type {number} */ (options.now) : null;
   const matches = [];
   for (const [i, m] of (Array.isArray(raw.matches) ? raw.matches : []).slice(0, MAX_MATCHES).entries()) {
     const id = safeId(m?.id);
@@ -289,6 +307,22 @@ export function readShelterFacts(input) {
     if (!id || !name || !isLatLon(m.location)) { problems.push(`shelter ${i}: missing id, name or location, dropped`); continue; }
     const strings = { name, explanation: text(m.explanation, 600, true), publisher: text(m.publisher, 120) };
     withholdPlaceText(strings, flagStrings(strings, `matches[${i}]`, injectionFlags), id);
+    const lastUpdated = toIso(m.lastUpdated);
+    const age = lastUpdated && refNow !== null ? freshness(lastUpdated, refNow) : null;
+    const rawFlags = (Array.isArray(m.flags) ? m.flags : []).slice(0, 10).map((/** @type {unknown} */ x) => text(x, 120));
+    const safeFlags = rawFlags.filter((fl, fi) => {
+      const df = detectInjection(fl);
+      if (df.length) { injectionFlags.push({ path: `matches[${i}].flags[${fi}]`, flags: df }); return false; }
+      return true;
+    });
+    const rawUnknowns = (Array.isArray(m.unknowns) ? m.unknowns : []).slice(0, 10).map((/** @type {unknown} */ x) => text(x, 80));
+    const safeUnknowns = rawUnknowns.filter((uk, ui) => {
+      const df = detectInjection(uk);
+      if (df.length) { injectionFlags.push({ path: `matches[${i}].unknowns[${ui}]`, flags: df }); return false; }
+      return true;
+    });
+    let phone = m.phone ? text(m.phone, 30) : null;
+    if (phone && detectInjection(phone).length) { injectionFlags.push({ path: `matches[${i}].phone`, flags: detectInjection(phone) }); phone = null; }
     matches.push({
       id, ...strings,
       location: { lat: m.location.lat, lon: m.location.lon },
@@ -300,29 +334,36 @@ export function readShelterFacts(input) {
       medicalBay: tri(m.medicalBay),
       petsAllowed: tri(m.petsAllowed),
       languages: (Array.isArray(m.languages) ? m.languages : []).filter((/** @type {unknown} */ l) => typeof l === "string" && /^[a-z]{2,3}$/.test(l)).slice(0, 10),
-      lastUpdated: toIso(m.lastUpdated),
-      freshness: oneOf(m.freshness, ["fresh", "stale", "very_stale", "unknown"], "unknown"),
-      ageHours: num(m.ageHours, 0, 1e6),
-      flags: (Array.isArray(m.flags) ? m.flags : []).slice(0, 10).map((/** @type {unknown} */ x) => text(x, 120)),
-      unknowns: (Array.isArray(m.unknowns) ? m.unknowns : []).slice(0, 10).map((/** @type {unknown} */ x) => text(x, 80)),
+      lastUpdated,
+      freshness: age ? age.status : oneOf(m.freshness, ["fresh", "stale", "very_stale", "unknown"], "unknown"),
+      ageHours: age ? age.ageHours : num(m.ageHours, 0, 1e6),
+      flags: safeFlags,
+      unknowns: safeUnknowns,
       source: oneOf(m.source, ["community", "osm", "demo"], "osm"),
-      phone: m.phone ? text(m.phone, 30) : null,
+      phone,
     });
   }
-  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), coverage: coverageOf(raw.coverage), matches, attribution: osmAttribution(matches, raw.coverage) } };
+  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), coverage: cov, matches, attribution: osmAttribution(matches, raw.coverage) } };
 }
 
 /**
  * Read care_facts from a desk.
  * @param {unknown} input
+ * @param {{now?: number}} [options]
  * @returns {ReadResult}
  */
-export function readCareFacts(input) {
+export function readCareFacts(input, options = {}) {
   const raw = /** @type {any} */ (sanitizeDeep(input));
   if (!raw || raw.v !== FACTS_VERSION) return { ok: false, problems: ["care_facts missing or wrong version"] };
   const problems = [];
   /** @type {InjectionFlag[]} */
   const injectionFlags = [];
+  const cov = coverageOf(raw.coverage);
+  if (cov.note) {
+    const cf = detectInjection(cov.note);
+    if (cf.length) { injectionFlags.push({ path: "coverage.note", flags: cf }); cov.note = null; }
+  }
+  const refNow = Number.isFinite(options.now) ? /** @type {number} */ (options.now) : null;
   const matches = [];
   for (const [i, m] of (Array.isArray(raw.matches) ? raw.matches : []).slice(0, MAX_MATCHES).entries()) {
     const id = safeId(m?.id);
@@ -330,20 +371,30 @@ export function readCareFacts(input) {
     if (!id || !name || !isLatLon(m.location) || !CARE_KINDS.includes(m.kind)) { problems.push(`care ${i}: missing id, name, kind or location, dropped`); continue; }
     const strings = { name, explanation: text(m.explanation, 600, true), publisher: text(m.publisher, 120), hours: m.hours ? text(m.hours, 120) : "" };
     withholdPlaceText(strings, flagStrings(strings, `matches[${i}]`, injectionFlags), id);
+    const lastUpdated = toIso(m.lastUpdated);
+    const age = lastUpdated && refNow !== null ? freshness(lastUpdated, refNow) : null;
+    const rawFlags = (Array.isArray(m.flags) ? m.flags : []).slice(0, 10).map((/** @type {unknown} */ x) => text(x, 120));
+    const safeFlags = rawFlags.filter((fl, fi) => {
+      const df = detectInjection(fl);
+      if (df.length) { injectionFlags.push({ path: `matches[${i}].flags[${fi}]`, flags: df }); return false; }
+      return true;
+    });
+    let phone = m.phone ? text(m.phone, 30) : null;
+    if (phone && detectInjection(phone).length) { injectionFlags.push({ path: `matches[${i}].phone`, flags: detectInjection(phone) }); phone = null; }
     matches.push({
       id, ...strings, kind: m.kind,
       location: { lat: m.location.lat, lon: m.location.lon },
       distanceKm: num(m.distanceKm, 0, 20040),
       status: oneOf(m.status, ["open", "closed", "limited", "unknown"], "unknown"),
       backupPower: tri(m.backupPower),
-      lastUpdated: toIso(m.lastUpdated),
-      freshness: oneOf(m.freshness, ["fresh", "stale", "very_stale", "unknown"], "unknown"),
-      ageHours: num(m.ageHours, 0, 1e6),
-      flags: (Array.isArray(m.flags) ? m.flags : []).slice(0, 10).map((/** @type {unknown} */ x) => text(x, 120)),
+      lastUpdated,
+      freshness: age ? age.status : oneOf(m.freshness, ["fresh", "stale", "very_stale", "unknown"], "unknown"),
+      ageHours: age ? age.ageHours : num(m.ageHours, 0, 1e6),
+      flags: safeFlags,
       source: oneOf(m.source, ["community", "osm", "demo"], "osm"),
-      phone: m.phone ? text(m.phone, 30) : null,
+      phone,
     });
   }
   const missingKinds = (Array.isArray(raw.missingKinds) ? raw.missingKinds : []).filter((/** @type {unknown} */ k) => CARE_KINDS.includes(/** @type {string} */ (k)));
-  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), coverage: coverageOf(raw.coverage), matches, missingKinds, attribution: osmAttribution(matches, raw.coverage) } };
+  return { ok: true, problems, injectionFlags, facts: { v: 1, fetchedAt: toIso(raw.fetchedAt), coverage: cov, matches, missingKinds, attribution: osmAttribution(matches, raw.coverage) } };
 }

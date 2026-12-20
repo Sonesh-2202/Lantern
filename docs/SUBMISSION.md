@@ -18,7 +18,7 @@ public address), **Partial**, **Not run** (written, but the check needs somethin
 | Hazard desk: an open agentic website | `sites/hazard-desk/` | Done, local only | `check_site` passes locally. |
 | Shelter desk: an open agentic website | `sites/shelter-desk/` | Done, local only | `check_site` passes locally. |
 | Care desk: an open agentic website | `sites/care-desk/` | Done, local only | `check_site` passes locally. |
-| Conformance (`check_site`, scripted) for each site | gate step 6 | Done, local only | PASS for hub, hazard, shelter and care. It skips the real model request (`--scripted-only`). |
+| Conformance (`check_site`, scripted) for each site | gate step 6 | Done, local only | PASS for hub, hazard, shelter, care and desk-template. It skips the real model request (`--scripted-only`). |
 | Partner calls checked (`check_partner`) | gate step 6 | Done, local only | The hub calls each desk; each desk passes `check_partner` from the hub's origin. |
 | Real-model conformance (the request the checker skips) | `check_site` without `--scripted-only` | Not run | Needs a key, and the public URLs. |
 | Public URLs for the hub and the desks | `docs/DEPLOY.md` | Owner action | Four Vercel projects to create (docs/DEPLOY.md, steps 1 to 4). The output of `tools/post-deploy-check.mjs` against those URLs goes here. |
@@ -46,12 +46,12 @@ public address), **Partial**, **Not run** (written, but the check needs somethin
 
 | Deliverable | Where | Status | Evidence, and what is missing |
 |---|---|---|---|
-| Demo proxy, Otari only, one provider | `sites/hub/api/llm.js` | Done, local only | 12 proxy tests pass with a fake upstream. No real call has been made. |
+| Demo proxy, Otari only, one provider | `sites/hub/api/llm.js` | Done, local only | 16 proxy tests pass with a fake upstream (incl. SSE streaming, CSRF, OPTIONS, text/plain 503). No real call has been made. |
 | Degrades to deterministic with a state flag | `sites/hub/api/llm.js`, `GET /api/llm/status` | Done | States: `live`, `disabled`, `expired`, `budget_refused`, `unavailable`. |
 | One real-model smoke test, sanitised context only | `tests/hub/otari_smoke.mjs` | Not run | No `OTARI_API_KEY` in this environment, and no `.env`. The context check passes (0 canary values). Run `npm run otari:smoke`. |
 | Agent-call count, latency and cost of the real call | `npm run otari:smoke` | Not run | The script prints them. Cost is not in the API response; read it on the Otari usage page. |
 | Otari usage matches the submission's email | — | Not run | Needs real calls on the account. |
-| Otari friction log | `docs/OTARI-LOG.md` | Partial | Six rows. None reproduced yet, because no live call has been made. |
+| Otari friction log | `docs/OTARI-LOG.md` | Partial | Seven Otari rows plus two runtime rows (nine total). None reproduced yet, because no live call has been made. |
 | Top-up of Otari credits (credits expire 10 Jan 2027) | `OTARI_CREDITS_EXPIRE` in `.env.example` | Owner decision | The proxy turns to deterministic mode on the date. |
 
 ## Public repository

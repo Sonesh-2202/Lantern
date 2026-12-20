@@ -132,11 +132,54 @@ test("proxy: request cleaning bounds messages, drops unknown fields and keeps to
   const ok = cleanRequest({ messages: [{ role: "tool", name: "get_alerts", content: "{}", tool_call_id: "c1" }], tools: [{ type: "function", function: { name: "f" } }, { type: "x" }], tool_choice: "required", stream: true });
   assert.equal(ok.ok, true);
   if (ok.ok) {
-    assert.equal("stream" in ok.request, false);
+    assert.equal(ok.request.stream, true);
     assert.equal(ok.request.tools.length, 1);
     assert.equal(ok.request.tool_choice, "required");
     assert.equal(ok.request.messages[0].name, "get_alerts");
   }
+});
+
+test("proxy: stream:true returns SSE frames compatible with runtime/llm.js", async () => {
+  resetUsage();
+  const { fetchImpl } = upstream(200);
+  const answer = await answerChat({ env: LIVE_ENV, body: { ...CHAT, stream: true }, now: BEFORE_EXPIRY, fetchImpl });
+  assert.equal(answer.status, 200);
+  assert.equal(answer.contentType, "text/event-stream; charset=utf-8");
+  assert.match(String(answer.body), /^data: \{.*"delta":\{.*"content":"None listed\."/s);
+  assert.match(String(answer.body), /data: \[DONE\]/);
+});
+
+test("proxy: invalid expiry and max calls fail closed; failed upstream does not burn budget", async () => {
+  resetUsage();
+  assert.equal(proxyState({ ...LIVE_ENV, OTARI_CREDITS_EXPIRE: "not-a-date" }, BEFORE_EXPIRY).state, "expired");
+  assert.equal(proxyState({ ...LIVE_ENV, LLM_PROXY_MAX_CALLS: "-1" }, BEFORE_EXPIRY).state, "budget_refused");
+  const env = { ...LIVE_ENV, LLM_PROXY_MAX_CALLS: "1" };
+  await answerChat({ env, body: CHAT, now: BEFORE_EXPIRY, fetchImpl: upstream(500, "err").fetchImpl });
+  assert.equal(proxyState(env, BEFORE_EXPIRY).state, "live");
+  resetUsage();
+});
+
+test("proxy: exact route matching, OPTIONS preflight, CSRF checks, and text/plain 503 refusals", async () => {
+  resetUsage();
+  const { default: handler } = await import("../api/llm.js");
+  const spoof = fakeResponse();
+  await handler({ method: "GET", url: "/api/llm/evil/status" }, spoof);
+  assert.equal(spoof.statusCode, 404);
+  const opt = fakeResponse();
+  await handler({ method: "OPTIONS", url: "/api/llm/status" }, opt);
+  assert.equal(opt.statusCode, 204);
+  assert.equal(opt.headers["access-control-allow-origin"], "*");
+  const csrf = fakeResponse();
+  await handler({ method: "POST", url: "/api/llm/chat/completions", headers: { host: "hub.example", origin: "https://evil.example", "content-type": "application/json" } }, csrf);
+  assert.equal(csrf.statusCode, 403);
+  const ct = fakeResponse();
+  await handler({ method: "POST", url: "/api/llm/chat/completions", headers: { "content-type": "text/plain" } }, ct);
+  assert.equal(ct.statusCode, 415);
+  const degradedRes = fakeResponse();
+  delete process.env.OTARI_API_KEY;
+  await handler({ method: "POST", url: "/api/llm/chat/completions", headers: { "content-type": "application/json" }, [Symbol.asyncIterator]: async function* () { yield JSON.stringify(CHAT); } }, degradedRes);
+  assert.equal(degradedRes.statusCode, 503);
+  assert.match(degradedRes.headers["content-type"], /^text\/plain/);
 });
 
 test("proxy: the state flag comes out of the status route without the key", async () => {

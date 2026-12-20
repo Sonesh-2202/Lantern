@@ -46,15 +46,45 @@ function define(name, description, inputSchema, reads, run) {
 
 /**
  * Run an irreversible action with the runtime's confirmation already given.
+ * The flag is consumed synchronously inside session.confirm before any await.
  * @param {() => Promise<any>} run
  */
 async function confirmedByRuntime(run) {
   approvals.runtime = true;
+  let promise;
   try {
-    return await run();
+    promise = run();
   } finally {
     approvals.runtime = false;
   }
+  return await promise;
+}
+
+/**
+ * Redact exact local distances (computed from precise home coordinates) and raw PII before
+ * returning a tool result back to the LLM provider.
+ * @param {any} out
+ */
+function safeComposeResult(out) {
+  if (!out || !out.ok) return out;
+  const p = out.plan;
+  return {
+    ok: true,
+    text: out.text,
+    accepted: out.accepted,
+    refused: out.refused,
+    planSummary: p ? {
+      createdAt: p.createdAt,
+      drill: p.drill,
+      includesDemoData: p.includesDemoData,
+      includesDrillData: p.includesDrillData,
+      emergencyNumber: p.emergencyNumber,
+      destination: p.destination ? { id: p.destination.id, name: p.destination.name } : null,
+      warningCodes: (p.warnings || []).map((/** @type {any} */ w) => w.code),
+      stepCodes: (p.steps || []).map((/** @type {any} */ s) => s.code),
+      confidence: p.confidence?.level || "low",
+    } : null,
+  };
 }
 
 /**
@@ -83,21 +113,29 @@ export function registerActions(actions) {
   actions.register(define("compose_plan",
     "Build the household's plan from the desk answers received in this turn, for the situation given.",
     PLAN_INPUT, ["hazard_facts", "shelter_facts", "care_facts"],
-    (args, context) => session().actions.compose_plan({ situation: String(args && args.situation ? args.situation : ""), slyFacts: factsFrom(context) })));
+    (args, context) => safeComposeResult(session().actions.compose_plan({ situation: String(args && args.situation ? args.situation : ""), slyFacts: factsFrom(context) }))));
 
   actions.register(define("save_plan",
     "Keep the current plan in this browser.",
     NO_INPUT, [], () => session().actions.save_plan()));
 
   actions.register(define("record_consent_receipt",
-    "Show the consent receipts recorded in this browser. Receipts are written by the consent gate, not by a model.",
-    NO_INPUT, [], () => ({ ok: true, receipts: session().gate.receipts() })));
+    "Return the number of consent receipts recorded in this browser. Receipts are written by the consent gate, not by a model.",
+    NO_INPUT, [], () => session().actions.record_consent_receipt()));
 
   actions.register(define("export_plan_pack",
-    "Save the plan as a printable page and an offline file. The file holds household details, so the visitor confirms first.",
-    NO_INPUT, [], () => confirmedByRuntime(() => session().actions.export_plan_pack())));
+    "Prepare the plan pack on this device. Household details and contacts stay in this browser and are never returned to the model.",
+    NO_INPUT, [], async () => {
+      const out = await confirmedByRuntime(() => session().actions.export_plan_pack());
+      if (!out || !out.ok) return { ok: false, reason: out?.reason || "Not exported." };
+      return { ok: true, prepared: true, note: "Plan pack prepared locally on this device. Use the Save button to download the HTML/JSON files." };
+    }));
 
   actions.register(define("prepare_checkin_dispatch",
-    "Prepare a short check-in message for the visitor to send from their own phone or email. Nothing is sent by Lantern.",
-    CHECKIN_INPUT, [], (args) => confirmedByRuntime(() => session().actions.prepare_checkin_dispatch({ status: args.status, etaMinutes: args.etaMinutes }))));
+    "Prepare a short check-in message locally on this device. Contact numbers and email addresses are never returned to the model.",
+    CHECKIN_INPUT, [], async (args) => {
+      const out = await confirmedByRuntime(() => session().actions.prepare_checkin_dispatch({ status: args.status, etaMinutes: args.etaMinutes }));
+      if (!out || !out.ok) return { ok: false, reason: out?.reason || "Not prepared." };
+      return { ok: true, prepared: true, contactsReady: Array.isArray(out.payloads) ? out.payloads.length : 0, skipped: Array.isArray(out.skipped) ? out.skipped.length : 0, note: "Check-in links prepared locally. Nothing was sent by Lantern." };
+    }));
 }

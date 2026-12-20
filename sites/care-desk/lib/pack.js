@@ -90,12 +90,12 @@ export function renderPlanPackHtml(pack) {
   const L = pack.language;
   const T = (/** @type {string} */ key, /** @type {Record<string, unknown>} */ params = {}) => escapeHtml(tr(L, key, params));
   const banners = [];
-  if (pack.drill) banners.push(`<p class="banner drill">${T("pack.drill")}</p>`);
+  if (pack.drill || pack.includesDrillData) banners.push(`<p class="banner drill">${T("pack.drill")}</p>`);
   if (pack.includesDemoData) banners.push(`<p class="banner demo">${T("pack.demo")}</p>`);
   if (pack.textReview && pack.textReview.status === "unreviewed") banners.push(`<p class="banner review">${T("review.unreviewed")}</p>`);
 
   const leave = pack.leaveBy
-    ? `<p>${pack.leaveBy.at ? T("pack.leaveByLine", { time: pack.leaveBy.atText }) : T("pack.noLeaveBy")}</p>
+    ? `<p>${pack.leaveBy.status === "late" ? T("warn.maybeTooLate", { name: pack.destination?.name || "" }) : pack.leaveBy.status === "needs_transport" ? T("warn.needsTransport", { number: pack.emergencyNumber }) : pack.leaveBy.at ? T("pack.leaveByLine", { time: pack.leaveBy.atText }) : T("pack.noLeaveBy")}</p>
        <h3>${T("pack.assumptions")}</h3><ul>${pack.leaveBy.assumptions.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
        <h3>${T("pack.unknowns")}</h3><ul>${pack.leaveBy.unknowns.map((u) => `<li>${escapeHtml(u)}</li>`).join("")}</ul>`
     : `<p>${T("pack.noLeaveBy")}</p>`;
@@ -124,6 +124,7 @@ export function renderPlanPackHtml(pack) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
 <title>${T("pack.title")}</title>
 <style>
 @page { size: A4; margin: 12mm; }

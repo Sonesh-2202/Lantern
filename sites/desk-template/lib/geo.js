@@ -40,22 +40,53 @@ export function haversineKm(a, b) {
 }
 
 /**
- * Ray-casting point-in-ring test. A ring is a list of [lat, lon] pairs.
+ * Ray-casting point-in-ring test on the sphere (handles antimeridian wrapping and poles).
+ * A ring is a list of [lat, lon] pairs.
  * Points exactly on an edge may fall either way.
  * @param {LatLon} point
  * @param {Array<[number, number]>} ring
  */
 export function pointInRing(point, ring) {
-  if (!Array.isArray(ring) || ring.length < 3) return false;
-  let inside = false;
-  const x = point.lon;
+  if (!Array.isArray(ring) || ring.length < 3 || !isLatLon(point)) return false;
+  const x0 = point.lon;
   const y = point.lat;
+  /** Wrap any angle delta into (-180, 180]. */
+  const wrapDelta = (/** @type {number} */ d) => {
+    let r = d;
+    while (r > 180) r -= 360;
+    while (r <= -180) r += 360;
+    return r;
+  };
+  let totalDeltaLon = 0;
+  let crossingsNorth = 0;
+  let nearNorthPole = false;
+  let nearSouthPole = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [yi, xi] = ring[i];
     const [yj, xj] = ring[j];
-    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    if (!Number.isFinite(yi) || !Number.isFinite(xi) || !Number.isFinite(yj) || !Number.isFinite(xj)) continue;
+    const dx = wrapDelta(xi - xj);
+    totalDeltaLon += dx;
+    const wj = wrapDelta(xj - x0);
+    const wi = wj + dx;
+    // Count how many shortest-longitude edges cross the meridian lon = x0 strictly north of lat = y.
+    const crossesMeridian = (wj < 0 && wi >= 0) || (wj >= 0 && wi < 0);
+    if (crossesMeridian && dx !== 0) {
+      const t = (0 - wj) / dx;
+      const yCross = yj + t * (yi - yj);
+      if (yCross > y) crossingsNorth += 1;
+    }
+    if (yi >= 75 && yj >= 75) nearNorthPole = true;
+    if (yi <= -75 && yj <= -75) nearSouthPole = true;
   }
-  return inside;
+  const odd = crossingsNorth % 2 === 1;
+  // A ring with ±360° longitude winding encloses one pole.
+  if (Math.abs(Math.abs(totalDeltaLon) - 360) < 1e-6) {
+    if (y >= 89.9999) return nearNorthPole;
+    if (y <= -89.9999) return nearSouthPole;
+    return nearNorthPole && !nearSouthPole ? !odd : odd;
+  }
+  return odd;
 }
 
 /**

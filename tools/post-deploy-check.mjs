@@ -164,7 +164,7 @@ async function main() {
     const body = parseJson(r, url);
     if (!HUB_STATES.includes(body.state)) throw new Error(`state "${body.state}" is not one the page knows`);
     if (r.headers.get("access-control-allow-origin") !== "*") throw new Error("the status has no Access-Control-Allow-Origin: *");
-    if (/OTARI_API_KEY|sk-|Bearer /i.test(r.text)) throw new Error("the status text looks like it holds a key");
+    if (/OTARI_API_KEY|otk_v1_|sk-|Bearer /i.test(r.text)) throw new Error("the status text looks like it holds a key");
     return body.state;
   });
   await check("hub: the chat route answers through the rewrite (GET is refused with 405)", async () => {

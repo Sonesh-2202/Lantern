@@ -118,6 +118,23 @@ function leftoverWords(sentence, fields) {
   return rest.split(/[\s,;:.()]+/).filter(Boolean).map((w) => w.toLowerCase());
 }
 
+test("disclosure: policy table matches the exact minimal allowlist and grantability rules", () => {
+  // Independent oracle: prevents widening POLICY from passing the property test tautologically.
+  assert.deepEqual(POLICY.hazard_check.shares, ["area_cell"]);
+  assert.equal(Boolean(/** @type {any} */ (POLICY.hazard_check).preciseGrantable), false);
+  assert.deepEqual(POLICY.sensor_read.shares, ["area_cell"]);
+  assert.equal(Boolean(/** @type {any} */ (POLICY.sensor_read).preciseGrantable), false);
+  assert.deepEqual(POLICY.shelter_match.shares, ["area_cell", "party_size", "access_need", "medical_power", "refrigerated_medication", "pets"]);
+  assert.equal(Boolean(/** @type {any} */ (POLICY.shelter_match).preciseGrantable), false);
+  assert.deepEqual(POLICY.shelter_hold.shares, ["shelter_id", "party_size", "access_need", "medical_power", "refrigerated_medication", "pets"]);
+  assert.equal(Boolean(/** @type {any} */ (POLICY.shelter_hold).preciseGrantable), false);
+  assert.deepEqual(POLICY.field_report.shares, ["report_type", "subject_id", "report_cell"]);
+  assert.equal(Boolean(/** @type {any} */ (POLICY.field_report).preciseGrantable), false);
+  assert.deepEqual(POLICY.care_find.shares, ["care_kinds", "area_cell", "medical_power"]);
+  assert.equal(POLICY.care_find.preciseGrantable, true);
+  assert.deepEqual(POLICY.resilience_info.shares, []);
+});
+
 test("disclosure property: 400 random households x every capability leak nothing outside policy", () => {
   const r = rng(20261218);
   let plans = 0;

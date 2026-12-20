@@ -79,6 +79,7 @@ export function parseCapPolygon(text) {
   const ring = [];
   for (const pair of pairs) {
     const [a, b, extra] = pair.split(",");
+    if (!a || !b || a.trim() === "" || b.trim() === "") return null;
     const lat = Number(a);
     const lon = Number(b);
     if (extra !== undefined || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
@@ -265,12 +266,17 @@ export function fromNwsFeature(feature, options = {}) {
   const geom = f.geometry;
   const skippedBefore = warnings.length;
   if (geom && (geom.type === "Polygon" || geom.type === "MultiPolygon")) {
-    const rings = geom.type === "Polygon" ? [geom.coordinates?.[0]] : (geom.coordinates || []).map((/** @type {any} */ poly) => poly?.[0]);
-    for (const ring of rings.slice(0, MAX_AREAS)) {
-      if (!Array.isArray(ring) || ring.length < 4 || ring.length > MAX_POINTS) { warnings.push("skipped a malformed polygon"); continue; }
-      const out = ring.map((/** @type {any} */ c) => [Number(c?.[1]), Number(c?.[0])]);
-      if (out.every((/** @type {number[]} */ [la, lo]) => Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180)) polygons.push(/** @type {Array<[number, number]>} */ (out));
-      else warnings.push("skipped a malformed polygon");
+    if (!Array.isArray(geom.coordinates)) {
+      warnings.push("skipped malformed coordinates");
+    } else {
+      const rings = geom.type === "Polygon" ? [geom.coordinates[0]] : geom.coordinates.map((/** @type {any} */ poly) => Array.isArray(poly) ? poly[0] : null);
+      if (rings.length > MAX_AREAS) warnings.push(`truncated geometry beyond ${MAX_AREAS} areas`);
+      for (const ring of rings.slice(0, MAX_AREAS)) {
+        if (!Array.isArray(ring) || ring.length < 4 || ring.length > MAX_POINTS) { warnings.push("skipped a malformed polygon"); continue; }
+        const okCoords = ring.every((/** @type {any} */ c) => Array.isArray(c) && typeof c[0] === "number" && typeof c[1] === "number" && Number.isFinite(c[0]) && Number.isFinite(c[1]) && Math.abs(c[1]) <= 90 && Math.abs(c[0]) <= 180);
+        if (okCoords) polygons.push(/** @type {Array<[number, number]>} */ (ring.map((/** @type {any} */ c) => [c[1], c[0]])));
+        else warnings.push("skipped a malformed polygon");
+      }
     }
   }
   const geocodes = [];
@@ -327,7 +333,14 @@ export function parseCapIndex(text, baseUrl, options = {}) {
   const limit = options.limit ?? 100;
   if (typeof text !== "string") return { ok: false, errors: ["index is not text"] };
   /** @param {string} raw */
-  const resolve = (raw) => { try { return safeUrl(new URL(raw.trim(), baseUrl).href); } catch { return null; } };
+  const resolve = (raw) => {
+    try {
+      const base = new URL(baseUrl);
+      const next = new URL(raw.trim(), base);
+      if (next.origin !== base.origin) return null;
+      return safeUrl(next.href);
+    } catch { return null; }
+  };
   const doc = parseXml(text, { maxChars: 5_000_000 });
   if (doc.ok && doc.root.name === "rss") {
     const items = children(child(doc.root, "channel"), "item").slice(0, limit).map((item) => ({

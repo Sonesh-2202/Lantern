@@ -25,6 +25,8 @@ const URGENCY_RANK = { Immediate: 4, Expected: 3, Future: 2, Past: 1, Unknown: 0
  */
 export function alertStatus(alert, now) {
   if (alert.msgType === "Cancel") return "cancelled";
+  if (alert.msgType === "Ack" || alert.msgType === "Error") return "not_public";
+  if (alert.scope && alert.scope !== "Public") return "not_public";
   if (alert.status !== "Actual" && !(alert.demo && alert.status === "Exercise")) return "not_public";
   const info = alert.primary;
   const expires = toMs(info.expires);
@@ -32,6 +34,26 @@ export function alertStatus(alert, now) {
   const start = toMs(info.onset) ?? toMs(info.effective) ?? toMs(alert.sent);
   if (start !== null && start > now) return "upcoming";
   return "active";
+}
+
+/**
+ * Extract referenced alert IDs from CAP references (supports "sender,id,sent" triples or bare IDs).
+ * @param {Alert} alert
+ * @returns {Array<{sender: string | null, id: string}>}
+ */
+function parseAlertRefs(alert) {
+  const refs = [];
+  for (const r of Array.isArray(alert.references) ? alert.references : []) {
+    const s = String(r || "").trim();
+    if (!s) continue;
+    const parts = s.split(",").map((p) => p.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      refs.push({ sender: parts[0], id: parts[1] });
+    } else if (parts.length === 1) {
+      refs.push({ sender: alert.sender || null, id: parts[0] });
+    }
+  }
+  return refs;
 }
 
 /**
@@ -62,26 +84,37 @@ export function locationMatch(alert, point) {
  * @param {{now: number, includeDemo?: boolean}} options
  */
 export function alertsForPoint(alerts, point, options) {
+  const usable = alerts.filter((a) => a && !(a.demo && !options.includeDemo));
+  // Collect superseded/cancelled references from ALL public Cancel/Update/Alert messages
+  // (never from Ack/Error), matching sender so one sender cannot suppress another's alert.
+  /** @type {Set<string>} */
+  const suppressed = new Set();
+  for (const refSource of usable) {
+    if (refSource.msgType !== "Cancel" && refSource.msgType !== "Update" && refSource.msgType !== "Alert") continue;
+    if (refSource.scope && refSource.scope !== "Public") continue;
+    if (refSource.status !== "Actual" && !(refSource.demo && refSource.status === "Exercise")) continue;
+    for (const ref of parseAlertRefs(refSource)) {
+      const keySender = ref.sender || refSource.sender || "";
+      if (keySender === (refSource.sender || "")) suppressed.add(`${keySender}|${ref.id}`);
+    }
+  }
   const out = [];
   const seen = new Set();
-  for (const alert of alerts) {
-    if (!alert || seen.has(alert.id)) continue;
-    if (alert.demo && !options.includeDemo) continue;
+  for (const alert of usable) {
+    if (seen.has(alert.id)) continue;
     const status = alertStatus(alert, options.now);
     if (status !== "active" && status !== "upcoming") continue;
     const match = locationMatch(alert, point);
     if (match === "outside") continue;
+    if (suppressed.has(`${alert.sender || ""}|${alert.id}`)) continue;
     seen.add(alert.id);
     out.push({ alert, status, locationMatch: match });
   }
-  // Superseded alerts: drop an alert another listed alert references.
-  const referenced = new Set();
-  for (const { alert } of out) for (const r of alert.references) for (const part of r.split(",")) referenced.add(part.trim());
-  return out.filter(({ alert }) => !referenced.has(alert.id)).sort((a, b) =>
+  return out.sort((a, b) =>
     severityRank(b.alert.severity) - severityRank(a.alert.severity)
     || (URGENCY_RANK[/** @type {keyof URGENCY_RANK} */ (b.alert.primary.urgency)] ?? 0) - (URGENCY_RANK[/** @type {keyof URGENCY_RANK} */ (a.alert.primary.urgency)] ?? 0)
     || (toMs(b.alert.sent) ?? 0) - (toMs(a.alert.sent) ?? 0)
-    || (a.alert.id < b.alert.id ? -1 : 1));
+    || (a.alert.id < b.alert.id ? -1 : a.alert.id > b.alert.id ? 1 : 0));
 }
 
 /**

@@ -42,9 +42,30 @@ async function getText(fetchImpl, url, accept) {
   const response = await fetchImpl(url, {
     headers: { accept, "user-agent": USER_AGENT },
     credentials: "omit",
+    redirect: "manual",
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  if (response.status >= 300 && response.status < 400) {
+    throw new Error(`redirect refused (HTTP ${response.status})`);
+  }
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (response.body && typeof response.body.getReader === "function") {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let text = "";
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+        if (text.length > MAX_CHARS) { await reader.cancel().catch(() => {}); throw new Error("response too large"); }
+      }
+      text += decoder.decode();
+    } finally {
+      reader.releaseLock();
+    }
+    return text;
+  }
   const text = await response.text();
   if (text.length > MAX_CHARS) throw new Error("response too large");
   return text;
@@ -82,13 +103,17 @@ async function collectFeed(fetchImpl, feed, point) {
   try {
     if (feed.format === "nws-geojson") {
       const body = await getJson(fetchImpl, fillUrl(feed.url, point));
-      const features = Array.isArray(body && body.features) ? body.features.slice(0, MAX_ITEMS_PER_FEED) : [];
+      if (!body || !Array.isArray(body.features)) {
+        return { feed, alerts: [], connected: false, error: "feed did not return a GeoJSON FeatureCollection" };
+      }
+      const truncated = body.features.length > MAX_ITEMS_PER_FEED;
+      const features = body.features.slice(0, MAX_ITEMS_PER_FEED);
       const alerts = [];
       for (const f of features) {
         const r = fromNwsFeature(f, { feedUrl: feedBase(feed.url) });
         if (r.ok) alerts.push(r.alert);
       }
-      return { feed, alerts, connected: true, error: null };
+      return { feed, alerts, connected: true, error: truncated ? `showing first ${MAX_ITEMS_PER_FEED} of ${body.features.length} alerts` : null };
     }
     const accept = "application/rss+xml, application/atom+xml, text/xml, text/html;q=0.9";
     const index = parseCapIndex(await getText(fetchImpl, feed.url, accept), feed.url, { limit: MAX_ITEMS_PER_FEED });
@@ -108,7 +133,8 @@ async function collectFeed(fetchImpl, feed, point) {
       if (s.status === "fulfilled") alerts.push(s.value);
       else failed += 1;
     }
-    return { feed, alerts, connected: true, error: failed ? `${failed} of ${settled.length} alert files could not be read` : null };
+    const allFailed = settled.length > 0 && failed === settled.length;
+    return { feed, alerts, connected: !allFailed, error: failed ? `${failed} of ${settled.length} alert files could not be read` : null };
   } catch (error) {
     return { feed, alerts: [], connected: false, error: /** @type {Error} */ (error).message.slice(0, 200) };
   }
@@ -216,6 +242,7 @@ export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.statusCode = 405;
     res.setHeader("Allow", "GET, HEAD");
+    res.setHeader("Access-Control-Allow-Origin", "*");
     res.end();
     return;
   }

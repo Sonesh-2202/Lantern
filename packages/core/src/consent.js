@@ -99,7 +99,7 @@ export function createConsentGate(options) {
       const desk = desks.get(host);
       /** @param {string} reason */
       const autoDecline = (reason) => {
-        record({ destinationOrigin: desk?.origin || host || "(unknown)", destinationLabel: desk?.label ?? info?.peerLabel ?? null, exactSentence: text, decision: "auto_declined", reason, timestamp: now() });
+        record({ destinationOrigin: desk?.origin || host || "(unknown)", destinationLabel: desk?.label ?? info?.peerLabel ?? null, exactSentence: text.slice(0, 500), decision: "auto_declined", reason, timestamp: now() });
         return /** @type {const} */ ("decline");
       };
       if (info?.kind !== "network") return autoDecline(`contact kind "${String(info?.kind)}" is not used by Lantern`);
@@ -124,7 +124,7 @@ export function createConsentGate(options) {
       try { answer = await options.ask(view); } catch { answer = "decline"; }
       const allowed = answer === "allow" || answer === "always";
       record({
-        destinationOrigin: desk.origin, destinationLabel: desk.label, exactSentence: text, fields,
+        destinationOrigin: desk.origin, destinationLabel: desk.label, exactSentence: text.slice(0, 500), fields,
         decision: allowed ? "allowed" : "declined",
         reason: allowed ? (answer === "always" ? "visitor allowed (always treated as once)" : "visitor allowed") : "visitor declined",
         timestamp: now(),

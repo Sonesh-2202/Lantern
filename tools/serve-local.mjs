@@ -25,7 +25,7 @@ const MIME = {
   ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".xml": "application/xml; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".wasm": "application/wasm", ".txt": "text/plain; charset=utf-8",
 };
-const PUBLIC = /^\/(agent-manifest\.json|links\.json|agent-mcp\.json|[^/]+\.network\.json|\.well-known\/[^/]+)$/;
+const PUBLIC = /^\/(agent-manifest\.json|links\.json|agent-mcp\.json|[^/]+\.network\.json|bridge\/agent-manifest\.json|\.well-known\/[^/]+)$/;
 
 /**
  * Load the repo's .env into this process, if it exists. Keys are not printed.

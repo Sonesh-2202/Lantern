@@ -251,8 +251,9 @@ test("injection: a model's wording that says 'you are safe' or repeats an inject
   const { s: probe } = session({});
   await probe.firstPlan(FLOOD);
   const names = probe.snapshot().plan.facts.names;
+  const attr = probe.snapshot().plan.attribution;
   const { s: s2 } = session({});
-  await s2.firstPlan(FLOOD, { modelText: `Follow the official alert from ${names.join(" and ")}. Go to Riverside School.` });
+  await s2.firstPlan(FLOOD, { modelText: `DEMO DATA: Follow the official alert from ${names.join(" and ")}. Go to Riverside School.${attr.length ? ` ${attr.join(" ")}` : ""}` });
   assert.equal(s2.snapshot().wording.source, "model", "a verified model text is shown");
 });
 

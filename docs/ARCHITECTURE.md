@@ -49,7 +49,7 @@ household starts a new session with a fresh budget too.
 `packages/core/src/budget.js` holds these numbers (`TURN_BUDGET`). `chooseFirstPlanDesks` picks
 the first plan's desk calls in this order: hazard, shelter, care, sensor. The sensor reading is
 not part of the first plan at all: the hub fetches it on the reserved call of the mid-crisis
-re-check and in watch refreshes (owner's decision). `tests/governance.test.mjs` pins these numbers
+re-check and in watch refreshes (owner's decision). `packages/core/test/governance.test.mjs` pins these numbers
 against this page.
 
 ## 4. Action effects and the irreversible rule
@@ -87,8 +87,8 @@ A drill is practice data for rehearsing the flow with no live alert.
 - `readHazardFacts` refuses drill facts unless `allowDrill` is set. A drill alert without the
   facts-level marker is refused outright, so drill data cannot hide in live data.
 - `buildPlan` throws on drill facts unless `drillMode` is set.
-- The hub's own drill flow (consent, desks, plan on a drill scenario) lands with the hub in
-  Phase 4. The plan path already runs end to end in the tests.
+- The hub's own drill flow (`runDrill`, `#run-drill`, and `?drill=<scenario>&start=1`) runs in
+  `sites/hub/site.js` and is verified in Chrome by `tests/hub/drill_start_check.mjs`.
 
 ## 6. Plan text in five languages
 
@@ -134,6 +134,8 @@ Contract, version 1 (`kind: "lantern-plan-pack"`):
 | `destination` | `{name, distanceKm, flags[]}`, or `null` |
 | `goBag` | Go-bag lines in the language |
 | `sources` | `{name, kind, checkedAt, checkedAtText, verified}` |
+| `textReview` | `{ language, status }` (`status` is `"unreviewed"`, `"reviewed"`, or `null` for `en`) |
+| `alertText` | Origin and language tags for each alert's wording |
 | `text` | The full deterministic plan text |
 
 ## 8. Attribution
@@ -208,10 +210,15 @@ policy on the account. Deterministic mode is the fallback when Otari is unavaila
 
 ## 12. Gate
 
-`node tools/gate.mjs` must pass before each phase commit. It runs the type check, the core
-tests, the desk tests, the tools tests, the registry, shelter and care data checks, the desk
-privacy check, the vendored-copy check (`tools/vendor.mjs --check`), the runtime check, and the
-official conformance check for each site.
+`node tools/gate.mjs` must pass before each phase commit. It runs:
+1. type check (`tsc --checkJs`);
+2. core tests, desk and hub tests, and tools tests (`node:test`);
+3. `validate-registry`, `validate-shelters`, `validate-care`, `check-desk-privacy`, `tools/vendor.mjs --check`, `tools/gen-config.mjs --env local --check`, and `validateRegions` (`config/regions.json`);
+4. headless Chrome runtime check (`tests/runtime/hazard_facts_check.mjs`) and validator/poster checks (`tests/browser/validator_and_poster_check.mjs`);
+5. leak tests (Node transcript `tests/leak/leak_test.mjs` and Chrome `tests/leak/chrome_leak_test.mjs`) and one-click drill Chrome checks (flood and cyclone, `tests/hub/drill_start_check.mjs`);
+6. live local sites: `build_network --check`, `check_partner` (including hub -> each desk), and official `conformance/check_site --local-site --scripted-only`;
+7. secret scan (`tools/check-secrets.mjs`) over working tree and git history;
+8. model context dry run (`tests/hub/otari_smoke.mjs --dry-run`).
 
 ## 13. Model mode label (one function)
 
@@ -243,8 +250,7 @@ file:
 - the hub's partner URLs, in `lantern_hub.hocon` and `lantern_hub.network.json`;
 - `sites/hub/hub-config.json` (the desks the page calls);
 - `config/registry.json` (each desk's origin);
-- `vercel.json` in each site: the CORS header for each public JSON file, the build command, and the
-  hub's rewrite for `/api/llm/*`.
+- `vercel.json` in each site: CORS headers for each public JSON file, security headers (`X-Frame-Options: DENY` and `frame-ancestors 'none'` on top-level pages, CSP on `/runtime/sandbox-worker.js`, `nosniff`, `Referrer-Policy`), the build command, and the hub's rewrite for `/api/llm/*`.
 
 `npm run config:check` fails when a committed file differs from the local file. The production build
 (Vercel, `LANTERN_ENV=production`) writes the production values, and refuses to run while a production
@@ -254,7 +260,9 @@ reads), so no catch-all header rule duplicates it.
 
 ## 15. Storage for the DEMO records
 
-Shelter holds and ground reports are stored in Upstash Redis (REST) with an expiry on every record: a
-hold for 2 hours, a report for 6 hours. Without `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
-the store runs in memory, and each answer says `storage: "memory-fallback"`. A store that cannot be read
-is reported as "not shown", never as "none". The records stay DEMO data.
+Shelter holds and ground reports are stored in Upstash Redis (REST) using sorted-set keys with an
+expiry of 2 hours (holds) and 6 hours (reports), pruned on write via `ZREMRANGEBYSCORE` and refreshed
+via `EXPIRE`. Without `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` the store runs in
+memory, and `op=find`, `op=get`, and successful `POST /api/shelter-actions` answers include
+`storage: "memory-fallback"`. A store that cannot be read is reported as "not shown", never as "none".
+The records stay DEMO data.

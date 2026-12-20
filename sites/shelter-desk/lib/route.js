@@ -64,7 +64,7 @@ export function estimateTimeToLeave(input) {
   if (!Number.isFinite(input.bufferMinutes)) assume("assume.margin");
   const mobility = input.mobility || "full";
 
-  let km = Number.isFinite(input.straightLineKm) ? /** @type {number} */ (input.straightLineKm) : null;
+  let km = Number.isFinite(input.straightLineKm) && /** @type {number} */ (input.straightLineKm) >= 0 ? /** @type {number} */ (input.straightLineKm) : null;
   if (km === null && isLatLon(input.from) && isLatLon(input.to)) km = haversineKm(/** @type {any} */ (input.from), /** @type {any} */ (input.to));
   if (km !== null) km = Math.round(km * 10) / 10;
 
@@ -82,7 +82,7 @@ export function estimateTimeToLeave(input) {
   const [vLow, vMid, vHigh] = SPEEDS[speedKey];
   assume("assume.speed", { modeKey: `speed.${speedKey}`, low: vLow, high: vHigh });
   assume("assume.detour", { low: DETOUR_FACTOR.low, high: DETOUR_FACTOR.high, km });
-  const unc = Number.isFinite(input.originUncertaintyKm) ? /** @type {number} */ (input.originUncertaintyKm) : 0;
+  const unc = Number.isFinite(input.originUncertaintyKm) && /** @type {number} */ (input.originUncertaintyKm) > 0 ? /** @type {number} */ (input.originUncertaintyKm) : 0;
   if (unc > 0) assume("assume.uncertainty", { km: unc });
   const kmLow = Math.max(0, km - unc) * DETOUR_FACTOR.low;
   const kmMid = km * DETOUR_FACTOR.mid;
@@ -95,9 +95,9 @@ export function estimateTimeToLeave(input) {
   };
 
   const onset = toMs(input.hazardOnset);
-  if (onset === null) {
-    unknown("unk.onset");
-    return { ...base, status: "ok", travelMinutes };
+  if (onset === null || !Number.isFinite(input.now)) {
+    if (onset === null) unknown("unk.onset");
+    return { ...base, status: onset === null ? "ok" : "unknown", travelMinutes };
   }
   const leaveByMs = onset - (travelMinutes.high + bufferMinutes) * 60_000;
   const minutesUntilLeaveBy = Math.round((leaveByMs - input.now) / 60_000);
