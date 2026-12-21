@@ -3,12 +3,40 @@
 // reusing createLocalServer from tools/serve-local.mjs. Press Ctrl+C to stop all four.
 //
 //   npm run dev
-import { existsSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createLocalServer } from "./serve-local.mjs";
 
 const ROOT = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+
+function newestMtime(dir) {
+  let max = 0;
+  if (!existsSync(dir)) return max;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const sub = newestMtime(full);
+      if (sub > max) max = sub;
+    } else {
+      const t = statSync(full).mtimeMs;
+      if (t > max) max = t;
+    }
+  }
+  return max;
+}
+
+const frontendSrc = path.join(ROOT, "frontend", "src");
+const builtBundle = path.join(ROOT, "sites", "hub", "app", "hub.js");
+const builtMtime = existsSync(builtBundle) ? statSync(builtBundle).mtimeMs : 0;
+if (existsSync(frontendSrc) && (!builtMtime || newestMtime(frontendSrc) > builtMtime)) {
+  console.log("Building frontend UI into sites/hub/app/ ...");
+  execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", ["--prefix", path.join(ROOT, "frontend"), "run", "build"], {
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
+}
 
 const envFile = path.join(ROOT, ".env");
 if (existsSync(envFile)) {

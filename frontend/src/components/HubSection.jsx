@@ -1,25 +1,21 @@
 import React, { useState } from "react";
 import { Badge } from "./Badge.jsx";
 import { ConsentCard } from "./ConsentCard.jsx";
-import { DistanceSchematic } from "./DistanceSchematic.jsx";
-
-function formatShortTime(iso, timeZone = "Asia/Kolkata") {
-  if (!iso) return "";
-  try {
-    return new Intl.DateTimeFormat("en-GB", {
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-      timeZone,
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
+import { NetworkStrip } from "./NetworkStrip.jsx";
+import { PlanMatrix } from "./PlanMatrix.jsx";
+import { ActionHub } from "./ActionHub.jsx";
+import { PrivacyProofPanel } from "./PrivacyProofPanel.jsx";
 
 export function HubSection({
+  desks,
+  deskTelemetry,
+  rawDesks,
+  locationPresets,
+  locationPreset,
+  onSelectLocation,
+  onUseMyLocation,
+  geoStatus,
+  cell,
   situation,
   onSituationChange,
   drill,
@@ -36,6 +32,9 @@ export function HubSection({
   planText,
   planError,
   snapshot,
+  receipts,
+  onSimulateAttack,
+  attackResults,
   hubUnreachable,
   lang,
   t,
@@ -53,6 +52,7 @@ export function HubSection({
     ? snapshot.desks.some((d) => d.decision === "declined" || d.decision === "failed" || d.decision === "not_available")
     : false;
   const unreviewed = lang !== "en";
+  const rogueBlocked = receipts.filter((r) => r.decision === "auto_declined").length;
 
   const handleSaveHousehold = (e) => {
     e.preventDefault();
@@ -65,7 +65,30 @@ export function HubSection({
     <section id="hub" className="section" aria-labelledby="hub-heading">
       <div className="wrap">
         <div className="section-head">
-          <h2 id="hub-heading">{t("hub.heading")}</h2>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "12px" }}>
+            <div>
+              <h2 id="hub-heading">{t("hub.heading")}</h2>
+              <p className="muted" style={{ marginTop: "4px" }}>
+                Three independent agent desks answer public facts; your browser matches your private needs locally.
+              </p>
+            </div>
+            <div className="loc-picker" role="group" aria-label="Area location selector">
+              {locationPresets.map((loc) => (
+                <button
+                  key={loc.id}
+                  type="button"
+                  className={`loc-chip${locationPreset?.id === loc.id ? " loc-chip-active" : ""}`}
+                  onClick={() => onSelectLocation(loc.id)}
+                >
+                  {loc.shortName}
+                </button>
+              ))}
+              <button type="button" className="loc-chip loc-chip-geo" onClick={onUseMyLocation}>
+                Use my GPS
+              </button>
+            </div>
+          </div>
+          {geoStatus && <p className="muted" style={{ fontSize: "0.82rem", marginTop: "6px" }} role="status">{geoStatus}</p>}
           {hubUnreachable && (
             <div className="plan-error" role="alert">
               {t("hub.unreachable")}
@@ -73,10 +96,22 @@ export function HubSection({
           )}
         </div>
 
+        {/* Live 3-Origin Agent Network Visualizer */}
+        <NetworkStrip
+          desks={desks}
+          deskTelemetry={deskTelemetry}
+          cell={cell}
+          activeCards={cards}
+          rogueBlocked={rogueBlocked}
+        />
+
         <div className="hub-grid">
-          <div style={{ display: "grid", gap: "16px" }}>
+          <div style={{ display: "grid", gap: "16px", alignContent: "start" }}>
             <form className="panel hub-setup-panel form-grid" onSubmit={handleSaveHousehold}>
-              <h3>{t("hub.setup.heading")}</h3>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <h3>{t("hub.setup.heading")}</h3>
+                <Badge variant="ok">local only</Badge>
+              </div>
               <div className="inline-fields">
                 <div className="field">
                   <label htmlFor="hh-people">{t("hub.setup.people")}</label>
@@ -138,7 +173,7 @@ export function HubSection({
               </div>
               <div className="btn-row">
                 <button id="make-plan" type="button" className="btn btn-primary" onClick={onMakePlan}>
-                  {t("hub.situation.makePlan")}
+                  Check live desks & build plan
                 </button>
                 <button
                   type="button"
@@ -175,7 +210,7 @@ export function HubSection({
               <div className="budget-row">
                 <span>{t("hub.activity.heading")}</span>
                 <span className="tabular muted">
-                  {`${t("hub.budget.label")}: ${budget.deskCallsUsed}/${budget.deskCallsLimit} (${t("hub.budget.reserved")})`}
+                  {`${t("hub.budget.label")}: ${budget.deskCallsUsed}/${budget.deskCallsLimit}`}
                 </span>
               </div>
               <div className="budget-meter" aria-hidden="true">
@@ -189,8 +224,8 @@ export function HubSection({
                 ))}
               </div>
               {activity.length === 0 ? (
-                <p className="muted" style={{ fontSize: "0.9rem", marginTop: "12px" }}>
-                  {t("hub.activity.empty")}
+                <p className="muted" style={{ fontSize: "0.86rem", marginTop: "10px" }}>
+                  No desk calls yet. Run a drill or live check to see each origin respond.
                 </p>
               ) : (
                 <ul className="activity-list" aria-live="polite">
@@ -218,10 +253,42 @@ export function HubSection({
             </div>
           </div>
 
-          <div style={{ display: "grid", gap: "16px" }}>
+          <div style={{ display: "grid", gap: "16px", alignContent: "start" }}>
+            {/* Consent cards sit right at the top of the right column when active */}
+            <div className="panel" aria-labelledby="consent-heading" style={cards.some((c) => !c.decision) ? { borderColor: "var(--accent)", borderWidth: "2px" } : undefined}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+                <h3 id="consent-heading">{t("hub.consent.heading")}</h3>
+                <Badge variant={cards.some((c) => !c.decision) ? "drill" : "ok"}>
+                  {cards.some((c) => !c.decision) ? "action required" : "firewall armed"}
+                </Badge>
+              </div>
+              <div id="hub-cards">
+                {cards.length === 0 ? (
+                  <p className="muted" style={{ fontSize: "0.875rem" }}>
+                    Before any desk is contacted, an exact-sentence approval card appears here so you control what leaves.
+                  </p>
+                ) : (
+                  cards.map((c) => (
+                    <ConsentCard key={c.id} card={c} onDecide={onDecideCard} t={t} />
+                  ))
+                )}
+              </div>
+
+              <details className="runtime-disclosure">
+                <summary>{t("hub.runtime.heading")}</summary>
+                <div id="agent-app" aria-label="Browser agent runtime" style={{ marginTop: "12px" }} />
+              </details>
+            </div>
+
+            {/* Structured Constraint-Match Plan Matrix */}
             <div className="panel panel-strong" aria-labelledby="plan-heading">
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
-                <h3 id="plan-heading">{t("hub.plan.heading")}</h3>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                  <h3 id="plan-heading">{t("hub.plan.heading")}</h3>
+                  {(unreviewed || plan?.textReview?.status === "unreviewed") && (
+                    <Badge variant="unreviewed">{t("badge.unreviewed")}</Badge>
+                  )}
+                </div>
                 <div className="btn-row">
                   <button id="save-pack" type="button" className="btn btn-secondary" onClick={onSavePack}>
                     {t("hub.plan.save")}
@@ -232,138 +299,42 @@ export function HubSection({
                 </div>
               </div>
 
-              {(plan || unreviewed) && (
-                <div className="plan-flags">
-                  {(plan?.drill || plan?.includesDrillData) && <Badge variant="drill">{t("badge.drill")}</Badge>}
-                  {plan?.includesDemoData && <Badge variant="demo">{t("badge.demo")}</Badge>}
-                  {(unreviewed || plan?.textReview?.status === "unreviewed") && (
-                    <Badge variant="unreviewed">{t("badge.unreviewed")}</Badge>
-                  )}
-                  {plan?.sources?.some((s) => s.verified === false) && (
-                    <Badge variant="unverified">{t("badge.unverified")}</Badge>
-                  )}
-                  {plan?.warnings?.some((w) => w.code === "stale_hazard_data") && (
-                    <Badge variant="stale">{t("badge.stale")}</Badge>
-                  )}
-                  {plan?.alertText?.some((a) => a.origin === "issuing_authority") && (
-                    <Badge variant="minor">{t("hub.plan.originalText")}</Badge>
-                  )}
-                </div>
-              )}
-
               {hasDeclinedDesk && (
                 <p className="plan-error" role="status">
                   {t("hub.plan.declinedNotice")}
                 </p>
               )}
 
-              <p id="plan-error" className="plan-error" role="alert">
-                {planError}
-              </p>
-
-              <div id="plan" className="plan-text">
-                {planText || t("hub.plan.empty")}
-              </div>
-
-              {plan && (
-                <>
-                  <DistanceSchematic
-                    destination={plan.destination}
-                    alternatives={plan.alternatives}
-                    cell="tf346"
-                    title={t("hub.plan.schematic")}
-                    note={t("hub.plan.schematicNote")}
-                  />
-
-                  <div className="plan-meta-grid">
-                    {plan.route && (
-                      <div className="meta-box">
-                        <h4>{t("hub.plan.leaveBy")}</h4>
-                        <p className="tabular" style={{ fontWeight: 700, fontSize: "1.1rem" }}>
-                          {plan.route.leaveBy
-                            ? formatShortTime(plan.route.leaveBy, plan.timeZone)
-                            : plan.route.status}
-                        </p>
-                        {plan.route.assumptions?.length > 0 && (
-                          <div style={{ fontSize: "0.85rem" }}>
-                            <strong>{t("hub.plan.assumptions")}</strong>
-                            <ul className="plain-list">
-                              {plan.route.assumptions.map((a, i) => (
-                                <li key={i}>{a}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                        {plan.route.unknowns?.length > 0 && (
-                          <div style={{ fontSize: "0.85rem" }}>
-                            <strong>{t("hub.plan.unknowns")}</strong>
-                            <ul className="plain-list">
-                              {plan.route.unknowns.map((u, i) => (
-                                <li key={i}>{u}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="meta-box">
-                      <h4>{t("hub.plan.sources")}</h4>
-                      <ul className="plain-list" style={{ fontSize: "0.85rem" }}>
-                        {plan.sources.map((s) => (
-                          <li key={s.id}>
-                            <span>{s.name}</span>
-                            {s.fetchedAt && (
-                              <span className="muted tabular">{` (${formatShortTime(s.fetchedAt, plan.timeZone)})`}</span>
-                            )}
-                            {s.kind === "drill" && (
-                              <>
-                                {" "}
-                                <Badge variant="drill">{t("badge.drill")}</Badge>
-                              </>
-                            )}
-                            {s.kind === "demo" && (
-                              <>
-                                {" "}
-                                <Badge variant="demo">{t("badge.demo")}</Badge>
-                              </>
-                            )}
-                            {s.verified === false && (
-                              <>
-                                {" "}
-                                <Badge variant="unverified">{t("badge.unverified")}</Badge>
-                              </>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </>
-              )}
+              <PlanMatrix
+                plan={plan}
+                planText={planText}
+                planError={planError}
+                rawDesks={rawDesks}
+                householdSetup={householdSetup}
+                cell={cell}
+                emptyLabel="Click Check live desks & build plan (or Run a 30-second drill) to assemble a constraint-matched plan from all three desks."
+                schematicTitle={t("hub.plan.schematic")}
+                schematicNote={t("hub.plan.schematicNote")}
+              />
             </div>
 
-            <div id="assistant" className="panel" aria-labelledby="assistant-heading">
-              <h3 id="assistant-heading" style={{ marginBottom: "6px" }}>
-                {t("assistant.heading")}
-              </h3>
-              <p className="muted" style={{ fontSize: "0.9rem", marginBottom: "12px" }}>
-                {t("assistant.lead")}
-              </p>
-              <div id="agent-app">
-                <div data-ns-slot="header" />
-                <div className="assistant-panels">
-                  <div data-ns-slot="chat" />
-                  <div data-ns-slot="agents" />
-                </div>
-                <div id="hub-cards" aria-live="polite">
-                  {cards.map((card) => (
-                    <ConsentCard key={card.id} card={card} onDecide={onDecideCard} t={t} />
-                  ))}
-                </div>
-                <div data-ns-slot="settings" />
-              </div>
-            </div>
+            {/* Real Agentic Crisis Actions: Helplines, Call Script, Check-In, Field Report */}
+            <ActionHub
+              plan={plan}
+              locationPreset={locationPreset}
+              householdSetup={householdSetup}
+              cell={cell}
+            />
+
+            {/* Side-by-Side Privacy Proof + 1-Click Rogue Desk Attack */}
+            <PrivacyProofPanel
+              receipts={receipts}
+              cell={cell}
+              householdSetup={householdSetup}
+              shelterOrigin={desks?.shelter?.origin}
+              onSimulateAttack={onSimulateAttack}
+              attackResults={attackResults}
+            />
           </div>
         </div>
       </div>

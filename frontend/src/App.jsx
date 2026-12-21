@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { createSession, describeMode, drillSituation, DRILL_SCENARIOS, parseAlertingRegister } from "../lib/index.js";
+import { createSession, describeMode, drillSituation, DRILL_SCENARIOS, geohashEncode, parseAlertingRegister } from "../lib/index.js";
 import { approvals, session, setPlanListener, setSession } from "../hub-session.js";
 import { BrandMark, Badge } from "./components/Badge.jsx";
 import { LandingSection } from "./components/LandingSection.jsx";
@@ -14,6 +14,19 @@ gsap.registerPlugin(ScrollTrigger);
 
 const BASE = new URL("../", import.meta.url).href;
 
+const LOCATION_PRESETS = [
+  { id: "chennai", shortName: "Chennai", name: "Chennai, India", lat: 13.0827, lon: 80.2707, timeZone: "Asia/Kolkata", emergencyNumber: "112" },
+  { id: "houston", shortName: "Houston", name: "Houston, USA", lat: 29.7604, lon: -95.3698, timeZone: "America/Chicago", emergencyNumber: "911" },
+  { id: "cologne", shortName: "Cologne", name: "Cologne, Germany", lat: 50.9375, lon: 6.9603, timeZone: "Europe/Berlin", emergencyNumber: "112" },
+];
+
+function compactModePill(mode, state) {
+  if (mode === "byok") return "BYOK Model Active";
+  if (mode === "demo_proxy" && state === "live") return "Live AI Proxy";
+  if (mode === "scripted") return "Scripted Test Router";
+  return "Built by rules · Zero-key ready";
+}
+
 async function readLlmState(config) {
   try {
     const response = await fetch(new URL(config.statusPath, BASE), { cache: "no-store" });
@@ -24,7 +37,7 @@ async function readLlmState(config) {
   }
 }
 
-async function directTransport({ desk, request }) {
+async function directTransport({ desk, request }, onTelemetry) {
   const params = new URLSearchParams();
   let path;
   if (desk.type === "hazard") {
@@ -50,18 +63,32 @@ async function directTransport({ desk, request }) {
     params.set("kinds", request.kinds.join(","));
     if (request.medicalPower) params.set("medicalPower", "1");
   }
-  const response = await fetch(`${desk.origin}/${path}?${params}`, {
-    headers: { accept: "application/json" },
-    credentials: "omit",
-    cache: "no-store",
-  });
-  let body = null;
+  const started = performance.now();
+  onTelemetry?.(desk.type, { status: "calling", origin: desk.origin }, null);
   try {
-    body = await response.json();
-  } catch {
-    body = null;
+    const response = await fetch(`${desk.origin}/${path}?${params}`, {
+      headers: { accept: "application/json" },
+      credentials: "omit",
+      cache: "no-store",
+    });
+    const latencyMs = Math.round(performance.now() - started);
+    let body = null;
+    try {
+      body = await response.json();
+    } catch {
+      body = null;
+    }
+    onTelemetry?.(
+      desk.type,
+      { status: response.ok ? "received" : "failed", latencyMs, httpStatus: response.status, origin: desk.origin },
+      response.ok ? body : null
+    );
+    return { ok: response.ok, body, agentCalls: 0 };
+  } catch (error) {
+    const latencyMs = Math.round(performance.now() - started);
+    onTelemetry?.(desk.type, { status: "failed", latencyMs, origin: desk.origin, error: error?.message }, null);
+    throw error;
   }
-  return { ok: response.ok, body, agentCalls: 0 };
 }
 
 async function loadWmoRegister() {
@@ -123,6 +150,18 @@ export default function App() {
   const [snapshot, setSnapshot] = useState(null);
   const [cards, setCards] = useState([]);
   const [activity, setActivity] = useState([]);
+  const [locationPreset, setLocationPreset] = useState(LOCATION_PRESETS[0]);
+  const [cell, setCell] = useState(() => geohashEncode(LOCATION_PRESETS[0].lat, LOCATION_PRESETS[0].lon, 5));
+  const [geoStatus, setGeoStatus] = useState("");
+  const [householdSetup, setHouseholdSetup] = useState({ people: 2, mobility: "limited", power: true, fridge: false, pets: 0 });
+  const [deskTelemetry, setDeskTelemetry] = useState({});
+  const [rawDesks, setRawDesks] = useState({});
+  const [attackResults, setAttackResults] = useState([]);
+
+  const recordTelemetry = useCallback((deskType, tel, body) => {
+    setDeskTelemetry((prev) => ({ ...prev, [deskType]: tel }));
+    if (body) setRawDesks((prev) => ({ ...prev, [deskType]: body }));
+  }, []);
 
   const t = useCallback((key) => getUiText(lang, key), [lang]);
 
@@ -253,7 +292,7 @@ export default function App() {
     const next = createSession({
       household: c.household,
       desks: c.config.desks,
-      transport: directTransport,
+      transport: (args) => directTransport(args, recordTelemetry),
       ask: askVisitor,
       confirm: (ask) => {
         if (approvals.runtime === true) {
@@ -286,7 +325,7 @@ export default function App() {
     }
     syncUi();
     return next;
-  }, [askVisitor, currentMode, syncUi]);
+  }, [askVisitor, currentMode, recordTelemetry, syncUi]);
 
   const planDeterministic = useCallback(
     async (text) => {
@@ -351,6 +390,7 @@ export default function App() {
 
   const handleApplyHousehold = useCallback(
     ({ people, mobility, power, fridge, pets }) => {
+      setHouseholdSetup({ people, mobility, power, fridge, pets });
       const prev = coreRef.current.household;
       const peopleArr = Array.from({ length: people }, (_, idx) => ({
         id: `p${idx + 1}`,
@@ -374,6 +414,93 @@ export default function App() {
       }
     },
     [lang, makeSession]
+  );
+
+  const handleSelectLocation = useCallback(
+    (id) => {
+      const preset = LOCATION_PRESETS.find((p) => p.id === id);
+      if (!preset || !coreRef.current.config || !coreRef.current.household) return;
+      setLocationPreset(preset);
+      const nextCell = geohashEncode(preset.lat, preset.lon, 5);
+      setCell(nextCell);
+      setGeoStatus(`Local vault moved to ${preset.name} — desks only ever see geohash ${nextCell}.`);
+      coreRef.current.config = {
+        ...coreRef.current.config,
+        region: { timeZone: preset.timeZone, emergencyNumber: preset.emergencyNumber },
+      };
+      coreRef.current.household = {
+        ...coreRef.current.household,
+        location: { precise: { lat: preset.lat, lon: preset.lon } },
+      };
+      setRawDesks({});
+      setDeskTelemetry({});
+      setPlanText("");
+      coreRef.current.drill = null;
+      setDrill("");
+      makeSession();
+    },
+    [makeSession]
+  );
+
+  const handleUseMyLocation = useCallback(() => {
+    if (!navigator.geolocation) {
+      setGeoStatus("Geolocation is not available in this browser.");
+      return;
+    }
+    setGeoStatus("Reading GPS locally inside your browser…");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const nextCell = geohashEncode(lat, lon, 5);
+        setCell(nextCell);
+        setLocationPreset({
+          id: "gps",
+          shortName: "My GPS",
+          name: `Your area (${nextCell})`,
+          lat,
+          lon,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          emergencyNumber: "112",
+        });
+        setGeoStatus(`GPS locked locally. Only coarsened cell ${nextCell} (~5 km) can ever leave this device.`);
+        if (coreRef.current.household) {
+          coreRef.current.household = {
+            ...coreRef.current.household,
+            location: { precise: { lat, lon } },
+          };
+          setRawDesks({});
+          setDeskTelemetry({});
+          setPlanText("");
+          coreRef.current.drill = null;
+          setDrill("");
+          makeSession();
+        }
+      },
+      () => {
+        setGeoStatus("Location permission declined. Staying on the selected city preset.");
+      },
+      { timeout: 8000, maximumAge: 60000 }
+    );
+  }, [makeSession]);
+
+  const handleSimulateAttack = useCallback(
+    async (attacks) => {
+      const results = [];
+      for (const atk of attacks) {
+        const decision = await session().gate.onConsent(atk.info);
+        const latest = session().gate.receipts().slice(-1)[0];
+        results.push({
+          id: atk.id,
+          title: atk.title,
+          decision,
+          reason: latest?.reason || "Auto-declined by consent gate",
+        });
+      }
+      setAttackResults(results);
+      syncUi();
+    },
+    [syncUi]
   );
 
   // Boot config, recorded replay, WMO register, initial session, and deferred runtime
@@ -578,12 +705,14 @@ export default function App() {
           <span>{t("disclaimer.official")}</span>
           <p
             id="hub-status"
-            className="status-bar"
+            className="status-pill"
             role="status"
             data-state={modeInfo.state}
             data-mode={modeInfo.mode}
+            title={modeInfo.label}
           >
-            {`${t("mode.label")}: ${modeInfo.label}`}
+            <span className="status-dot" aria-hidden="true" />
+            {compactModePill(modeInfo.mode, modeInfo.state)}
           </p>
         </div>
         {unreviewed && (
@@ -606,11 +735,24 @@ export default function App() {
         />
 
         <HubSection
+          desks={config?.desks}
+          deskTelemetry={deskTelemetry}
+          rawDesks={rawDesks}
+          locationPresets={LOCATION_PRESETS}
+          locationPreset={locationPreset}
+          onSelectLocation={handleSelectLocation}
+          onUseMyLocation={handleUseMyLocation}
+          geoStatus={geoStatus}
+          cell={cell}
           situation={situation}
           onSituationChange={setSituation}
           drill={drill}
           onDrillChange={setDrill}
-          onMakePlan={() => planDeterministic(situation)}
+          onMakePlan={() => {
+            coreRef.current.drill = null;
+            setDrill("");
+            planDeterministic(situation);
+          }}
           onRunDrill={() => {
             if (DRILL_SCENARIOS.includes(drill)) {
               runDrill(drill);
@@ -624,13 +766,16 @@ export default function App() {
           onRecheck={handleRecheck}
           onSavePack={handleSavePack}
           onApplyHousehold={handleApplyHousehold}
-          householdSetup={{ people: 2, mobility: "limited", power: true, fridge: false, pets: 0 }}
+          householdSetup={householdSetup}
           cards={cards}
           onDecideCard={decideCard}
           activity={activity}
           planText={planText}
           planError={planError}
           snapshot={snapshot}
+          receipts={receipts}
+          onSimulateAttack={handleSimulateAttack}
+          attackResults={attackResults}
           hubUnreachable={hubUnreachable}
           lang={lang}
           t={t}
