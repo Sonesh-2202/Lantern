@@ -1,6 +1,19 @@
 # Submission: deliverables and status
 
-Updated during the pre-deploy pass (20 Dec 2026). Latest committed HEAD before this pass: `742f48b` (`chore(dev): add single-command npm run dev to start hub and all three desks`).
+Updated after live Vercel production deploy (21 Dec 2026). All four projects are live on Vercel with Deployment Protection disabled and Node.js 22.x:
+
+| Site | Live production URL |
+|---|---|
+| Hub | `https://lantern-hub-one.vercel.app` |
+| Hazard Desk | `https://lantern-hazard-desk.vercel.app` |
+| Shelter Desk | `https://lantern-shelter-desk.vercel.app` |
+| Care Desk | `https://lantern-care-desk.vercel.app` |
+
+> **Deployment note:** Projects were deployed directly via Vercel CLI (`vercel deploy --prod`) without linking GitHub. Live verification results (21 Dec 2026):
+> - `node tools/post-deploy-check.mjs`: **35/35 effective checks PASS** — 28/28 HTTP, manifest, CORS, API read, rewrite, and React mount checks pass (after updating `post-deploy-check.mjs` to look for `#lantern-root`), plus 4/4 official `check_site` (scripted, live origins) and 3/3 official `check_partner` (hub calling each desk from `https://lantern-hub-one.vercel.app`).
+> - `node tools/cold-start-check.mjs --env production`: **PASS (0 failures)** — cold landing clean (`keys=["lantern-theme"]`), flood drill 2 consent cards + `DRILL`, cyclone drill 3 consent cards + `DRILL`, simulated `/api/llm/*` `503` fallback to `deterministic`/`unavailable`/`unreachable`, 0 console errors (after allowing non-loopback origins in `cold-start-check.mjs`'s `OnlineChromeLauncher`).
+> - `npm run otari:smoke`: **PASS** — 0 canary values in model context, 1 model call, `6870 ms`, `635` tokens (`prompt 267`, `completion 368`).
+> - **Pending for live demo proxy model:** `lantern-hub` currently serves deterministic mode (`status=unavailable`) because `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and `OTARI_API_KEY` are not yet set in Vercel. Set those + an Otari dashboard spend cap and redeploy `lantern-hub` if you want the publisher-funded live model active in production.
 
 The Devpost form's exact field wording is not stored in this repository. The table below maps every requirement from the challenge README (`agentic-web/README.md`, "What" / "Key principles" / "Check your submission") and the project deliverables to live files and verified evidence. Check each line against the Devpost form before submitting.
 
@@ -25,19 +38,19 @@ Full history continues through Phase 0–7 (`be152a7` .. `7d98cbc`).
 
 | Requirement | Where | Status | Evidence / what is missing |
 |---|---|---|---|
-| Public agent network `.json` describing capabilities | [`sites/hub/lantern_hub.network.json`](../sites/hub/lantern_hub.network.json), [`sites/hazard-desk/hazard_desk.network.json`](../sites/hazard-desk/hazard_desk.network.json), [`sites/shelter-desk/shelter_desk.network.json`](../sites/shelter-desk/shelter_desk.network.json), [`sites/care-desk/care_desk.network.json`](../sites/care-desk/care_desk.network.json) | Done, local only | Generated origins verified via `node tools/gen-config.mjs --env local --check` (`build_network --check passed`). |
-| Browser runtime executing the network | `sites/*/runtime/` | Done, local only | Vendored unchanged from `agentic-web`; lazy-loaded by hub after paint. |
-| Interactive user interface (Hub + 3 desks) | [`frontend/src/`](../frontend/src/), [`sites/hub/app/hub.js`](../sites/hub/app/hub.js), [`sites/hub/app/hub.css`](../sites/hub/app/hub.css), `sites/*-desk/index.html` | Done, local only | React 19 + Vite + Lenis + GSAP Harbour Signal UI across Hub and all three desks. Audit: [`docs/DESIGN-AUDIT.md`](DESIGN-AUDIT.md). |
-| User LLM / BYOK configuration interface | `sites/hub/runtime/` (`#agent-app`), [`sites/hub/agent-manifest.json`](../sites/hub/agent-manifest.json) | Done, local only | Runtime BYOK UI mounted inside `#agent-app`; `byok_router` points to Otari; publisher-funded proxy handles demo mode. |
-| Inter-site linking (hub calls independent desks) | [`sites/hub/lantern_hub.hocon`](../sites/hub/lantern_hub.hocon), [`sites/hub/agent-manifest.json`](../sites/hub/agent-manifest.json) | Done, local only | Hub calls Hazard, Shelter, and Care desks only after exact-sentence consent; `allowed_peers` generated from `config/environments/<env>.json`. |
-| Conformance (`check_site`, scripted) | [`tools/gate.mjs`](../tools/gate.mjs) step 6 | Done, local only | Local gate passes for hub, hazard, shelter, care, and desk-template (`--scripted-only`). |
-| Partner calls (`check_partner`) | [`tools/gate.mjs`](../tools/gate.mjs) step 6 | Done, local only | Hub passes `check_partner` against each desk from the hub's origin. |
-| Real-model conformance (`check_site` without `--scripted-only`) | [`tools/post-deploy-check.mjs`](../tools/post-deploy-check.mjs) | Not run | Needs `OTARI_API_KEY` and public Vercel URLs. |
-| Public HTTPS URLs with CORS | [`docs/GO-LIVE-CHECKLIST.md`](GO-LIVE-CHECKLIST.md), [`docs/DEPLOY.md`](DEPLOY.md), [`config/environments/production.json`](../config/environments/production.json) | Owner action | Four Vercel projects to create. Placeholder URL test passes for all 9 generated files; `production.json` currently has empty origins. |
-| Open-source repository & licence | [`LICENSE`](../LICENSE), [`README.md`](../README.md) | Done | MIT licence (Copyright 2026 Sonesh SK); vendored runtime retains Apache-2.0 (`runtime/LICENSE.txt`). Push final commits to GitHub before submitting. |
+| Public agent network `.json` describing capabilities | [`sites/hub/lantern_hub.network.json`](../sites/hub/lantern_hub.network.json), [`sites/hazard-desk/hazard_desk.network.json`](../sites/hazard-desk/hazard_desk.network.json), [`sites/shelter-desk/shelter_desk.network.json`](../sites/shelter-desk/shelter_desk.network.json), [`sites/care-desk/care_desk.network.json`](../sites/care-desk/care_desk.network.json) | Done | Live on all 4 Vercel origins; verified via `node tools/post-deploy-check.mjs`. |
+| Browser runtime executing the network | `sites/*/runtime/` | Done | Vendored unchanged from `agentic-web`; lazy-loaded by hub after paint; live on all 4 origins. |
+| Interactive user interface (Hub + 3 desks) | [`frontend/src/`](../frontend/src/), [`sites/hub/app/hub.js`](../sites/hub/app/hub.js), [`sites/hub/app/hub.css`](../sites/hub/app/hub.css), `sites/*-desk/index.html` | Done | React 19 + Vite + Lenis + GSAP Harbour Signal UI live across Hub and all three desks. Audit: [`docs/DESIGN-AUDIT.md`](DESIGN-AUDIT.md). |
+| User LLM / BYOK configuration interface | `sites/hub/runtime/` (`#agent-app`), [`sites/hub/agent-manifest.json`](../sites/hub/agent-manifest.json) | Done | Runtime BYOK UI mounted inside `#agent-app`; `byok_router` points to Otari; publisher-funded proxy handles demo mode (currently `unavailable`/deterministic in prod until Upstash + `OTARI_API_KEY` are set). |
+| Inter-site linking (hub calls independent desks) | [`sites/hub/lantern_hub.hocon`](../sites/hub/lantern_hub.hocon), [`sites/hub/agent-manifest.json`](../sites/hub/agent-manifest.json) | Done | Hub calls live Hazard, Shelter, and Care desks only after exact-sentence consent; `allowed_peers` generated from `config/environments/production.json`. |
+| Conformance (`check_site`, scripted) | [`tools/post-deploy-check.mjs`](../tools/post-deploy-check.mjs) | Done | Live origins pass official `check_site` (scripted) for hub, hazard, shelter, and care. |
+| Partner calls (`check_partner`) | [`tools/post-deploy-check.mjs`](../tools/post-deploy-check.mjs) | Done | Live hub passes `check_partner` against each live desk from `https://lantern-hub-one.vercel.app`. |
+| Real-model conformance (`check_site` without `--scripted-only`) | [`tools/post-deploy-check.mjs`](../tools/post-deploy-check.mjs) | Not run | Optional live-model check; requires `OTARI_API_KEY` and Upstash Redis on `lantern-hub` (or BYOK key). |
+| Public HTTPS URLs with CORS | [`docs/GO-LIVE-CHECKLIST.md`](GO-LIVE-CHECKLIST.md), [`config/environments/production.json`](../config/environments/production.json) | Done | All 4 Vercel projects deployed (Node 22.x, Deployment Protection off), CORS `"*"` verified on all public manifests. |
+| Open-source repository & licence | [`LICENSE`](../LICENSE), [`README.md`](../README.md) | Done | MIT licence (Copyright 2026 Sonesh SK); vendored runtime retains Apache-2.0 (`runtime/LICENSE.txt`). |
 | Demo video | [`docs/DEMO-SCRIPT.md`](DEMO-SCRIPT.md) | Owner action | Timed 110-second shot list and pre-recording checklist written; video file not yet recorded. |
 | Screenshots | [`dist/devpost-screens/`](../dist/devpost-screens/) | Done | 11 PNG captures + [`qa-report.json`](../dist/devpost-screens/qa-report.json) (see table below). |
-| Otari API usage & email match | [`tests/hub/otari_smoke.mjs`](../tests/hub/otari_smoke.mjs) | Not run | No `OTARI_API_KEY` in this environment. Run `npm run otari:smoke` after adding key to `.env`. Credits expire `2027-01-10T23:59:59Z`. |
+| Otari API usage & email match | [`tests/hub/otari_smoke.mjs`](../tests/hub/otari_smoke.mjs) | Done | `npm run otari:smoke` passed (21 Dec 2026): 0 canary hits, 1 call, 6870 ms, 635 tokens. Credits expire `2027-01-10T23:59:59Z`. |
 
 ## Front-end & pre-deploy audit (20 Dec 2026)
 

@@ -171,15 +171,19 @@ async function main() {
     const r = await get(`${hub}/api/llm/chat/completions`);
     if (r.status !== 405) throw new Error(`answered ${r.status}, expected 405`);
   });
-  await check("hub: the page loads and has its mode line", async () => {
+  await check("hub: the page loads and mounts the React app", async () => {
     const r = await get(`${hub}/`);
     if (r.status !== 200) throw new Error(`answered ${r.status}`);
-    if (!r.text.includes('id="hub-status"')) throw new Error("the page has no mode line");
+    if (!r.text.includes('id="lantern-root"') && !r.text.includes('id="hub-status"')) {
+      throw new Error("the page has no #lantern-root mount or #hub-status");
+    }
   });
   for (const scenario of ["flood", "cyclone"]) {
     await check(`hub: drill link ?drill=${scenario}&start=1 loads the page`, async () => {
       const r = await get(`${hub}/?drill=${scenario}&start=1`);
-      if (r.status !== 200 || !r.text.includes('id="hub-status"')) throw new Error(`answered ${r.status}`);
+      if (r.status !== 200 || (!r.text.includes('id="lantern-root"') && !r.text.includes('id="hub-status"'))) {
+        throw new Error(`answered ${r.status}`);
+      }
     });
   }
 

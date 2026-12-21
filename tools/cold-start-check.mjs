@@ -215,9 +215,19 @@ async function main() {
     console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail ? ` — ${detail}` : ""}`);
   };
 
+  const isLoopback = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::|\/|$)/i.test(hubOrigin);
+  class OnlineChromeLauncher extends ChromeLauncher {
+    flags() {
+      return super.flags().filter(
+        (flag) => !flag.startsWith("--proxy-server=") && !flag.startsWith("--host-resolver-rules=")
+      );
+    }
+  }
+  const Launcher = isLoopback ? ChromeLauncher : OnlineChromeLauncher;
+
   console.log(`cold-start check: ${hubOrigin}`);
   try {
-    launcher = new ChromeLauncher(chromeBin, devtoolsPort, path.join(tmp, "profile"), path.join(tmp, "chrome.log"));
+    launcher = new Launcher(chromeBin, devtoolsPort, path.join(tmp, "profile"), path.join(tmp, "chrome.log"));
     await launcher.start();
     client = await CdpClient.connect(devtoolsPort);
     const { targetId } = await client.send("Target.createTarget", { url: "about:blank" });
