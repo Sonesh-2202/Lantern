@@ -24,10 +24,19 @@ export default defineConfig({
         id.startsWith("./runtime/") ||
         id.startsWith("../fonts/") ||
         id === "../hub-session.js" ||
-        id === "../lib/index.js",
+        id === "../lib/index.js" ||
+        id === "../../lib/index.js",
       output: {
         entryFileNames: "hub.js",
         chunkFileNames: "chunks/[name]-[hash].js",
+        paths: (id) => {
+          const norm = id.replace(/\\/g, "/");
+          if (norm.endsWith("/lib/index.js")) return "../lib/index.js";
+          if (norm.endsWith("/hub-session.js")) return "../hub-session.js";
+          const rtMatch = norm.match(/\/runtime\/.+$/);
+          if (rtMatch) return `..${rtMatch[0]}`;
+          return id;
+        },
         assetFileNames: (info) =>
           info.name && info.name.endsWith(".css") ? "hub.css" : "assets/[name]-[hash][extname]",
       },

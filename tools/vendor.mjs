@@ -4,9 +4,10 @@
 //   node tools/vendor.mjs [--check] [--agentic-web <path>] [--site <dir>]...
 //
 // Each site under sites/ with an api/ folder gets:
-//   lib/      packages/core/src (the shared domain code)
-//   data/     config/regions.json and data/wmo-register.rss.xml
-//   runtime/  the agent runtime, unchanged, from the challenge repo (../agentic-web)
+//   lib/        packages/core/src (the shared domain code)
+//   server-kit/ packages/server-kit (shared serverless helpers: env, http, overpass, store)
+//   data/       config/regions.json and data/wmo-register.rss.xml
+//   runtime/    the agent runtime, unchanged, from the challenge repo (../agentic-web)
 // --check changes nothing. It exits 1 when any vendored copy differs from its source, so
 // CI fails on a copy that someone edited by hand.
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
@@ -40,6 +41,7 @@ function sites() {
 function plan(site) {
   return [
     { from: path.join(ROOT, "packages", "core", "src"), to: path.join(site, "lib"), file: false },
+    { from: path.join(ROOT, "packages", "server-kit"), to: path.join(site, "server-kit"), file: false },
     { from: path.join(ROOT, "config", "regions.json"), to: path.join(site, "data", "regions.json"), file: true },
     { from: path.join(ROOT, "data", "wmo-register.rss.xml"), to: path.join(site, "data", "wmo-register.rss.xml"), file: true },
     { from: RUNTIME, to: path.join(site, "runtime"), file: false },

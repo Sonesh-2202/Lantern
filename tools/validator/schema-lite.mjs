@@ -92,17 +92,17 @@ export function validateSchema(schema, data) {
     }
     if (value && typeof value === "object" && !Array.isArray(value)) {
       if (Array.isArray(node.required)) {
-        for (const name of node.required) if (!Object.prototype.hasOwnProperty.call(value, name)) {
+        for (const name of node.required) if (!Object.hasOwn(value, name)) {
           issues.push({ path: ptr, keyword: "required", params: { missing: name } });
         }
       }
       const props = node.properties || {};
       for (const [name, sub] of Object.entries(props)) {
-        if (Object.prototype.hasOwnProperty.call(value, name)) walk(sub, `${ptr}/${escapePointer(name)}`, root, value[name]);
+        if (Object.hasOwn(value, name)) walk(sub, `${ptr}/${escapePointer(name)}`, root, value[name]);
       }
       if (node.additionalProperties !== undefined) {
         for (const name of Object.keys(value)) {
-          if (Object.prototype.hasOwnProperty.call(props, name)) continue;
+          if (Object.hasOwn(props, name)) continue;
           if (node.additionalProperties === false) issues.push({ path: `${ptr}/${escapePointer(name)}`, keyword: "additionalProperties", params: { name } });
           else if (node.additionalProperties !== true) walk(node.additionalProperties, `${ptr}/${escapePointer(name)}`, root, value[name]);
         }
@@ -143,7 +143,7 @@ function resolve(root, ref) {
   let node = root;
   for (const part of ref.slice(1).split("/").filter(Boolean)) {
     const key = part.replace(/~1/g, "/").replace(/~0/g, "~");
-    if (!node || !Object.prototype.hasOwnProperty.call(node, key)) return undefined;
+    if (!node || !Object.hasOwn(node, key)) return undefined;
     node = node[key];
   }
   return node;

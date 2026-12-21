@@ -55,7 +55,7 @@ test("mode: the rules-only labels say no model is called, and carry the proxy's 
 });
 
 test("mode: the hub's page and its runtime wiring never use 'real LLM' or 'real model' wording", () => {
-  for (const file of ["site.js", "hub-card.js", "site-actions.js", "index.html"]) {
+  for (const file of ["site.js", "site-actions.js", "index.html"]) {
     const text = readFileSync(new URL(`../../../sites/hub/${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(text, /real (LLM|model)/i, `${file} says real`);
   }

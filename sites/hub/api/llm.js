@@ -18,7 +18,24 @@
 //   budget_refused LLM_PROXY_MAX_CALLS calls were made by this instance, or upstream returns 402
 //   unavailable    no key, the key is refused, upstream is busy or down, or the request timed out
 
+import { hasRedisConfig, redisPipeline, requiresSharedStore, resolveRedisConfig, validateBaseUrl } from "../server-kit/env.js";
+import { isJsonContentType, isSameOriginPost, readBody, readResponseTextCapped } from "../server-kit/http.js";
+
 export const STATES = Object.freeze(["live", "disabled", "expired", "budget_refused", "unavailable"]);
+
+const BUDGET_WINDOW_SECONDS = 26 * 3600;
+const BUDGET_REDIS_TIMEOUT_MS = 4000;
+const MAX_UPSTREAM_CHARS = 512_000;
+const MAX_ERROR_CHARS = 16_384;
+// Atomic check-and-increment: never creates negative counters or leaves a key without TTL.
+const LUA_RESERVE = [
+  "local cur = tonumber(redis.call('GET', KEYS[1]) or '0')",
+  "local limit = tonumber(ARGV[1])",
+  "if cur >= limit then return -1 end",
+  "local next = redis.call('INCR', KEYS[1])",
+  "if next == 1 then redis.call('EXPIRE', KEYS[1], ARGV[2]) end",
+  "return next",
+].join("\n");
 
 const DEFAULT_MODEL = "alibaba/qwen3.8-flash";
 const DEFAULT_BASE = "https://api.otari.ai/api/v1";
@@ -43,24 +60,79 @@ const REASONS = Object.freeze({
   budget_store_missing: "The demo model's budget store is not configured.",
 });
 
-/** @param {Record<string, string | undefined>} env */
-function isProductionEnv(env) {
-  return env.LANTERN_ENV === "production" || env.VERCEL_ENV === "production" || env.NODE_ENV === "production";
-}
-
-/** @param {Record<string, string | undefined>} env */
-function hasUpstashConfig(env) {
-  const hasUpstash = String(env.UPSTASH_REDIS_REST_URL || "").trim() !== "" && String(env.UPSTASH_REDIS_REST_TOKEN || "").trim() !== "";
-  const hasKv = String(env.KV_REST_API_URL || "").trim() !== "" && String(env.KV_REST_API_TOKEN || "").trim() !== "";
-  return hasUpstash || hasKv;
-}
-
-/** Calls made by this instance, for the budget refusal. Each instance keeps its own count. */
+/** Calls made by this instance when Redis/KV is not configured (non-prod only). */
 const usage = { calls: 0 };
 
 /** Start the count again. For tests only. */
 export function resetUsage() {
   usage.calls = 0;
+}
+
+/**
+ * UTC date-scoped budget key so midnight rollovers never collide with stale DECRs or SET "0".
+ * @param {string} provider
+ * @param {number} now
+ */
+function budgetKeyFor(provider, now) {
+  const day = new Date(now).toISOString().slice(0, 10);
+  return `lantern:llm:calls:${provider}:${day}`;
+}
+
+/**
+ * Reserve one call atomically against the shared Redis/KV daily budget counter using Lua EVAL.
+ * Fails closed when Redis is unreachable or returns an unexpected result.
+ * @param {{url: string, token: string}} redis
+ * @param {string} key
+ * @param {number} limit
+ * @param {typeof fetch} fetchImpl
+ * @returns {Promise<{ok: true} | {ok: false, state: "budget_refused" | "unavailable"}>}
+ */
+async function reserveRedisCall(redis, key, limit, fetchImpl) {
+  if (limit <= 0) return { ok: false, state: "budget_refused" };
+  try {
+    const [result] = await redisPipeline(
+      redis,
+      [["EVAL", LUA_RESERVE, "1", key, String(limit), String(BUDGET_WINDOW_SECONDS)]],
+      fetchImpl,
+      BUDGET_REDIS_TIMEOUT_MS
+    );
+    if (typeof result !== "number" || !Number.isInteger(result)) {
+      return { ok: false, state: "unavailable" };
+    }
+    if (result === -1) return { ok: false, state: "budget_refused" };
+    if (result < 1) return { ok: false, state: "unavailable" };
+    return { ok: true };
+  } catch {
+    return { ok: false, state: "unavailable" };
+  }
+}
+
+/**
+ * Read the shared Redis/KV daily budget count for GET /api/llm/status (read-only).
+ * @param {Record<string, string | undefined>} env
+ * @param {number} [now]
+ * @param {typeof fetch} [fetchImpl]
+ */
+export async function proxyStateLive(env, now = Date.now(), fetchImpl = fetch) {
+  const base = proxyState(env, now);
+  if (base.state !== "live") return base;
+  const redis = resolveRedisConfig(env);
+  if (redis.source === null) return base;
+  const limit = maxCalls(env);
+  if (limit <= 0) return { ...base, state: "budget_refused", mode: "deterministic", reason: REASONS.budget_refused };
+  try {
+    const [raw] = await redisPipeline(redis, [["GET", budgetKeyFor(base.provider, now)]], fetchImpl, BUDGET_REDIS_TIMEOUT_MS);
+    const count = raw === null || raw === undefined ? 0 : Number(raw);
+    if (!Number.isFinite(count) || count < 0) {
+      return { ...base, state: "unavailable", mode: "deterministic", reason: REASONS.unavailable };
+    }
+    if (count >= limit) {
+      return { ...base, state: "budget_refused", mode: "deterministic", reason: REASONS.budget_refused };
+    }
+    return base;
+  } catch {
+    return { ...base, state: "unavailable", mode: "deterministic", reason: REASONS.unavailable };
+  }
 }
 
 /**
@@ -110,8 +182,10 @@ export function proxyState(env, now = Date.now()) {
     // Fail closed on malformed expiry date.
     if (!Number.isFinite(expires) || now >= expires) return pick("expired");
   }
-  // Fail closed in production when Upstash is not configured for shared budget/rate-limit enforcement.
-  if (isProductionEnv(env) && !hasUpstashConfig(env)) return pick("unavailable", REASONS.budget_store_missing);
+  // Fail closed in production/preview when Upstash/KV is not configured for shared budget enforcement.
+  if (requiresSharedStore(env) && !hasRedisConfig(env)) return pick("unavailable", REASONS.budget_store_missing);
+  const baseCheck = validateBaseUrl(cfg.baseUrl, cfg.provider === "nebius" ? DEFAULT_NEBIUS_BASE : DEFAULT_BASE, { allowLocalHttp: !requiresSharedStore(env) });
+  if (!baseCheck.ok) return pick("unavailable");
   if (usage.calls >= maxCalls(env)) return pick("budget_refused");
   if (!cfg.apiKey) return pick("unavailable");
   return pick("live");
@@ -215,10 +289,25 @@ export async function answerChat({ env, body, now = Date.now(), fetchImpl = fetc
   const state = proxyState(env, now);
   if (state.state !== "live") return degraded(state.state, state.reason);
   const cfg = resolveProvider(env);
+  const baseCheck = validateBaseUrl(cfg.baseUrl, cfg.provider === "nebius" ? DEFAULT_NEBIUS_BASE : DEFAULT_BASE, { allowLocalHttp: !requiresSharedStore(env) });
+  if (!baseCheck.ok) return degraded("unavailable", REASONS.unavailable);
   const cleaned = cleanRequest(body);
   if (!cleaned.ok) return { status: 400, state: "live", body: { ok: false, reason: cleaned.reason } };
   const wantsStream = cleaned.request.stream === true;
-  usage.calls += 1;
+  const redis = resolveRedisConfig(env);
+  const budgetKey = budgetKeyFor(cfg.provider, now);
+  const limit = maxCalls(env);
+  const usingRedis = redis.source !== null;
+  if (usingRedis) {
+    const reserved = await reserveRedisCall(redis, budgetKey, limit, fetchImpl);
+    if (!reserved.ok) return degraded(reserved.state, REASONS[reserved.state]);
+  } else {
+    usage.calls += 1;
+  }
+  // Only refund the local in-memory counter on failure; never blindly DECR/SET shared Redis counters.
+  const rollbackLocal = () => {
+    if (!usingRedis) usage.calls = Math.max(0, usage.calls - 1);
+  };
   const modelsToTry = [cfg.model];
   if (cfg.fallbackModel && cfg.fallbackModel !== cfg.model) {
     modelsToTry.push(cfg.fallbackModel);
@@ -231,52 +320,60 @@ export async function answerChat({ env, body, now = Date.now(), fetchImpl = fetc
     if (!wantsStream) delete upstreamBody.stream;
     let response;
     try {
-      response = await fetchImpl(`${cfg.baseUrl}/chat/completions`, {
+      response = await fetchImpl(`${baseCheck.url}/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json", accept: wantsStream ? "text/event-stream, application/json" : "application/json", authorization: `Bearer ${cfg.apiKey}` },
         body: JSON.stringify(upstreamBody),
+        credentials: "omit",
+        redirect: "manual",
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       });
     } catch {
       lastDegraded = degraded("unavailable", REASONS.unavailable);
       if (!isLast) continue;
-      usage.calls = Math.max(0, usage.calls - 1);
+      rollbackLocal();
+      return lastDegraded;
+    }
+    if (response.status >= 300 && response.status < 400) {
+      lastDegraded = degraded("unavailable", REASONS.unavailable);
+      rollbackLocal();
       return lastDegraded;
     }
     if (!response.ok) {
-      const text = await response.text().catch(() => "");
+      const text = await readResponseTextCapped(response, MAX_ERROR_CHARS).catch(() => "");
       const expiredMs = cfg.creditsExpire ? Date.parse(cfg.creditsExpire) : NaN;
       const expired = Number.isFinite(expiredMs) && now >= expiredMs;
       const next = stateForUpstream(response.status, text, expired);
       lastDegraded = degraded(next, REASONS[next]);
       if (!isLast && next === "unavailable" && response.status !== 401) continue;
-      if (next === "unavailable") usage.calls = Math.max(0, usage.calls - 1);
+      if (next === "unavailable") rollbackLocal();
       return lastDegraded;
     }
     const ctype = String(response.headers?.get?.("content-type") || "").toLowerCase();
     if (wantsStream && ctype.includes("text/event-stream")) {
-      const sseText = await response.text().catch(() => "");
+      const sseText = await readResponseTextCapped(response, MAX_UPSTREAM_CHARS).catch(() => "");
       if (!sseText.includes("data:")) {
         lastDegraded = degraded("unavailable", REASONS.unavailable);
         if (!isLast) continue;
-        usage.calls = Math.max(0, usage.calls - 1);
+        rollbackLocal();
         return lastDegraded;
       }
       return { status: 200, state: "live", contentType: "text/event-stream; charset=utf-8", body: sseText };
     }
     let data;
     try {
-      data = await response.json();
+      const rawJson = await readResponseTextCapped(response, MAX_UPSTREAM_CHARS);
+      data = JSON.parse(rawJson);
     } catch {
       lastDegraded = degraded("unavailable", REASONS.unavailable);
       if (!isLast) continue;
-      usage.calls = Math.max(0, usage.calls - 1);
+      rollbackLocal();
       return lastDegraded;
     }
     if (!data || !Array.isArray(data.choices)) {
       lastDegraded = degraded("unavailable", REASONS.unavailable);
       if (!isLast) continue;
-      usage.calls = Math.max(0, usage.calls - 1);
+      rollbackLocal();
       return lastDegraded;
     }
     // Only the fields a chat client reads. Nothing else from upstream is passed on.
@@ -286,7 +383,7 @@ export async function answerChat({ env, body, now = Date.now(), fetchImpl = fetc
     }
     return { status: 200, state: "live", body: out };
   }
-  usage.calls = Math.max(0, usage.calls - 1);
+  rollbackLocal();
   return lastDegraded;
 }
 
@@ -296,36 +393,6 @@ export async function answerChat({ env, body, now = Date.now(), fetchImpl = fetc
  */
 function degraded(state, reason) {
   return { status: 503, state, body: { ok: false, state, mode: "deterministic", reason } };
-}
-
-/**
- * Read a request body, with a size limit.
- * @param {any} req
- * @returns {Promise<string>}
- */
-async function readBody(req) {
-  /** @type {Buffer[]} */
-  const chunks = [];
-  let bytes = 0;
-  for await (const chunk of req) {
-    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), "utf8");
-    bytes += buf.byteLength;
-    if (bytes > MAX_BODY_CHARS) throw new RangeError("too large");
-    chunks.push(buf);
-  }
-  return Buffer.concat(chunks).toString("utf8");
-}
-
-/**
- * True when an Origin header is absent (same-origin/non-browser) or matches the Host header.
- * @param {any} req
- */
-function isSameOriginPost(req) {
-  const origin = req.headers?.origin || req.headers?.Origin;
-  if (!origin) return true;
-  const host = req.headers?.host || req.headers?.Host;
-  if (!host) return false;
-  try { return new URL(String(origin)).host === String(host); } catch { return false; }
 }
 
 /**
@@ -351,19 +418,18 @@ export default async function handler(req, res) {
     if (req.method === "OPTIONS") { res.statusCode = 204; return res.end(""); }
     if (req.method !== "GET") return send(405, { ok: false, reason: "GET only" });
     // The state holds no secret, and a landing page on another origin reads it.
-    const s = proxyState(env);
+    const s = await proxyStateLive(env);
     return send(200, { state: s.state, mode: s.mode, reason: s.reason, model: s.model, provider: s.provider });
   }
   if (path === "/api/llm/chat/completions") {
     if (req.method !== "POST") return send(405, { ok: false, reason: "POST only" });
     if (!isSameOriginPost(req)) return send(403, { ok: false, reason: "Cross-origin requests are not allowed." });
-    const ct = String(req.headers?.["content-type"] || req.headers?.["Content-Type"] || "");
-    if (ct && !ct.toLowerCase().includes("application/json")) {
+    if (!isJsonContentType(req)) {
       return send(415, { ok: false, reason: "Content-Type must be application/json." });
     }
     let body;
     try {
-      const text = await readBody(req);
+      const text = await readBody(req, MAX_BODY_CHARS);
       body = JSON.parse(text);
     } catch (error) {
       const tooLarge = error instanceof RangeError;

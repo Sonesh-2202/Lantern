@@ -41,5 +41,5 @@ export const OUTBOUND_ACTIONS = Object.freeze([
  * @returns {"read" | "write" | "irreversible" | null} null for an unknown action.
  */
 export function effectOf(name) {
-  return Object.prototype.hasOwnProperty.call(ACTION_EFFECTS, name) ? ACTION_EFFECTS[name] : null;
+  return Object.hasOwn(ACTION_EFFECTS, name) ? ACTION_EFFECTS[name] : null;
 }

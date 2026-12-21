@@ -12,9 +12,8 @@ import {
   overpassQuery, toShelterFacts, validateShelter,
 } from "../lib/index.js";
 import { defaultStore, heldPlaces, STORAGE_MEMORY } from "../server/store.js";
+import { queryOverpass } from "../server-kit/overpass.js";
 
-// The primary Overpass server is tried first; its public mirror is the second. The primary timed out from the build machine in the Phase 3 live check.
-const OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const USER_AGENT = "lantern-shelter-desk/0.3 (+https://github.com/Sonesh-2202/Lantern)";
 const TIMEOUT_MS = 12000;
 const MAX_CHARS = 3_000_000;
@@ -30,13 +29,19 @@ const REPORT_TEXT = {
  * @typedef {{status: number, body: any, headers: Record<string, string>}} Answer
  */
 
+/** @type {{areas: {id: string, name: string, bbox: number[]}[], shelters: any[], problems: string[]} | null} */
+let cachedData = null;
+
 /**
  * Read the curated file and validate each record. Invalid records are dropped and named.
+ * Cached in-module when called without an explicit json argument.
  * @param {string} [json]
  * @returns {{areas: {id: string, name: string, bbox: number[]}[], shelters: any[], problems: string[]}}
  */
-export function loadData(json = readFileSync(new URL("../data/shelters.json", import.meta.url), "utf8")) {
-  const data = JSON.parse(json);
+export function loadData(json) {
+  if (json === undefined && cachedData) return cachedData;
+  const source = json !== undefined ? json : readFileSync(new URL("../data/shelters.json", import.meta.url), "utf8");
+  const data = JSON.parse(source);
   const shelters = [];
   const problems = [];
   for (const raw of data.shelters || []) {
@@ -44,7 +49,9 @@ export function loadData(json = readFileSync(new URL("../data/shelters.json", im
     if (v.ok) shelters.push(v.shelter);
     else problems.push(`${raw && raw.id}: ${v.errors.join("; ")}`);
   }
-  return { areas: data.areas || [], shelters, problems };
+  const parsed = { areas: data.areas || [], shelters, problems };
+  if (json === undefined) cachedData = parsed;
+  return parsed;
 }
 
 /**
@@ -101,31 +108,13 @@ function storageNote(store) {
 }
 
 /**
- * Fetch an Overpass query with a timeout and a size limit.
+ * Fetch an Overpass query with a timeout and a streaming size limit.
  * @param {typeof fetch} fetchImpl
  * @param {string} query
  * @returns {Promise<any>}
  */
-async function overpass(fetchImpl, query) {
-  const failures = [];
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
-      const response = await fetchImpl(endpoint, {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json", "user-agent": USER_AGENT },
-        body: `data=${encodeURIComponent(query)}`,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (!response.ok) throw new Error(`answered ${response.status}`);
-      const text = await response.text();
-      if (text.length > MAX_CHARS) throw new Error("answer too large");
-      if (text.trimStart().startsWith("<")) throw new Error("answered with a web page, not data (the service may be busy)");
-      return JSON.parse(text);
-    } catch (error) {
-      failures.push(`${new URL(endpoint).host}: ${/** @type {Error} */ (error).message}`);
-    }
-  }
-  throw new Error(failures.join("; "));
+function overpass(fetchImpl, query) {
+  return queryOverpass(fetchImpl, query, { userAgent: USER_AGENT, timeoutMs: TIMEOUT_MS, maxChars: MAX_CHARS });
 }
 
 /**

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "files": {
+    "includes": [
+      "packages/core/src/**/*.js",
+      "packages/server-kit/**/*.js",
+      "sites/*/api/**/*.js",
+      "sites/*/server/**/*.js",
+      "sites/*/shared/**/*.js",
+      "sites/hub/site.js",
+      "sites/hub/site-actions.js",
+      "sites/hub/hub-session.js",
+      "frontend/src/**/*.js",
+      "frontend/src/**/*.jsx",
+      "tools/**/*.mjs",
+      "!**/node_modules/**",
+      "!**/runtime/**",
+      "!**/lib/**",
+      "!sites/hub/app/**",
+      "!tools/lib/env-loader.mjs"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "none",
+      "correctness": {
+        "noConstAssign": "error",
+        "noInvalidConstructorSuper": "error",
+        "noUnreachable": "error",
+        "noUnusedImports": "warn",
+        "noUnusedVariables": "warn",
+        "useIsNan": "error",
+        "useValidForDirection": "error",
+        "useValidTypeof": "error"
+      },
+      "suspicious": {
+        "noAsyncPromiseExecutor": "error",
+        "noDoubleEquals": "error",
+        "noDuplicateCase": "error",
+        "noDuplicateObjectKeys": "error",
+        "noDuplicateParameters": "error",
+        "noFallthroughSwitchClause": "error",
+        "noGlobalAssign": "error",
+        "noPrototypeBuiltins": "error",
+        "noRedeclare": "error",
+        "noSelfCompare": "error",
+        "noUnsafeNegation": "error",
+        "noWith": "error"
+      },
+      "security": {
+        "noGlobalEval": "error"
+      }
+    }
+  }
+}

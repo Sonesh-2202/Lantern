@@ -35,14 +35,14 @@ const INTENT = Object.freeze({
 
 /**
  * The mode the hub actually runs in, with the reason when it differs from the one asked for.
- * demo_proxy is a stub until Phase 5; without a live proxy the hub falls back to deterministic.
+ * Without a live proxy the hub falls back to deterministic mode.
  * @param {{requested: unknown, hasKey?: boolean, proxyLive?: boolean}} input
  * @returns {{mode: "byok" | "demo_proxy" | "deterministic", requested: unknown, reason: string | null}}
  */
 export function resolveMode({ requested, hasKey = false, proxyLive = false }) {
   const want = HUB_MODES.includes(/** @type {string} */ (requested)) ? /** @type {"byok" | "demo_proxy" | "deterministic"} */ (requested) : "deterministic";
   if (want === "byok" && !hasKey) return { mode: "deterministic", requested, reason: "no key: BYOK needs the visitor's own key" };
-  if (want === "demo_proxy" && !proxyLive) return { mode: "deterministic", requested, reason: "demo proxy is not live until Phase 5" };
+  if (want === "demo_proxy" && !proxyLive) return { mode: "deterministic", requested, reason: "demo proxy is not live" };
   return { mode: want, requested, reason: null };
 }
 

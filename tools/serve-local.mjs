@@ -10,10 +10,11 @@
 // answers each handler's own headers. A .env file in the repo root is loaded for the server's
 // environment (the hub's Otari key). The key is never printed.
 import http from "node:http";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { loadDotEnv } from "./lib/env-loader.mjs";
 
 const ROOT = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const args = process.argv.slice(2);
@@ -27,18 +28,6 @@ const MIME = {
   ".woff2": "font/woff2", ".woff": "font/woff",
 };
 const PUBLIC = /^\/(agent-manifest\.json|links\.json|agent-mcp\.json|[^/]+\.network\.json|bridge\/agent-manifest\.json|\.well-known\/[^/]+)$/;
-
-/**
- * Load the repo's .env into this process, if it exists. Keys are not printed.
- */
-function loadDotEnv() {
-  const file = path.join(ROOT, ".env");
-  if (!existsSync(file)) return;
-  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
-    const m = /^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*)$/.exec(line);
-    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
-  }
-}
 
 /**
  * The server for one site folder.
@@ -92,7 +81,7 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     console.error("usage: node tools/serve-local.mjs <site folder> [--host 127.0.0.1] [--port 8790] [--open-as localhost]");
     process.exit(2);
   }
-  loadDotEnv();
+  loadDotEnv(ROOT);
   const root = path.resolve(site);
   const host = opt("--host", "127.0.0.1");
   const port = Number(opt("--port", "8080"));

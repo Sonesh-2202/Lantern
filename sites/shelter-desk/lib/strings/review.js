@@ -20,6 +20,6 @@ export const TEXT_REVIEW = Object.freeze({
  * @returns {{language: string, status: "unreviewed" | "reviewed" | null}}
  */
 export function textReviewFor(lang) {
-  const status = Object.prototype.hasOwnProperty.call(TEXT_REVIEW, lang) ? TEXT_REVIEW[lang] : "unreviewed";
+  const status = Object.hasOwn(TEXT_REVIEW, lang) ? TEXT_REVIEW[lang] : "unreviewed";
   return { language: lang, status };
 }

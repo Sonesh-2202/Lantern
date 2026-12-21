@@ -9,6 +9,11 @@ when and why each rule was chosen.
 
 - `packages/core/`: pure domain logic (facts, triage, plan, pack, translation). No I/O and no
   randomness. Runs unchanged in browsers and in Node. Each desk vendors a copy into `lib/`.
+- `packages/server-kit/`: shared serverless helpers (`env.js`, `http.js`, `overpass.js`, `store.js`)
+  for Upstash/KV credentials, streaming response caps, same-origin checks, and Overpass mirror fallback.
+  Vendored into each site's `server-kit/` by `tools/vendor.mjs`.
+- `frontend/`: React 19 + Vite 6 hub UI (`hooks/`, `services/`, `components/`, `i18n/`, `styles/`),
+  compiled into `sites/hub/app/{hub.js,hub.css}`. Freshness is enforced by `tools/gate.mjs`.
 - `sites/hazard-desk`, `sites/shelter-desk`, `sites/care-desk`: static agent sites, each with
   one small serverless API. A desk reads public data and returns `*_facts` as private context.
 - The hub (Phase 4): one agent site that calls the desks directly, checks their facts, asks
@@ -174,7 +179,7 @@ or OpenStreetMap record, and it refuses a demo record without the label. Run it 
 ## 11. The hub (Phase 4, core)
 
 `packages/core/src/hub.js` holds the hub's logic. The browser runtime calls it. The runtime site
-itself is `sites/hub`: the network (`lantern_hub.hocon`), the page (`site.js`), the consent card (`hub-card.js`) and the actions (`site-actions.js`).
+itself is `sites/hub`: the network (`lantern_hub.hocon`), the thin entry (`site.js` → `app/hub.js` built from `frontend/`), and the actions (`site-actions.js`).
 
 - **Vault.** The household is kept in a closure. The vault object has methods only. `disclose`
   is the only way data leaves: it returns a disclosure plan for one desk and one capability
@@ -211,9 +216,9 @@ policy on the account. Deterministic mode is the fallback when Otari is unavaila
 ## 12. Gate
 
 `node tools/gate.mjs` must pass before each phase commit. It runs:
-1. type check (`tsc --checkJs`);
-2. core tests, desk and hub tests, and tools tests (`node:test`);
-3. `validate-registry`, `validate-shelters`, `validate-care`, `check-desk-privacy`, `tools/vendor.mjs --check`, `tools/gen-config.mjs --env local --check`, and `validateRegions` (`config/regions.json`);
+1. type check (`tsc --checkJs`) and lint check (`biome lint --diagnostic-level=error`);
+2. core tests, desk and hub tests, and tools tests (`node:test`, including frontend i18n parity);
+3. `validate-registry`, `validate-shelters`, `validate-care`, `check-desk-privacy`, `tools/vendor.mjs --check`, frontend bundle freshness (`sites/hub/app/hub.js >= frontend/src`), `tools/gen-config.mjs --env local --check`, and `validateRegions` (`config/regions.json`);
 4. headless Chrome runtime check (`tests/runtime/hazard_facts_check.mjs`) and validator/poster checks (`tests/browser/validator_and_poster_check.mjs`);
 5. leak tests (Node transcript `tests/leak/leak_test.mjs` and Chrome `tests/leak/chrome_leak_test.mjs`) and one-click drill Chrome checks (flood and cyclone, `tests/hub/drill_start_check.mjs`);
 6. live local sites: `build_network --check`, `check_partner` (including hub -> each desk), and official `conformance/check_site --local-site --scripted-only`;
@@ -262,7 +267,9 @@ reads), so no catch-all header rule duplicates it.
 
 Shelter holds and ground reports are stored in Upstash Redis (REST) using sorted-set keys with an
 expiry of 2 hours (holds) and 6 hours (reports), pruned on write via `ZREMRANGEBYSCORE` and refreshed
-via `EXPIRE`. Without `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` the store runs in
-memory, and `op=find`, `op=get`, and successful `POST /api/shelter-actions` answers include
-`storage: "memory-fallback"`. A store that cannot be read is reported as "not shown", never as "none".
-The records stay DEMO data.
+via `EXPIRE`. Both `UPSTASH_REDIS_REST_*` and Vercel Marketplace `KV_REST_API_*` env vars are accepted
+(via `packages/server-kit/env.js`). The hub LLM proxy (`sites/hub/api/llm.js`) also uses the same Redis/KV
+REST pipeline for its shared budget counter (`INCR`/`TTL`/`EXPIRE`, with `DECR` rollback on transient
+upstream failure), failing closed in production when unconfigured. Without credentials in non-production
+environments, the shelter store runs in memory and responses include `storage: "memory-fallback"`. A store
+that cannot be read is reported as "not shown", never as "none". The records stay DEMO data.

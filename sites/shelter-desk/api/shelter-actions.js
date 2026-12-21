@@ -5,6 +5,7 @@
 // by itself. No real shelter is contacted. The page asks the visitor to confirm each one before it is sent.
 import { randomUUID } from "node:crypto";
 import { defaultStore, HOLD_MS, REPORT_MS, STORAGE_MEMORY } from "../server/store.js";
+import { isJsonContentType, isSameOriginPost, readBody } from "../server-kit/http.js";
 import { loadData, applyStore } from "./shelters.js";
 import { REPORT_TYPES } from "../shared/shelter-actions.js";
 
@@ -33,11 +34,12 @@ async function withHoldLock(key, fn) {
   const prev = holdLocks.get(key) || Promise.resolve();
   let release;
   const next = new Promise((r) => { release = r; });
-  holdLocks.set(key, prev.then(() => next));
+  const chained = prev.then(() => next);
+  holdLocks.set(key, chained);
   await prev;
   try { return await fn(); } finally {
     release();
-    if (holdLocks.get(key) === next) holdLocks.delete(key);
+    if (holdLocks.get(key) === chained) holdLocks.delete(key);
   }
 }
 
@@ -112,15 +114,6 @@ function refuse(status, reason) {
   return { status, body: { ok: false, demo: true, reason }, headers: CACHE_NONE };
 }
 
-/** @param {any} req */
-function isSameOriginPost(req) {
-  const origin = req.headers?.origin || req.headers?.Origin;
-  if (!origin) return true;
-  const host = req.headers?.host || req.headers?.Host;
-  if (!host) return false;
-  try { return new URL(String(origin)).host === String(host); } catch { return false; }
-}
-
 /**
  * The Vercel Node function.
  * @param {any} req
@@ -132,25 +125,23 @@ export default async function handler(req, res) {
     answer = refuse(405, "POST only");
   } else if (!isSameOriginPost(req)) {
     answer = refuse(403, "Cross-origin requests are not allowed.");
-  } else if (req.headers?.["content-type"] && !String(req.headers["content-type"]).toLowerCase().includes("application/json")) {
+  } else if (!isJsonContentType(req)) {
     answer = refuse(415, "Content-Type must be application/json.");
   } else {
-    /** @type {Buffer[]} */
-    const chunks = [];
-    let bytes = 0;
+    let body = null;
     let tooLarge = false;
-    for await (const chunk of req) {
-      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), "utf8");
-      bytes += buf.byteLength;
-      if (bytes > MAX_BODY) { tooLarge = true; break; }
-      chunks.push(buf);
+    try {
+      const text = await readBody(req, MAX_BODY);
+      body = JSON.parse(text);
+    } catch (error) {
+      tooLarge = error instanceof RangeError;
+      body = null;
     }
-    if (tooLarge) answer = refuse(413, "The request is too large.");
-    else {
-      let body = null;
-      try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { body = null; }
-      answer = body === null ? refuse(400, "The body must be JSON.") : await buildAction({ body, data: loadData() });
-    }
+    answer = tooLarge
+      ? refuse(413, "The request is too large.")
+      : body === null
+        ? refuse(400, "The body must be JSON.")
+        : await buildAction({ body, data: loadData() });
   }
   res.statusCode = answer.status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");

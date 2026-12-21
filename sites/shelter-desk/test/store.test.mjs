@@ -43,6 +43,9 @@ function fakeUpstash(opt = {}) {
         sets.set(key, list);
         return { result: 1 };
       }
+      if (name === "ZREMRANGEBYRANK") {
+        return { result: 0 };
+      }
       if (name === "EXPIRE") {
         ttl.set(key, Number(args[0]));
         return { result: 1 };
@@ -124,4 +127,14 @@ test("store: the memory fallback drops expired records on read", async () => {
   const store = createStore({ env: {} });
   await store.addReport({ id: "old", shelterId: "s-1", reportType: "power_out", at: 0, expiresAt: NOW - 1 });
   assert.deepEqual((await store.readDemo(["s-1"], NOW)).get("s-1").reports, []);
+});
+
+test("store: accepts Vercel Marketplace KV_REST_API_* env vars", async () => {
+  const fake = fakeUpstash();
+  const store = createStore({ env: { KV_REST_API_URL: URL_BASE, KV_REST_API_TOKEN: TOKEN }, fetchImpl: fake.fetchImpl, now: () => NOW });
+  assert.equal(store.kind, STORAGE_UPSTASH);
+  assert.equal(store.warning, null);
+  await store.addHold({ id: "kv1", shelterId: "s-1", partySize: 1, createdAt: NOW, expiresAt: NOW + HOLD_MS });
+  assert.equal(fake.requests.length, 1);
+  assert.equal(fake.requests[0].url, `${URL_BASE}/pipeline`);
 });

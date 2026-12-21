@@ -78,7 +78,7 @@ async function main() {
         continue;
       }
       const plan = await run.evaluate("document.querySelector('#plan') ? document.querySelector('#plan').textContent : ''");
-      if (cards.length >= 1 && plan && plan !== "No plan yet.") { done = true; break; }
+      if (cards.length >= 1 && plan && /DRILL/.test(plan)) { done = true; break; }
       await CdpClient.sleep(150);
     }
     await CdpClient.sleep(300);

@@ -43,6 +43,9 @@ function fakeUpstash(opt = {}) {
         sets.set(key, list);
         return { result: 1 };
       }
+      if (name === "ZREMRANGEBYRANK") {
+        return { result: 0 };
+      }
       if (name === "EXPIRE") {
         ttl.set(key, Number(args[0]));
         return { result: 1 };

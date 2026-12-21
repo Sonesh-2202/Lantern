@@ -64,7 +64,7 @@ test("mode: the hub runs in the mode asked for, or falls back to deterministic w
   assert.equal(resolveMode({ requested: "byok", hasKey: false }).mode, "deterministic");
   assert.match(resolveMode({ requested: "byok", hasKey: false }).reason, /no key/);
   assert.equal(resolveMode({ requested: "demo_proxy" }).mode, "deterministic");
-  assert.match(resolveMode({ requested: "demo_proxy" }).reason, /not live until Phase 5/);
+  assert.match(resolveMode({ requested: "demo_proxy" }).reason, /not live/);
   assert.equal(resolveMode({ requested: "demo_proxy", proxyLive: true }).mode, "demo_proxy");
   assert.equal(resolveMode({ requested: "nonsense" }).mode, "deterministic");
   const { s } = session({ session: { requestedMode: "demo_proxy" } });

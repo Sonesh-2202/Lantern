@@ -83,13 +83,13 @@ Open a new terminal after `setx`.
                        |  links, and GET /api/llm/status
                        v
   +-------------------- hub (sites/hub) -------------------------------+
-  |  page (site.js)  ->  consent card (hub-card.js)  ->  engine.onConsent
-  |        |                                              |
-  |        v                                              v
-  |  core: vault, consent gate, budget, plan (packages/core)  <-- runtime
-  |        |                                        (agentic-web, vendored, unchanged)
-  |        |  demo proxy: POST /api/llm/chat/completions  -> Otari (one provider)
-  +--------|--------------------------------------------------------+
+  |  React UI (frontend/ -> app/hub.js) -> ConsentCard -> onConsent    |
+  |        |                                              |            |
+  |        v                                              v            |
+  |  core: vault, consent gate, budget, plan (packages/core) <- runtime|
+  |        |                                        (agentic-web)      |
+  |        |  demo proxy: /api/llm/chat/completions -> Otari / Nebius  |
+  +--------|-----------------------------------------------------------+
            | one card per call, sentence exact, gate allows once
    +-------+---------+------------------+
    v                 v                  v
@@ -119,7 +119,9 @@ file, and the gate runs those tests.
 ## Folder layout
 
 - `packages/core/`: the domain logic (pure JavaScript, no I/O). Copied into each site by `tools/vendor.mjs`.
-- `sites/hub/`: the hub: network, page, consent card, actions and the demo model proxy.
+- `packages/server-kit/`: shared serverless helpers (`env.js`, `http.js`, `overpass.js`, `store.js`) vendored into each site's `server-kit/`.
+- `frontend/`: React 19 + Vite 6 + GSAP + Lenis hub UI source (modular `hooks/`, `services/`, `components/`, `i18n/`, and `styles/`), built into `sites/hub/app/{hub.js,hub.css}` via `npm run build:frontend`.
+- `sites/hub/`: the hub: network, page (`site.js` → `app/hub.js`), actions and the demo model proxy.
 - `sites/hazard-desk/`, `sites/shelter-desk/`, `sites/care-desk/`: the desks.
 - `config/`: the registry of desks, the regions and official feeds, and `config/environments/` (one file per environment: every desk and hub origin).
 - `tests/`: the leak tests, the hub's transcripts, the Chrome checks and the model smoke test.
@@ -150,6 +152,9 @@ them, and the gate fails if a copy differs from its source.
 | Command | What it does |
 |---|---|
 | `npm run serve -- <folder> --port <n>` | Serves a site with its API, as a live local site |
+| `npm run dev` | Starts all four sites from `config/environments/local.json` and rebuilds `frontend/` if stale |
+| `npm run build:frontend` | Builds `frontend/` into `sites/hub/app/{hub.js,hub.css}` |
+| `npm run lint` | Runs Biome lint across core, server-kit, site APIs, frontend, and tools |
 | `npm test` | Core, desk, hub and tools tests (no browser) |
 | `npm run gate` | The full gate (see above) |
 | `npm run leak:chrome` | The leak test in Chrome, on its own |

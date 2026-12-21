@@ -16,6 +16,7 @@ import {
   alertsForPoint, DRILL_SCENARIOS, drillFacts, fillUrl, floodOutlook, fromNwsFeature, geohashDecode, isGeohash,
   makeDemoAlert, nearbyQuakes, parseCap, parseCapIndex, routeSources, toHazardFacts,
 } from "../lib/index.js";
+import { readResponseTextCapped } from "../server-kit/http.js";
 
 const TIMEOUT_MS = 12000;
 // Alert files are fetched a few at a time. In parallel, large files from one host timed out.
@@ -49,26 +50,12 @@ async function getText(fetchImpl, url, accept) {
     throw new Error(`redirect refused (HTTP ${response.status})`);
   }
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  if (response.body && typeof response.body.getReader === "function") {
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-    let text = "";
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        text += decoder.decode(value, { stream: true });
-        if (text.length > MAX_CHARS) { await reader.cancel().catch(() => {}); throw new Error("response too large"); }
-      }
-      text += decoder.decode();
-    } finally {
-      reader.releaseLock();
-    }
-    return text;
+  try {
+    return await readResponseTextCapped(response, MAX_CHARS);
+  } catch (error) {
+    if (error instanceof Error && error.message === "answer too large") throw new Error("response too large");
+    throw error;
   }
-  const text = await response.text();
-  if (text.length > MAX_CHARS) throw new Error("response too large");
-  return text;
 }
 
 /**
@@ -263,10 +250,16 @@ export default async function handler(req, res) {
   res.end(JSON.stringify(answer.body));
 }
 
+/** @type {any | null} */
+let cachedConfig = null;
+
 /**
- * The regions config vendored into data/.
+ * The regions config vendored into data/. Cached per module instance.
  * @returns {any}
  */
 export function loadConfig() {
-  return JSON.parse(readFileSync(new URL("../data/regions.json", import.meta.url), "utf8"));
+  if (!cachedConfig) {
+    cachedConfig = JSON.parse(readFileSync(new URL("../data/regions.json", import.meta.url), "utf8"));
+  }
+  return cachedConfig;
 }

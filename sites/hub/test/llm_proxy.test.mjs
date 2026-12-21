@@ -307,6 +307,53 @@ test("proxy: Nebius Token Factory uses DeepSeek V4.1 Flash with GLM-5.3-Flash fa
   resetUsage();
 });
 
+test("proxy: enforces shared Redis/KV budget counter and validates upstream base URL", async () => {
+  resetUsage();
+  assert.equal(proxyState({ ...LIVE_ENV, OTARI_BASE_URL: "http://evil.example/api/v1" }, BEFORE_EXPIRY).state, "unavailable");
+  assert.equal(proxyState({ ...LIVE_ENV, OTARI_BASE_URL: "not-a-url" }, BEFORE_EXPIRY).state, "unavailable");
+  assert.equal(proxyState({ ...LIVE_ENV, VERCEL_ENV: "preview" }, BEFORE_EXPIRY).state, "unavailable");
+
+  let count = 0;
+  let upstreamCalls = 0;
+  const redisEnv = {
+    ...LIVE_ENV,
+    LANTERN_ENV: "production",
+    KV_REST_API_URL: "https://kv.example.test",
+    KV_REST_API_TOKEN: "kv-tok",
+    LLM_PROXY_MAX_CALLS: "2",
+  };
+  const fetchImpl = async (url, init) => {
+    if (String(url).startsWith("https://kv.example.test/pipeline")) {
+      const cmds = JSON.parse(String(init.body));
+      const results = cmds.map(([cmd, , , , limitRaw]) => {
+        if (cmd === "EVAL") {
+          const limit = Number(limitRaw);
+          if (count >= limit) return { result: -1 };
+          count += 1;
+          return { result: count };
+        }
+        if (cmd === "GET") return { result: String(count) };
+        return { error: "unexpected" };
+      });
+      return new Response(JSON.stringify(results), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    upstreamCalls += 1;
+    return new Response(JSON.stringify(OK_UPSTREAM), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  assert.equal((await answerChat({ env: redisEnv, body: CHAT, now: BEFORE_EXPIRY, fetchImpl })).status, 200);
+  assert.equal((await answerChat({ env: redisEnv, body: CHAT, now: BEFORE_EXPIRY, fetchImpl })).status, 200);
+  const capped = await answerChat({ env: redisEnv, body: CHAT, now: BEFORE_EXPIRY, fetchImpl });
+  assert.equal(capped.status, 503);
+  assert.equal(capped.body.state, "budget_refused");
+  assert.equal(upstreamCalls, 2);
+  assert.equal(count, 2);
+
+  const { proxyStateLive } = await import("../api/llm.js");
+  const liveStatus = await proxyStateLive(redisEnv, BEFORE_EXPIRY, fetchImpl);
+  assert.equal(liveStatus.state, "budget_refused");
+  assert.equal(liveStatus.mode, "deterministic");
+});
+
 /** A minimal response object for the handler. */
 function fakeResponse() {
   return {

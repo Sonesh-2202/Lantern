@@ -18,6 +18,8 @@
     "config:check": "node tools/gen-config.mjs --env local --check",
     "snapshot:wmo": "node tools/snapshot-wmo.mjs",
     "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome lint",
+    "build:frontend": "npm --prefix frontend run build",
     "gate": "node tools/gate.mjs",
     "dev": "node tools/dev-all.mjs",
     "serve": "node tools/serve-local.mjs",
@@ -27,6 +29,7 @@
     "secrets": "node tools/check-secrets.mjs"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "ajv": "^8.20.0",
     "jsqr": "^1.4.0",
     "qrcode": "^1.5.4",

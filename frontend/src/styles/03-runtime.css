@@ -1,0 +1,510 @@
+/* Consent card (Lantern's own card, full sentence) */
+.hub-consent {
+  margin-block: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  display: grid;
+  gap: var(--space-3);
+  container-type: inline-size;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+.hub-consent[data-decision="allow"] {
+  border-color: var(--ok-bd);
+}
+
+.hub-consent[data-decision="decline"] {
+  border-color: var(--sev-severe);
+}
+
+.hub-consent-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hub-consent-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.hub-consent-sub {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  word-break: break-word;
+}
+
+.hub-consent-req {
+  padding: var(--space-3);
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 0.975rem;
+  color: var(--ink);
+}
+
+.hub-consent-cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@container (min-width: 440px) {
+  .hub-consent-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.hub-consent-label {
+  font-weight: 700;
+  font-size: 0.875rem;
+  margin-bottom: var(--space-1);
+}
+
+.hub-consent-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  display: grid;
+  gap: 2px;
+}
+
+.hub-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.hub-consent-done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  color: var(--ok-fg);
+}
+
+/* Activity & budget */
+.budget-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.budget-meter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+}
+
+.budget-pip {
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+}
+
+.budget-pip[data-used="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.budget-pip[data-reserved="true"] {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--surface-alt),
+    var(--surface-alt) 4px,
+    var(--border) 4px,
+    var(--border) 8px
+  );
+}
+
+.activity-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.activity-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  font-size: 0.9rem;
+}
+
+/* Plan view */
+.plan-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.plan-error {
+  color: var(--sev-extreme);
+  background: var(--sev-extreme-bg);
+  border: 1px solid var(--sev-extreme);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+
+.plan-error:empty {
+  display: none;
+}
+
+.plan-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  min-height: 3rem;
+}
+
+.schematic-card {
+  margin-top: var(--space-4);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.schematic-card-stacked {
+  margin-top: 0;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .schematic-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+.plan-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.meta-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background: var(--bg);
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Ledger table */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  min-width: 580px;
+}
+
+.ledger-table th,
+.ledger-table td {
+  text-align: left;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.ledger-table th {
+  background: var(--surface-alt);
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 1.5px solid var(--border-strong);
+}
+
+.ledger-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Assistant runtime panel wrapper */
+.assistant-panels {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Harmonise vendored read-only runtime DOM (#agent-app) for WCAG 2.2 AA contrast & 44px targets */
+#agent-app {
+  color: var(--ink);
+  --ns-bg: var(--bg);
+  --ns-fg: var(--ink);
+  --ns-panelbg: var(--surface);
+  --ns-msgbg: var(--surface-alt);
+  --ns-muted: var(--ink-muted);
+  --ns-border: var(--border);
+  --ns-primary: var(--accent);
+  --ns-accent: var(--accent);
+  --ns-user-bg: var(--accent);
+  --ns-user-fg: var(--accent-ink);
+}
+#agent-app button,
+#agent-app select,
+#agent-app input[type="text"],
+#agent-app input[type="password"],
+#agent-app input[type="url"] {
+  min-height: 44px;
+}
+#agent-app .ns-title,
+#agent-app .ns-agents > h3,
+#agent-app .ns-action-status > summary,
+#agent-app .ns-settings > summary,
+#agent-app .ns-settings-advanced > summary,
+#agent-app .ns-in-use,
+#agent-app .ns-arole,
+#agent-app .ns-aname,
+#agent-app .ns-aaddr,
+#agent-app .ns-msg,
+#agent-app .ns-msg.sys,
+#agent-app .ns-key-help,
+#agent-app .ns-key-help p,
+#agent-app label {
+  color: var(--ink) !important;
+}
+#agent-app #ns-newchat,
+#agent-app #ns-devtoggle,
+#agent-app .ns-btn {
+  color: var(--ink) !important;
+  background: var(--surface-alt) !important;
+  border-color: var(--border-strong) !important;
+}
+#agent-app .ns-anode,
+#agent-app .ns-panel,
+#agent-app .ns-card,
+#agent-app .ns-settings,
+#agent-app .ns-action-status,
+#agent-app .ns-chat,
+#agent-app .ns-log,
+#agent-app .ns-agents,
+#agent-app .ns-tbox,
+#agent-app .ns-row,
+#agent-app .ns-widget,
+#agent-app .ns-w-choice,
+#agent-app .ns-mact {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--ink) !important;
+}
+#agent-app .ns-msg.bot {
+  background: var(--surface-alt) !important;
+  border: 1px solid var(--border);
+  color: var(--ink) !important;
+}
+#agent-app .ns-msg.user {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+#agent-app .ns-key-help {
+  background: var(--surface-alt) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--ink) !important;
+}
+#agent-app .ns-key-help > a,
+#agent-app .ns-openrouter-key a,
+#agent-app .ns-otari-key a {
+  color: var(--accent) !important;
+}
+#agent-app .ns-key-providers a {
+  background: var(--surface) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+#agent-app .ns-key-providers small,
+#agent-app .ns-or,
+#agent-app .ns-muted,
+#agent-app .ns-sub,
+#agent-app .ns-hint,
+#agent-app .ns-ameta,
+#agent-app .ns-stat,
+#agent-app small {
+  color: var(--ink-muted) !important;
+}
+#agent-app .ns-row pre,
+#agent-app .ns-settings-body button.ghost {
+  background: var(--bg) !important;
+  border-color: var(--border) !important;
+  color: var(--ink) !important;
+}
+#agent-app .ns-inputbar button,
+#agent-app .ns-settings-body button:not(.ghost) {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+#agent-app input,
+#agent-app select,
+#agent-app textarea {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--border-strong) !important;
+}
+#agent-app input::placeholder,
+#agent-app textarea::placeholder {
+  color: var(--ink-muted) !important;
+  opacity: 0.85;
+}
+
+/* Override runtime inspector modal (.ns-modal) so light/dark mode contrast stays crisp */
+.ns-modal {
+  background: rgba(0, 0, 0, 0.65) !important;
+  z-index: 120 !important;
+  padding: 1rem;
+}
+.ns-modal-card {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45) !important;
+  overscroll-behavior: contain;
+}
+.ns-modal-card h4,
+.ns-modal-card p,
+.ns-modal-card li,
+.ns-modal-card span,
+.ns-modal-card div {
+  color: var(--ink);
+}
+.ns-modal-card .ns-mrole,
+.ns-modal-card h5,
+.ns-modal-card small {
+  color: var(--ink-muted) !important;
+}
+.ns-modal-card pre,
+.ns-modal-card code {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--border) !important;
+}
+.ns-modal-close {
+  color: var(--ink-muted) !important;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+}
+.ns-modal-close:hover,
+.ns-modal-close:focus-visible {
+  color: var(--ink) !important;
+  background: var(--surface-alt) !important;
+}
+
+/* Generated Lantern logo sizing */
+.brand-mark img.brand-logo-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: block;
+  object-fit: cover;
+}
+.brand-mark:has(img.brand-logo-img) {
+  border: none !important;
+  background: transparent !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+}
+
+@media (max-width: 520px) {
+  .nav-link {
+    padding: 0 var(--space-2);
+    font-size: 0.875rem;
+  }
+}
+
+.site-footer {
+  padding-block: var(--space-6);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.footer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* Motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Print stylesheet â€” crisp A4 emergency pack */
+@media print {
+  .site-header,
+  .notice-strip,
+  #landing,
+  #desks,
+  #privacy,
+  #publish,
+  #assistant,
+  .btn-row,
+  .skip-link,
+  .hub-setup-panel {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+  }
+  .section {
+    border: 0;
+    padding: 0;
+  }
+  .panel,
+  .plan-text,
+  .badge {
+    border-color: #000000;
+    background: #ffffff;
+    color: #000000;
+  }
+}
+
