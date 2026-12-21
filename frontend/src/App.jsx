@@ -146,7 +146,16 @@ export default function App() {
     let tickerFn = null;
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      lenis = new Lenis({ duration: 0.9, easing: (x) => 1 - Math.pow(1 - x, 3), smoothWheel: true });
+      lenis = new Lenis({
+        duration: 0.9,
+        easing: (x) => 1 - Math.pow(1 - x, 3),
+        smoothWheel: true,
+        prevent: (node) =>
+          Boolean(
+            node instanceof Element &&
+              node.closest(".ns-modal, .ns-modal-card, .ns-msgs, .ns-agents, .ns-log, .ns-dev, textarea")
+          ),
+      });
       lenisRef.current = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       tickerFn = (time) => lenis && lenis.raf(time * 1000);

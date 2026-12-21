@@ -1183,6 +1183,7 @@ p {
   border: 1px solid var(--border-strong) !important;
   border-radius: var(--radius-lg) !important;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45) !important;
+  overscroll-behavior: contain;
 }
 .ns-modal-card h4,
 .ns-modal-card p,
