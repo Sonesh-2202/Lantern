@@ -3,11 +3,13 @@ import React from "react";
 export function BrandMark() {
   return (
     <span className="brand-mark" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-        <rect x="4" y="3" width="8" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-        <line x1="6" y1="1.5" x2="10" y2="1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="8" cy="8" r="2" fill="currentColor" />
-      </svg>
+      <img
+        src="./lantern-logo.jpg"
+        alt=""
+        className="brand-logo-img"
+        width="28"
+        height="28"
+      />
     </span>
   );
 }

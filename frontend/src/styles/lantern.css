@@ -1112,6 +1112,65 @@ p {
   border-color: var(--border-strong) !important;
 }
 
+/* Override runtime inspector modal (.ns-modal) so light/dark mode contrast stays crisp */
+.ns-modal {
+  background: rgba(0, 0, 0, 0.65) !important;
+  z-index: 120 !important;
+  padding: 1rem;
+}
+.ns-modal-card {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45) !important;
+}
+.ns-modal-card h4,
+.ns-modal-card p,
+.ns-modal-card li,
+.ns-modal-card span,
+.ns-modal-card div {
+  color: var(--ink);
+}
+.ns-modal-card .ns-mrole,
+.ns-modal-card h5,
+.ns-modal-card small {
+  color: var(--ink-muted) !important;
+}
+.ns-modal-card pre,
+.ns-modal-card code {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--border) !important;
+}
+.ns-modal-close {
+  color: var(--ink-muted) !important;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+}
+.ns-modal-close:hover,
+.ns-modal-close:focus-visible {
+  color: var(--ink) !important;
+  background: var(--surface-alt) !important;
+}
+
+/* Generated Lantern logo sizing */
+.brand-mark img.brand-logo-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: block;
+  object-fit: cover;
+}
+.brand-mark:has(img.brand-logo-img) {
+  border: none !important;
+  background: transparent !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+}
+
 @media (max-width: 520px) {
   .nav-link {
     padding: 0 var(--space-2);
