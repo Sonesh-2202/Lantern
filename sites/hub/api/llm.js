@@ -1,23 +1,29 @@
-// The demo model proxy (Phase 5). Otari only: no second provider.
+// The demo model proxy (Phase 5). Supports Otari (default) or Nebius Token Factory (OpenAI-compatible).
 //
-//   POST /api/llm/chat/completions   OpenAI-compatible chat request, forwarded to Otari
+//   POST /api/llm/chat/completions   OpenAI-compatible chat request, forwarded to the configured provider
 //   GET  /api/llm/status             the state flag the page shows
 //
-// The proxy is publisher-funded: the visitor sends no key, and the Otari key is read from the
-// server environment (OTARI_API_KEY). When the model cannot answer, the proxy never fails
-// silently and never returns Otari's error text. It answers 503 with a state, and the page
-// switches to deterministic mode and shows that state.
+// The proxy is publisher-funded: the visitor sends no key, and the API key is read from the
+// server environment (OTARI_API_KEY or NEBIUS_API_KEY). When the model cannot answer, the proxy
+// never fails silently and never returns upstream error text. It answers 503 with a state, and
+// the page switches to deterministic mode and shows that state.
+//
+// Provider selection:
+//   LLM_PROVIDER=nebius (or NEBIUS_API_KEY set without OTARI_API_KEY) -> Nebius Token Factory
+//   otherwise                                                          -> Otari (default)
 //
 // States: live | disabled | expired | budget_refused | unavailable.
 //   disabled       LLM_PROXY_DISABLED=1 (the kill switch)
-//   expired        OTARI_CREDITS_EXPIRE has passed, or Otari says the key has expired
-//   budget_refused LLM_PROXY_MAX_CALLS calls were made by this instance, or Otari says it is out of credit (402)
-//   unavailable    no key, the key is refused, Otari is busy or down, or the request timed out
+//   expired        credits expire date has passed, or upstream says the key has expired
+//   budget_refused LLM_PROXY_MAX_CALLS calls were made by this instance, or upstream returns 402
+//   unavailable    no key, the key is refused, upstream is busy or down, or the request timed out
 
 export const STATES = Object.freeze(["live", "disabled", "expired", "budget_refused", "unavailable"]);
 
 const DEFAULT_MODEL = "alibaba/qwen3.8-flash";
 const DEFAULT_BASE = "https://api.otari.ai/api/v1";
+const DEFAULT_NEBIUS_MODEL = "meta-llama/Meta-Llama-3.1-8B-Instruct-fast";
+const DEFAULT_NEBIUS_BASE = "https://api.tokenfactory.nebius.com/v1";
 const DEFAULT_MAX_CALLS = 200;
 const UPSTREAM_TIMEOUT_MS = 45000;
 const MAX_BODY_CHARS = 64_000;
@@ -55,26 +61,54 @@ export function resetUsage() {
 }
 
 /**
+ * Resolve the active upstream provider configuration from env vars.
+ * Never returns or logs secrets in HTTP responses.
+ * @param {Record<string, string | undefined>} env
+ */
+export function resolveProvider(env) {
+  const explicit = String(env.LLM_PROVIDER || "").trim().toLowerCase();
+  const hasNebiusKey = Boolean(String(env.NEBIUS_API_KEY || "").trim());
+  const hasOtariKey = Boolean(String(env.OTARI_API_KEY || "").trim());
+  const useNebius = explicit === "nebius" || (explicit === "" && hasNebiusKey && !hasOtariKey);
+  if (useNebius) {
+    return {
+      provider: "nebius",
+      apiKey: env.NEBIUS_API_KEY || "",
+      baseUrl: (env.NEBIUS_BASE_URL || DEFAULT_NEBIUS_BASE).replace(/\/$/, ""),
+      model: env.NEBIUS_MODEL || DEFAULT_NEBIUS_MODEL,
+      creditsExpire: env.NEBIUS_CREDITS_EXPIRE || env.OTARI_CREDITS_EXPIRE || "",
+    };
+  }
+  return {
+    provider: "otari",
+    apiKey: env.OTARI_API_KEY || "",
+    baseUrl: (env.OTARI_BASE_URL || DEFAULT_BASE).replace(/\/$/, ""),
+    model: env.OTARI_MODEL || DEFAULT_MODEL,
+    creditsExpire: env.OTARI_CREDITS_EXPIRE || "",
+  };
+}
+
+/**
  * The state the proxy is in right now, from configuration and this instance's count.
  * Does not call the model, so the status page costs nothing.
  *
  * :param env: The environment (process.env in production).
  * :param now: The current time in ms.
- * :return: {state, mode, reason, model}; mode is demo_proxy only when live.
+ * :return: {state, mode, reason, model, provider}; mode is demo_proxy only when live.
  */
 export function proxyState(env, now = Date.now()) {
-  const model = env.OTARI_MODEL || DEFAULT_MODEL;
-  const pick = (state, reason = REASONS[state]) => ({ state, mode: state === "live" ? "demo_proxy" : "deterministic", reason, model });
+  const cfg = resolveProvider(env);
+  const pick = (state, reason = REASONS[state]) => ({ state, mode: state === "live" ? "demo_proxy" : "deterministic", reason, model: cfg.model, provider: cfg.provider });
   if (env.LLM_PROXY_DISABLED === "1") return pick("disabled");
-  if (env.OTARI_CREDITS_EXPIRE) {
-    const expires = Date.parse(env.OTARI_CREDITS_EXPIRE);
+  if (cfg.creditsExpire) {
+    const expires = Date.parse(cfg.creditsExpire);
     // Fail closed on malformed expiry date.
     if (!Number.isFinite(expires) || now >= expires) return pick("expired");
   }
   // Fail closed in production when Upstash is not configured for shared budget/rate-limit enforcement.
   if (isProductionEnv(env) && !hasUpstashConfig(env)) return pick("unavailable", REASONS.budget_store_missing);
   if (usage.calls >= maxCalls(env)) return pick("budget_refused");
-  if (!env.OTARI_API_KEY) return pick("unavailable");
+  if (!cfg.apiKey) return pick("unavailable");
   return pick("live");
 }
 
@@ -175,18 +209,18 @@ export function stateForUpstream(status, bodyText, expired) {
 export async function answerChat({ env, body, now = Date.now(), fetchImpl = fetch }) {
   const state = proxyState(env, now);
   if (state.state !== "live") return degraded(state.state, state.reason);
+  const cfg = resolveProvider(env);
   const cleaned = cleanRequest(body);
   if (!cleaned.ok) return { status: 400, state: "live", body: { ok: false, reason: cleaned.reason } };
   const wantsStream = cleaned.request.stream === true;
   usage.calls += 1;
-  const base = (env.OTARI_BASE_URL || DEFAULT_BASE).replace(/\/$/, "");
-  const upstreamBody = { ...cleaned.request, model: state.model, max_tokens: MAX_TOKENS, temperature: 0.2 };
+  const upstreamBody = { ...cleaned.request, model: cfg.model, max_tokens: MAX_TOKENS, temperature: 0.2 };
   if (!wantsStream) delete upstreamBody.stream;
   let response;
   try {
-    response = await fetchImpl(`${base}/chat/completions`, {
+    response = await fetchImpl(`${cfg.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "content-type": "application/json", accept: wantsStream ? "text/event-stream, application/json" : "application/json", authorization: `Bearer ${env.OTARI_API_KEY}` },
+      headers: { "content-type": "application/json", accept: wantsStream ? "text/event-stream, application/json" : "application/json", authorization: `Bearer ${cfg.apiKey}` },
       body: JSON.stringify(upstreamBody),
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
@@ -196,7 +230,7 @@ export async function answerChat({ env, body, now = Date.now(), fetchImpl = fetc
   }
   if (!response.ok) {
     const text = await response.text().catch(() => "");
-    const expiredMs = env.OTARI_CREDITS_EXPIRE ? Date.parse(env.OTARI_CREDITS_EXPIRE) : NaN;
+    const expiredMs = cfg.creditsExpire ? Date.parse(cfg.creditsExpire) : NaN;
     const expired = Number.isFinite(expiredMs) && now >= expiredMs;
     const next = stateForUpstream(response.status, text, expired);
     if (next === "unavailable") usage.calls = Math.max(0, usage.calls - 1);
@@ -292,7 +326,7 @@ export default async function handler(req, res) {
     if (req.method !== "GET") return send(405, { ok: false, reason: "GET only" });
     // The state holds no secret, and a landing page on another origin reads it.
     const s = proxyState(env);
-    return send(200, { state: s.state, mode: s.mode, reason: s.reason, model: s.model });
+    return send(200, { state: s.state, mode: s.mode, reason: s.reason, model: s.model, provider: s.provider });
   }
   if (path === "/api/llm/chat/completions") {
     if (req.method !== "POST") return send(405, { ok: false, reason: "POST only" });
