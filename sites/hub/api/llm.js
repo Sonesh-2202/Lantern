@@ -50,7 +50,9 @@ function isProductionEnv(env) {
 
 /** @param {Record<string, string | undefined>} env */
 function hasUpstashConfig(env) {
-  return String(env.UPSTASH_REDIS_REST_URL || "").trim() !== "" && String(env.UPSTASH_REDIS_REST_TOKEN || "").trim() !== "";
+  const hasUpstash = String(env.UPSTASH_REDIS_REST_URL || "").trim() !== "" && String(env.UPSTASH_REDIS_REST_TOKEN || "").trim() !== "";
+  const hasKv = String(env.KV_REST_API_URL || "").trim() !== "" && String(env.KV_REST_API_TOKEN || "").trim() !== "";
+  return hasUpstash || hasKv;
 }
 
 /** Calls made by this instance, for the budget refusal. Each instance keeps its own count. */
