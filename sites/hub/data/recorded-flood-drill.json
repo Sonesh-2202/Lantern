@@ -1,0 +1,243 @@
+{
+  "kind": "lantern-recorded-drill-replay",
+  "version": 1,
+  "scenario": "flood",
+  "situation": "Flood drill: water is rising in our street and we may have to leave.",
+  "recordedAt": "2026-12-20T14:40:40.961Z",
+  "mode": "deterministic",
+  "drill": {
+    "label": "DRILL",
+    "scenario": "flood"
+  },
+  "receipts": [
+    {
+      "version": 1,
+      "id": "rcpt-959948aa",
+      "destinationOrigin": "http://localhost:8790",
+      "destinationLabel": "Lantern Hazard Desk",
+      "exactSentence": "Active official alerts, flood outlook and recent earthquakes for geohash area tf346.",
+      "fields": [
+        {
+          "name": "area_cell",
+          "precision": "geohash-5 cell (about 5 km)"
+        }
+      ],
+      "decision": "allowed",
+      "reason": "visitor allowed",
+      "timestamp": "2026-12-20T14:40:43.751Z"
+    },
+    {
+      "version": 1,
+      "id": "rcpt-321ff2d5",
+      "destinationOrigin": "http://localhost:8792",
+      "destinationLabel": "Lantern Shelter Desk",
+      "exactSentence": "Find open shelters near geohash area tf346 for 2 people; needs: step-free access, power for a medical device.",
+      "fields": [
+        {
+          "name": "area_cell",
+          "precision": "geohash-5 cell (about 5 km)"
+        },
+        {
+          "name": "party_size",
+          "precision": null
+        },
+        {
+          "name": "access_need",
+          "precision": null
+        },
+        {
+          "name": "medical_power",
+          "precision": null
+        }
+      ],
+      "decision": "allowed",
+      "reason": "visitor allowed",
+      "timestamp": "2026-12-20T14:40:47.421Z"
+    }
+  ],
+  "desks": [
+    {
+      "turn": 2,
+      "desk": "hazard",
+      "capability": "hazard_check",
+      "decision": "sent",
+      "sentence": "Active official alerts, flood outlook and recent earthquakes for geohash area tf346.",
+      "fields": [
+        {
+          "name": "area_cell",
+          "text": "tf346"
+        }
+      ],
+      "reason": null,
+      "injectionFlags": 0
+    },
+    {
+      "turn": 2,
+      "desk": "shelter",
+      "capability": "shelter_match",
+      "decision": "sent",
+      "sentence": "Find open shelters near geohash area tf346 for 2 people; needs: step-free access, power for a medical device.",
+      "fields": [
+        {
+          "name": "area_cell",
+          "text": "tf346"
+        },
+        {
+          "name": "party_size",
+          "text": "2 people"
+        },
+        {
+          "name": "access_need",
+          "text": "step-free access"
+        },
+        {
+          "name": "medical_power",
+          "text": "power for a medical device"
+        }
+      ],
+      "reason": null,
+      "injectionFlags": 0
+    },
+    {
+      "turn": 2,
+      "desk": "sensor",
+      "capability": "sensor_read",
+      "decision": "deferred",
+      "sentence": null,
+      "fields": [],
+      "reason": "fetched on the mid-crisis re-check and in watch refreshes; no sensor desk is connected yet",
+      "injectionFlags": 0
+    }
+  ],
+  "planSummary": {
+    "includesDemoData": true,
+    "includesDrillData": true,
+    "confidence": "medium",
+    "destination": {
+      "name": "DEMO DATA: Demo Community Hall Adyar"
+    },
+    "warningCount": 3,
+    "stepCount": 4,
+    "goBagCount": 11,
+    "sources": [
+      {
+        "name": "Lantern drill fixture (not an official authority)",
+        "kind": "drill",
+        "verified": false
+      },
+      {
+        "name": "DRILL fixture (not an official authority)",
+        "kind": "official_feed",
+        "verified": null
+      },
+      {
+        "name": "DRILL fixture, not a river measurement",
+        "kind": "flood_model",
+        "verified": null
+      },
+      {
+        "name": "Shelter Desk (DEMO DATA)",
+        "kind": "demo",
+        "verified": null
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "consent_card",
+      "at": "2026-12-20T14:40:43.371Z",
+      "desk": "Lantern Hazard Desk",
+      "origin": "http://localhost:8790",
+      "capability": "hazard_check",
+      "sentence": "Active official alerts, flood outlook and recent earthquakes for geohash area tf346.",
+      "reveals": [
+        {
+          "name": "area_cell",
+          "text": "tf346"
+        }
+      ],
+      "withheld": [
+        "precise_location",
+        "age_bands",
+        "mobility",
+        "medical_power",
+        "vehicle",
+        "party_size"
+      ]
+    },
+    {
+      "kind": "outbound_request",
+      "at": "2026-12-20T14:40:44.761Z",
+      "desk": "hazard",
+      "label": "Lantern Hazard Desk",
+      "origin": "http://localhost:8790",
+      "request": {
+        "cell": "tf346",
+        "drill": "flood"
+      }
+    },
+    {
+      "kind": "desk_reply",
+      "at": "2026-12-20T14:40:45.141Z",
+      "desk": "hazard",
+      "alerts": 1,
+      "label": "DRILL"
+    },
+    {
+      "kind": "consent_card",
+      "at": "2026-12-20T14:40:47.041Z",
+      "desk": "Lantern Shelter Desk",
+      "origin": "http://localhost:8792",
+      "capability": "shelter_match",
+      "sentence": "Find open shelters near geohash area tf346 for 2 people; needs: step-free access, power for a medical device.",
+      "reveals": [
+        {
+          "name": "area_cell",
+          "text": "tf346"
+        },
+        {
+          "name": "party_size",
+          "text": "2 people"
+        },
+        {
+          "name": "access_need",
+          "text": "step-free access"
+        },
+        {
+          "name": "medical_power",
+          "text": "power for a medical device"
+        }
+      ],
+      "withheld": [
+        "precise_location",
+        "age_bands",
+        "mobility",
+        "medical_power_count",
+        "vehicle"
+      ]
+    },
+    {
+      "kind": "outbound_request",
+      "at": "2026-12-20T14:40:48.181Z",
+      "desk": "shelter",
+      "label": "Lantern Shelter Desk",
+      "origin": "http://localhost:8792",
+      "request": {
+        "cell": "tf346",
+        "partySize": 2,
+        "wheelchair": false,
+        "stepFree": true,
+        "medicalPower": true,
+        "refrigeration": false,
+        "pets": 0
+      }
+    },
+    {
+      "kind": "desk_reply",
+      "at": "2026-12-20T14:40:48.561Z",
+      "desk": "shelter",
+      "matches": 2,
+      "label": "DEMO DATA"
+    }
+  ]
+}

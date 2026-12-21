@@ -33,7 +33,18 @@ const REASONS = Object.freeze({
   expired: "The demo model's credits have expired.",
   budget_refused: "The demo model has no budget left for now.",
   unavailable: "The demo model is not reachable right now.",
+  budget_store_missing: "The demo model's budget store is not configured.",
 });
+
+/** @param {Record<string, string | undefined>} env */
+function isProductionEnv(env) {
+  return env.LANTERN_ENV === "production" || env.VERCEL_ENV === "production" || env.NODE_ENV === "production";
+}
+
+/** @param {Record<string, string | undefined>} env */
+function hasUpstashConfig(env) {
+  return String(env.UPSTASH_REDIS_REST_URL || "").trim() !== "" && String(env.UPSTASH_REDIS_REST_TOKEN || "").trim() !== "";
+}
 
 /** Calls made by this instance, for the budget refusal. Each instance keeps its own count. */
 const usage = { calls: 0 };
@@ -53,13 +64,15 @@ export function resetUsage() {
  */
 export function proxyState(env, now = Date.now()) {
   const model = env.OTARI_MODEL || DEFAULT_MODEL;
-  const pick = (state) => ({ state, mode: state === "live" ? "demo_proxy" : "deterministic", reason: REASONS[state], model });
+  const pick = (state, reason = REASONS[state]) => ({ state, mode: state === "live" ? "demo_proxy" : "deterministic", reason, model });
   if (env.LLM_PROXY_DISABLED === "1") return pick("disabled");
   if (env.OTARI_CREDITS_EXPIRE) {
     const expires = Date.parse(env.OTARI_CREDITS_EXPIRE);
     // Fail closed on malformed expiry date.
     if (!Number.isFinite(expires) || now >= expires) return pick("expired");
   }
+  // Fail closed in production when Upstash is not configured for shared budget/rate-limit enforcement.
+  if (isProductionEnv(env) && !hasUpstashConfig(env)) return pick("unavailable", REASONS.budget_store_missing);
   if (usage.calls >= maxCalls(env)) return pick("budget_refused");
   if (!env.OTARI_API_KEY) return pick("unavailable");
   return pick("live");

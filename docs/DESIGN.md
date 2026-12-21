@@ -1,7 +1,8 @@
 # Lantern Design Direction & System Specification
 
-**Status:** **GATE — awaiting direction choice (A, B, or C).**  
+**Status:** **LOCKED — Direction A (Harbour Signal), React + Vite + Lenis + GSAP.**  
 **Scope:** Landing page, Hub flow, Ledger panel, and consistent identity for `hazard-desk`, `shelter-desk`, and `care-desk`.  
+**Stack decision (Owner):** React 19 + Vite + **Lenis** smooth scroll + **GSAP** motion (all bundled locally, zero CDN, zero new external hosts). Landing JS budget raised from 60 KB to **≤ 140 KB gzipped** (excluding vendored `runtime/`, which stays read-only and lazy-loaded). Fonts remain strictly **≤ 150 KB total**. Lenis and GSAP transforms auto-disable under `prefers-reduced-motion: reduce`.  
 **Conflict rule:** Accessibility & safety → this document → `impeccable` → `design-taste-frontend` → remaining skills (`docs/DESIGN-TOOLING.md`).
 
 ---

@@ -24,6 +24,7 @@ const MIME = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".xml": "application/xml; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".wasm": "application/wasm", ".txt": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2", ".woff": "font/woff",
 };
 const PUBLIC = /^\/(agent-manifest\.json|links\.json|agent-mcp\.json|[^/]+\.network\.json|bridge\/agent-manifest\.json|\.well-known\/[^/]+)$/;
 

@@ -5,33 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Lantern Care Desk</title>
     <link rel="icon" href="data:,">
+    <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="desk.css">
     <script type="module" src="site.js"></script>
-    <style>
-      body { margin: 0 auto; max-width: 1100px; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; color: #1d1d1d; }
-      h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
-      .note { color: #4a4a4a; }
-    </style>
   </head>
   <body>
-    <header>
-      <h1>Lantern Care Desk</h1>
-      <p>Hospitals, pharmacies, oxygen suppliers, power backup and cooling centres near an area. Demo records are labelled DEMO DATA. Live OpenStreetMap places are unverified. In a life-threatening emergency, call your local emergency number first.</p>
-      <p class="osm-credit">Map data: © OpenStreetMap contributors (ODbL), <a href="https://www.openstreetmap.org/copyright">openstreetmap.org/copyright</a>.</p>
-    </header>
-    <main>
-      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask the care desk</h2>
-        <p class="note">Your messages go to the LLM provider you choose in the settings below. Give an area as a geohash cell of 4 to 6 characters, such as gcpuv, and the kinds of care you need. Do not give names or contact details.</p>
-        <p id="assistant-status" role="status">Connecting the assistant...</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
+    <div class="desk-wrap">
+      <header class="desk-header">
+        <div class="desk-top">
+          <div class="desk-brand">
+            <span class="desk-brand-mark" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <rect x="4" y="3" width="8" height="10" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="8" cy="8" r="2" fill="currentColor"/>
+              </svg>
+            </span>
+            <span>Lantern network desk</span>
           </div>
-          <div data-ns-slot="settings"></div>
+          <div class="desk-badges">
+            <span class="desk-badge desk-badge-demo">DEMO DATA</span>
+            <span class="desk-badge desk-badge-drill">DRILL compatible</span>
+          </div>
         </div>
-      </section>
-    </main>
+        <h1>Lantern Care Desk</h1>
+        <p>Hospitals, pharmacies, oxygen suppliers, power backup and cooling centres near an area. Demo records are labelled DEMO DATA. Live OpenStreetMap places are unverified. In a life-threatening emergency, call your local emergency number first.</p>
+        <p class="osm-credit">Map data: © OpenStreetMap contributors (ODbL), <a href="https://www.openstreetmap.org/copyright">openstreetmap.org/copyright</a>.</p>
+        <dl class="desk-meta">
+          <div><dt>Publisher</dt><dd>Lantern (MIT)</dd></div>
+          <div><dt>Data sources</dt><dd>Curated DEMO DATA records in showcase areas; live OpenStreetMap Overpass elsewhere</dd></div>
+          <div><dt>Verification</dt><dd>Demo records are labelled DEMO DATA; OpenStreetMap places are unverified</dd></div>
+          <div><dt>Input boundary</dt><dd>Coarse geohash-5 cell (~5 km), care kinds, and medical power flag only</dd></div>
+        </dl>
+      </header>
+      <main>
+        <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+          <h2 id="assistant-heading">Ask the care desk</h2>
+          <p class="note">Your messages go to the LLM provider you choose in the settings below. Give an area as a geohash cell of 4 to 6 characters, such as gcpuv, and the kinds of care you need. Do not give names or contact details.</p>
+          <p id="assistant-status" role="status">Connecting the assistant...</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
+          </div>
+        </section>
+      </main>
+    </div>
   </body>
 </html>

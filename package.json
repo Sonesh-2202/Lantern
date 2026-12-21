@@ -19,6 +19,7 @@
     "snapshot:wmo": "node tools/snapshot-wmo.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "gate": "node tools/gate.mjs",
+    "dev": "node tools/dev-all.mjs",
     "serve": "node tools/serve-local.mjs",
     "leak:chrome": "node tests/leak/chrome_leak_test.mjs",
     "otari:smoke": "node tests/hub/otari_smoke.mjs",

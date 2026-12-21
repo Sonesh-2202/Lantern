@@ -1,0 +1,136 @@
+/* Lantern desk shell — Direction A: Harbour Signal (shared identity across all 3 desks).
+ * Zero external hosts, self-hosted OFL fonts, WCAG 2.2 AA+ light and dark modes.
+ */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --surface-alt: #eaf0ee;
+  --border: #b8c6c1;
+  --border-strong: #4d635c;
+  --ink: #121e1b;
+  --ink-muted: #31433e;
+  --accent: #0e5a6d;
+  --drill-fg: #543a00;
+  --drill-bg: #fff3c4;
+  --drill-bd: #856100;
+  --demo-fg: #26353d;
+  --demo-bg: #e6edf1;
+  --demo-bd: #485e6c;
+  --ok-fg: #124f38;
+  --ok-bg: #e1f1eb;
+  --ok-bd: #1e6e50;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141918;
+    --surface: #1c2422;
+    --surface-alt: #232d2a;
+    --border: #3a4a45;
+    --border-strong: #738b83;
+    --ink: #eaf0ee;
+    --ink-muted: #b4c6bf;
+    --accent: #68bcd0;
+    --drill-fg: #f7da7e;
+    --drill-bg: #2f2710;
+    --drill-bd: #d7b142;
+    --demo-fg: #cde0eb;
+    --demo-bg: #212b31;
+    --demo-bd: #859fae;
+    --ok-fg: #90d8ba;
+    --ok-bg: #162b23;
+    --ok-bd: #4f9e7e;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Atkinson Hyperlegible Next", system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+.desk-wrap { max-width: 68rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; display: grid; gap: 1.5rem; }
+.desk-header {
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.desk-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.desk-brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 0.95rem; color: var(--ink-muted); }
+.desk-brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 3px; color: var(--accent);
+}
+h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 1.9rem); line-height: 1.2; letter-spacing: -0.015em; }
+h2 { margin: 0 0 0.5rem; font-size: 1.2rem; line-height: 1.25; }
+p { margin: 0; max-width: 68ch; }
+.note { color: var(--ink-muted); font-size: 0.95rem; }
+.osm-credit { font-size: 0.875rem; color: var(--ink-muted); }
+.desk-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.desk-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; border-radius: 3px; font-size: 0.8125rem; font-weight: 700; line-height: 1.25;
+}
+.desk-badge-drill { color: var(--drill-fg); background: var(--drill-bg); border: 2px solid var(--drill-bd); }
+.desk-badge-demo { color: var(--demo-fg); background: var(--demo-bg); border: 1px dashed var(--demo-bd); }
+.desk-badge-verified { color: var(--ok-fg); background: var(--ok-bg); border: 1px solid var(--ok-bd); }
+.desk-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  font-size: 0.875rem;
+}
+.desk-meta dt { font-weight: 700; color: var(--ink); }
+.desk-meta dd { margin: 2px 0 0; color: var(--ink-muted); }
+.assistant {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+}
+#assistant-status {
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.assistant-panels { display: grid; gap: 0.75rem; }
+
+/* Harmonise vendored read-only runtime DOM (#agent-app) for WCAG 2.2 AA contrast & 44px targets */
+#agent-app { color: var(--ink); }
+#agent-app button, #agent-app select, #agent-app input[type="text"], #agent-app input[type="password"], #agent-app input[type="url"] { min-height: 44px; }
+#agent-app .ns-title, #agent-app .ns-agents > h3, #agent-app .ns-action-status > summary, #agent-app .ns-arole, #agent-app .ns-aname, #agent-app .ns-msg, #agent-app label { color: var(--ink) !important; }
+#agent-app #ns-newchat, #agent-app #ns-devtoggle, #agent-app .ns-btn { color: var(--ink) !important; background: var(--surface-alt) !important; border-color: var(--border-strong) !important; }
+#agent-app .ns-anode, #agent-app .ns-panel, #agent-app .ns-card, #agent-app .ns-settings, #agent-app .ns-action-status { background: var(--bg) !important; border-color: var(--border) !important; color: var(--ink) !important; }
+#agent-app .ns-muted, #agent-app .ns-sub, #agent-app .ns-hint, #agent-app .ns-ameta, #agent-app .ns-stat, #agent-app small { color: var(--ink-muted) !important; }
+#agent-app input, #agent-app select, #agent-app textarea { background: var(--surface) !important; color: var(--ink) !important; border-color: var(--border-strong) !important; }

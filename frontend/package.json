@@ -1,0 +1,23 @@
+{
+  "name": "lantern-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible-next": "^5.2.5",
+    "@fontsource/noto-sans-devanagari": "^5.2.5",
+    "@fontsource/noto-sans-tamil": "^5.2.5",
+    "gsap": "^3.12.7",
+    "lenis": "^1.2.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "axe-core": "^4.14.1",
+    "vite": "^6.2.0"
+  }
+}
