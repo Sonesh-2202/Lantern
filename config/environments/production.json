@@ -2,22 +2,22 @@
   "environment": "production",
   "note": "Public deployment on Vercel. Fill in each origin with the https address of its Vercel project, after the project exists (docs/DEPLOY.md, step 3). Each origin is the project's production domain with no path and no trailing slash. tools/gen-config.mjs refuses to write this environment while an origin is empty or is not https, so an unset value cannot reach a deploy.",
   "hub": {
-    "origin": "",
+    "origin": "https://lantern-hub-one.vercel.app",
     "label": "Lantern Hub"
   },
   "desks": {
     "hazard": {
-      "origin": "",
+      "origin": "https://lantern-hazard-desk.vercel.app",
       "network": "hazard_desk",
       "label": "Lantern Hazard Desk"
     },
     "shelter": {
-      "origin": "",
+      "origin": "https://lantern-shelter-desk.vercel.app",
       "network": "shelter_desk",
       "label": "Lantern Shelter Desk"
     },
     "care": {
-      "origin": "",
+      "origin": "https://lantern-care-desk.vercel.app",
       "network": "care_desk",
       "label": "Lantern Care Desk"
     }
