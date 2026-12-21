@@ -22,7 +22,8 @@ export const STATES = Object.freeze(["live", "disabled", "expired", "budget_refu
 
 const DEFAULT_MODEL = "alibaba/qwen3.8-flash";
 const DEFAULT_BASE = "https://api.otari.ai/api/v1";
-const DEFAULT_NEBIUS_MODEL = "meta-llama/Meta-Llama-3.1-8B-Instruct-fast";
+const DEFAULT_NEBIUS_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
+const DEFAULT_NEBIUS_FALLBACK_MODEL = "zai-org/GLM-5.3-Flash";
 const DEFAULT_NEBIUS_BASE = "https://api.tokenfactory.nebius.com/v1";
 const DEFAULT_MAX_CALLS = 200;
 const UPSTREAM_TIMEOUT_MS = 45000;
@@ -76,6 +77,7 @@ export function resolveProvider(env) {
       apiKey: env.NEBIUS_API_KEY || "",
       baseUrl: (env.NEBIUS_BASE_URL || DEFAULT_NEBIUS_BASE).replace(/\/$/, ""),
       model: env.NEBIUS_MODEL || DEFAULT_NEBIUS_MODEL,
+      fallbackModel: env.NEBIUS_FALLBACK_MODEL !== undefined ? env.NEBIUS_FALLBACK_MODEL : DEFAULT_NEBIUS_FALLBACK_MODEL,
       creditsExpire: env.NEBIUS_CREDITS_EXPIRE || env.OTARI_CREDITS_EXPIRE || "",
     };
   }
@@ -84,6 +86,7 @@ export function resolveProvider(env) {
     apiKey: env.OTARI_API_KEY || "",
     baseUrl: (env.OTARI_BASE_URL || DEFAULT_BASE).replace(/\/$/, ""),
     model: env.OTARI_MODEL || DEFAULT_MODEL,
+    fallbackModel: "",
     creditsExpire: env.OTARI_CREDITS_EXPIRE || "",
   };
 }
@@ -214,54 +217,75 @@ export async function answerChat({ env, body, now = Date.now(), fetchImpl = fetc
   if (!cleaned.ok) return { status: 400, state: "live", body: { ok: false, reason: cleaned.reason } };
   const wantsStream = cleaned.request.stream === true;
   usage.calls += 1;
-  const upstreamBody = { ...cleaned.request, model: cfg.model, max_tokens: MAX_TOKENS, temperature: 0.2 };
-  if (!wantsStream) delete upstreamBody.stream;
-  let response;
-  try {
-    response = await fetchImpl(`${cfg.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: wantsStream ? "text/event-stream, application/json" : "application/json", authorization: `Bearer ${cfg.apiKey}` },
-      body: JSON.stringify(upstreamBody),
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-    });
-  } catch {
-    usage.calls = Math.max(0, usage.calls - 1);
-    return degraded("unavailable", REASONS.unavailable);
+  const modelsToTry = [cfg.model];
+  if (cfg.fallbackModel && cfg.fallbackModel !== cfg.model) {
+    modelsToTry.push(cfg.fallbackModel);
   }
-  if (!response.ok) {
-    const text = await response.text().catch(() => "");
-    const expiredMs = cfg.creditsExpire ? Date.parse(cfg.creditsExpire) : NaN;
-    const expired = Number.isFinite(expiredMs) && now >= expiredMs;
-    const next = stateForUpstream(response.status, text, expired);
-    if (next === "unavailable") usage.calls = Math.max(0, usage.calls - 1);
-    return degraded(next, REASONS[next]);
-  }
-  const ctype = String(response.headers?.get?.("content-type") || "").toLowerCase();
-  if (wantsStream && ctype.includes("text/event-stream")) {
-    const sseText = await response.text().catch(() => "");
-    if (!sseText.includes("data:")) {
+  let lastDegraded = degraded("unavailable", REASONS.unavailable);
+  for (let i = 0; i < modelsToTry.length; i += 1) {
+    const model = modelsToTry[i];
+    const isLast = i === modelsToTry.length - 1;
+    const upstreamBody = { ...cleaned.request, model, max_tokens: MAX_TOKENS, temperature: 0.2 };
+    if (!wantsStream) delete upstreamBody.stream;
+    let response;
+    try {
+      response = await fetchImpl(`${cfg.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: wantsStream ? "text/event-stream, application/json" : "application/json", authorization: `Bearer ${cfg.apiKey}` },
+        body: JSON.stringify(upstreamBody),
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      });
+    } catch {
+      lastDegraded = degraded("unavailable", REASONS.unavailable);
+      if (!isLast) continue;
       usage.calls = Math.max(0, usage.calls - 1);
-      return degraded("unavailable", REASONS.unavailable);
+      return lastDegraded;
     }
-    return { status: 200, state: "live", contentType: "text/event-stream; charset=utf-8", body: sseText };
+    if (!response.ok) {
+      const text = await response.text().catch(() => "");
+      const expiredMs = cfg.creditsExpire ? Date.parse(cfg.creditsExpire) : NaN;
+      const expired = Number.isFinite(expiredMs) && now >= expiredMs;
+      const next = stateForUpstream(response.status, text, expired);
+      lastDegraded = degraded(next, REASONS[next]);
+      if (!isLast && next === "unavailable" && response.status !== 401) continue;
+      if (next === "unavailable") usage.calls = Math.max(0, usage.calls - 1);
+      return lastDegraded;
+    }
+    const ctype = String(response.headers?.get?.("content-type") || "").toLowerCase();
+    if (wantsStream && ctype.includes("text/event-stream")) {
+      const sseText = await response.text().catch(() => "");
+      if (!sseText.includes("data:")) {
+        lastDegraded = degraded("unavailable", REASONS.unavailable);
+        if (!isLast) continue;
+        usage.calls = Math.max(0, usage.calls - 1);
+        return lastDegraded;
+      }
+      return { status: 200, state: "live", contentType: "text/event-stream; charset=utf-8", body: sseText };
+    }
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      lastDegraded = degraded("unavailable", REASONS.unavailable);
+      if (!isLast) continue;
+      usage.calls = Math.max(0, usage.calls - 1);
+      return lastDegraded;
+    }
+    if (!data || !Array.isArray(data.choices)) {
+      lastDegraded = degraded("unavailable", REASONS.unavailable);
+      if (!isLast) continue;
+      usage.calls = Math.max(0, usage.calls - 1);
+      return lastDegraded;
+    }
+    // Only the fields a chat client reads. Nothing else from upstream is passed on.
+    const out = { id: data.id, object: data.object, created: data.created, model: data.model, choices: data.choices, usage: data.usage };
+    if (wantsStream) {
+      return { status: 200, state: "live", contentType: "text/event-stream; charset=utf-8", body: jsonCompletionToSse(out) };
+    }
+    return { status: 200, state: "live", body: out };
   }
-  let data;
-  try {
-    data = await response.json();
-  } catch {
-    usage.calls = Math.max(0, usage.calls - 1);
-    return degraded("unavailable", REASONS.unavailable);
-  }
-  if (!data || !Array.isArray(data.choices)) {
-    usage.calls = Math.max(0, usage.calls - 1);
-    return degraded("unavailable", REASONS.unavailable);
-  }
-  // Only the fields a chat client reads. Nothing else from Otari is passed on.
-  const out = { id: data.id, object: data.object, created: data.created, model: data.model, choices: data.choices, usage: data.usage };
-  if (wantsStream) {
-    return { status: 200, state: "live", contentType: "text/event-stream; charset=utf-8", body: jsonCompletionToSse(out) };
-  }
-  return { status: 200, state: "live", body: out };
+  usage.calls = Math.max(0, usage.calls - 1);
+  return lastDegraded;
 }
 
 /**

@@ -272,14 +272,14 @@ test("proxy: fails closed with 503 deterministic mode in production when Upstash
   }
 });
 
-test("proxy: Nebius Token Factory provider works via NEBIUS_API_KEY or LLM_PROVIDER=nebius", async () => {
+test("proxy: Nebius Token Factory uses DeepSeek V4.1 Flash with GLM-5.3-Flash fallback", async () => {
   resetUsage();
   const nebiusKey = "nb_TESTFAKEKEYNOTREAL0123456789";
   const nebiusEnv = { NEBIUS_API_KEY: nebiusKey };
   const s = proxyState(nebiusEnv, BEFORE_EXPIRY);
   assert.equal(s.state, "live");
   assert.equal(s.provider, "nebius");
-  assert.equal(s.model, "meta-llama/Meta-Llama-3.1-8B-Instruct-fast");
+  assert.equal(s.model, "deepseek-ai/DeepSeek-V4.1-Flash-1017");
 
   const { calls, fetchImpl } = upstream(200);
   const answer = await answerChat({ env: { ...nebiusEnv, OTARI_API_KEY: KEY, LLM_PROVIDER: "nebius" }, body: { ...CHAT, model: "evil-model" }, now: BEFORE_EXPIRY, fetchImpl });
@@ -288,7 +288,18 @@ test("proxy: Nebius Token Factory provider works via NEBIUS_API_KEY or LLM_PROVI
   assert.equal(calls[0].url, "https://api.tokenfactory.nebius.com/v1/chat/completions");
   assert.equal(calls[0].init.headers.authorization, `Bearer ${nebiusKey}`);
   const sent = JSON.parse(calls[0].init.body);
-  assert.equal(sent.model, "meta-llama/Meta-Llama-3.1-8B-Instruct-fast");
+  assert.equal(sent.model, "deepseek-ai/DeepSeek-V4.1-Flash-1017");
+
+  // Falls back to GLM-5.3-Flash when the primary Nebius model returns 503.
+  const fbCalls = [];
+  const fbFetch = async (url, init) => {
+    fbCalls.push(JSON.parse(init.body).model);
+    if (fbCalls.length === 1) return new Response("busy", { status: 503 });
+    return new Response(JSON.stringify(OK_UPSTREAM), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  const fbAnswer = await answerChat({ env: nebiusEnv, body: CHAT, now: BEFORE_EXPIRY, fetchImpl: fbFetch });
+  assert.equal(fbAnswer.status, 200);
+  assert.deepEqual(fbCalls, ["deepseek-ai/DeepSeek-V4.1-Flash-1017", "zai-org/GLM-5.3-Flash"]);
 
   const expired = proxyState({ ...nebiusEnv, NEBIUS_CREDITS_EXPIRE: "2027-01-10T23:59:59Z" }, AFTER_EXPIRY);
   assert.equal(expired.state, "expired");
