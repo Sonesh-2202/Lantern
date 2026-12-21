@@ -1055,6 +1055,16 @@ p {
 /* Harmonise vendored read-only runtime DOM (#agent-app) for WCAG 2.2 AA contrast & 44px targets */
 #agent-app {
   color: var(--ink);
+  --ns-bg: var(--bg);
+  --ns-fg: var(--ink);
+  --ns-panelbg: var(--surface);
+  --ns-msgbg: var(--surface-alt);
+  --ns-muted: var(--ink-muted);
+  --ns-border: var(--border);
+  --ns-primary: var(--accent);
+  --ns-accent: var(--accent);
+  --ns-user-bg: var(--accent);
+  --ns-user-fg: var(--accent-ink);
 }
 #agent-app button,
 #agent-app select,
@@ -1067,11 +1077,15 @@ p {
 #agent-app .ns-agents > h3,
 #agent-app .ns-action-status > summary,
 #agent-app .ns-settings > summary,
+#agent-app .ns-settings-advanced > summary,
+#agent-app .ns-in-use,
 #agent-app .ns-arole,
 #agent-app .ns-aname,
 #agent-app .ns-aaddr,
 #agent-app .ns-msg,
 #agent-app .ns-msg.sys,
+#agent-app .ns-key-help,
+#agent-app .ns-key-help p,
 #agent-app label {
   color: var(--ink) !important;
 }
@@ -1090,19 +1104,59 @@ p {
 #agent-app .ns-chat,
 #agent-app .ns-log,
 #agent-app .ns-agents,
-#agent-app .ns-msg {
-  background: var(--bg) !important;
+#agent-app .ns-tbox,
+#agent-app .ns-row,
+#agent-app .ns-widget,
+#agent-app .ns-w-choice,
+#agent-app .ns-mact {
+  background: var(--surface) !important;
   border-color: var(--border) !important;
   color: var(--ink) !important;
 }
+#agent-app .ns-msg.bot {
+  background: var(--surface-alt) !important;
+  border: 1px solid var(--border);
+  color: var(--ink) !important;
+}
+#agent-app .ns-msg.user {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+#agent-app .ns-key-help {
+  background: var(--surface-alt) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--ink) !important;
+}
+#agent-app .ns-key-help > a,
+#agent-app .ns-openrouter-key a,
+#agent-app .ns-otari-key a {
+  color: var(--accent) !important;
+}
+#agent-app .ns-key-providers a {
+  background: var(--surface) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+#agent-app .ns-key-providers small,
+#agent-app .ns-or,
 #agent-app .ns-muted,
 #agent-app .ns-sub,
 #agent-app .ns-hint,
 #agent-app .ns-ameta,
-#agent-app .ns-arole,
 #agent-app .ns-stat,
 #agent-app small {
   color: var(--ink-muted) !important;
+}
+#agent-app .ns-row pre,
+#agent-app .ns-settings-body button.ghost {
+  background: var(--bg) !important;
+  border-color: var(--border) !important;
+  color: var(--ink) !important;
+}
+#agent-app .ns-inputbar button,
+#agent-app .ns-settings-body button:not(.ghost) {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
 }
 #agent-app input,
 #agent-app select,
@@ -1110,6 +1164,11 @@ p {
   background: var(--surface) !important;
   color: var(--ink) !important;
   border-color: var(--border-strong) !important;
+}
+#agent-app input::placeholder,
+#agent-app textarea::placeholder {
+  color: var(--ink-muted) !important;
+  opacity: 0.85;
 }
 
 /* Override runtime inspector modal (.ns-modal) so light/dark mode contrast stays crisp */

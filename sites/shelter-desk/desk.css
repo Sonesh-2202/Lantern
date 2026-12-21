@@ -26,6 +26,7 @@
   --ink: #121e1b;
   --ink-muted: #31433e;
   --accent: #0e5a6d;
+  --accent-ink: #ffffff;
   --drill-fg: #543a00;
   --drill-bg: #fff3c4;
   --drill-bd: #856100;
@@ -47,6 +48,7 @@
     --ink: #eaf0ee;
     --ink-muted: #b4c6bf;
     --accent: #68bcd0;
+    --accent-ink: #08181c;
     --drill-fg: #f7da7e;
     --drill-bg: #2f2710;
     --drill-bd: #d7b142;
@@ -127,10 +129,37 @@ p { margin: 0; max-width: 68ch; }
 .assistant-panels { display: grid; gap: 0.75rem; }
 
 /* Harmonise vendored read-only runtime DOM (#agent-app) for WCAG 2.2 AA contrast & 44px targets */
-#agent-app { color: var(--ink); }
+#agent-app {
+  color: var(--ink);
+  --ns-bg: var(--bg);
+  --ns-fg: var(--ink);
+  --ns-panelbg: var(--surface);
+  --ns-msgbg: var(--surface-alt);
+  --ns-muted: var(--ink-muted);
+  --ns-border: var(--border);
+  --ns-primary: var(--accent);
+  --ns-accent: var(--accent);
+  --ns-user-bg: var(--accent);
+  --ns-user-fg: var(--accent-ink);
+}
 #agent-app button, #agent-app select, #agent-app input[type="text"], #agent-app input[type="password"], #agent-app input[type="url"] { min-height: 44px; }
-#agent-app .ns-title, #agent-app .ns-agents > h3, #agent-app .ns-action-status > summary, #agent-app .ns-arole, #agent-app .ns-aname, #agent-app .ns-msg, #agent-app label { color: var(--ink) !important; }
+#agent-app .ns-title, #agent-app .ns-agents > h3, #agent-app .ns-action-status > summary, #agent-app .ns-settings > summary, #agent-app .ns-settings-advanced > summary, #agent-app .ns-in-use, #agent-app .ns-arole, #agent-app .ns-aname, #agent-app .ns-aaddr, #agent-app .ns-msg, #agent-app .ns-msg.sys, #agent-app .ns-key-help, #agent-app .ns-key-help p, #agent-app label { color: var(--ink) !important; }
 #agent-app #ns-newchat, #agent-app #ns-devtoggle, #agent-app .ns-btn { color: var(--ink) !important; background: var(--surface-alt) !important; border-color: var(--border-strong) !important; }
-#agent-app .ns-anode, #agent-app .ns-panel, #agent-app .ns-card, #agent-app .ns-settings, #agent-app .ns-action-status { background: var(--bg) !important; border-color: var(--border) !important; color: var(--ink) !important; }
-#agent-app .ns-muted, #agent-app .ns-sub, #agent-app .ns-hint, #agent-app .ns-ameta, #agent-app .ns-stat, #agent-app small { color: var(--ink-muted) !important; }
+#agent-app .ns-anode, #agent-app .ns-panel, #agent-app .ns-card, #agent-app .ns-settings, #agent-app .ns-action-status, #agent-app .ns-chat, #agent-app .ns-log, #agent-app .ns-agents, #agent-app .ns-tbox, #agent-app .ns-row, #agent-app .ns-widget, #agent-app .ns-w-choice, #agent-app .ns-mact { background: var(--surface) !important; border-color: var(--border) !important; color: var(--ink) !important; }
+#agent-app .ns-msg.bot { background: var(--surface-alt) !important; border: 1px solid var(--border); color: var(--ink) !important; }
+#agent-app .ns-msg.user { background: var(--accent) !important; color: var(--accent-ink) !important; }
+#agent-app .ns-key-help { background: var(--surface-alt) !important; border: 1px solid var(--border-strong) !important; color: var(--ink) !important; }
+#agent-app .ns-key-help > a, #agent-app .ns-openrouter-key a, #agent-app .ns-otari-key a { color: var(--accent) !important; }
+#agent-app .ns-key-providers a { background: var(--surface) !important; border-color: var(--accent) !important; color: var(--accent) !important; }
+#agent-app .ns-key-providers small, #agent-app .ns-or, #agent-app .ns-muted, #agent-app .ns-sub, #agent-app .ns-hint, #agent-app .ns-ameta, #agent-app .ns-stat, #agent-app small { color: var(--ink-muted) !important; }
+#agent-app .ns-row pre, #agent-app .ns-settings-body button.ghost { background: var(--bg) !important; border-color: var(--border) !important; color: var(--ink) !important; }
+#agent-app .ns-inputbar button, #agent-app .ns-settings-body button:not(.ghost) { background: var(--accent) !important; color: var(--accent-ink) !important; }
 #agent-app input, #agent-app select, #agent-app textarea { background: var(--surface) !important; color: var(--ink) !important; border-color: var(--border-strong) !important; }
+#agent-app input::placeholder, #agent-app textarea::placeholder { color: var(--ink-muted) !important; opacity: 0.85; }
+.ns-modal { background: rgba(0, 0, 0, 0.65) !important; z-index: 120 !important; padding: 1rem; }
+.ns-modal-card { background: var(--surface) !important; color: var(--ink) !important; border: 1px solid var(--border-strong) !important; border-radius: 6px !important; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45) !important; }
+.ns-modal-card h4, .ns-modal-card p, .ns-modal-card li, .ns-modal-card span, .ns-modal-card div { color: var(--ink); }
+.ns-modal-card .ns-mrole, .ns-modal-card h5, .ns-modal-card small { color: var(--ink-muted) !important; }
+.ns-modal-card pre, .ns-modal-card code { background: var(--bg) !important; color: var(--ink) !important; border: 1px solid var(--border) !important; }
+.ns-modal-close { color: var(--ink-muted) !important; min-width: 36px; min-height: 36px; }
+.ns-modal-close:hover, .ns-modal-close:focus-visible { color: var(--ink) !important; background: var(--surface-alt) !important; }
